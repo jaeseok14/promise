@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.or.ddit.user.userMap.mapper.MapDetailMapper">
+
+  <!-- 상세(필요 컬럼만) -->
+  <select id="selectDetail" parameterType="int" resultType="kr.or.ddit.vo.MapDetailVO">
+    SELECT
+      BCNC_NO      AS bcncNo,
+      BCNC_NM      AS bcncNm,
+      BCNC_PARMACST_NM AS bcncParmacstNm,
+      BCNC_TELNO   AS bcncTelno,
+      BCNC_ADRES   AS bcncAdres,
+      BCNC_LA      AS bcncLa,
+      BCNC_LO      AS bcncLo
+    FROM BCNC
+    WHERE BCNC_NO = #{bcncNo}
+  </select>
+
+  <!-- 영업시간: 컬럼명을 VO에 매핑 -->
+  <resultMap id="PharmTimeMap" type="kr.or.ddit.vo.PharmTimeVO">
+    <result column="DAY"         property="day"/>
+    <result column="BEGIN_TIME"  property="beginTime"/>
+    <result column="CLOS_TIME"   property="closTime"/>
+    <result column="CECK_YN"     property="ceckYn"/>
+  </resultMap>
+
+  <select id="selectTimes" parameterType="int" resultMap="PharmTimeMap">
+    SELECT DAY, BEGIN_TIME, CLOS_TIME, CECK_YN
+    FROM BSN_TIME
+    WHERE BCNC_NO = #{bcncNo}
+    ORDER BY
+      CASE DAY
+        WHEN '월' THEN 1 WHEN '화' THEN 2 WHEN '수' THEN 3
+        WHEN '목' THEN 4 WHEN '금' THEN 5 WHEN '토' THEN 6
+        WHEN '일' THEN 7 ELSE 8
+      END
+  </select>
+</mapper>

@@ -1,0 +1,341 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+    <!DOCTYPE html>
+    <html>
+
+    <!-- head태그 -->
+    <%@include file="/WEB-INF/views/pharmModule/head.jsp" %>
+
+        <body>
+
+            <span class="wrap">
+                <!-- header -->
+                <%@include file="/WEB-INF/views/pharmModule/header.jsp" %>
+
+                    <span class="bottom_wrap">
+                        <span class="ordering_write_wrap">
+                            <span class="ordering_write_top">
+                                <span class="ordering_write_code">PHRAM-ORD-000004</span>
+                                <span class="ordering_write_title">발주신청서</span>
+                                <span class="ordering_write_btn_wrap">
+                                    <span class="ordering_write_btn ordering_cancle_btn">취소</span>
+                                    <span class="ordering_write_btn ordering_load_btn">불러오기</span>
+                                </span>
+                            </span>
+                        </span>
+
+                        <span class="ordering_write_bottom">
+                            <span class="ordering_half">
+                                <span class="ordering_write_search_wrap">
+                                    <span class="ordering_write_search_box">
+                                        <span class="ordering_write_search_input"><input type="text"
+                                                placeholder="약품명을 검색해주세요"></span>
+                                        <span class="ordering_write_search_btn"><img
+                                                src="${pageContext.request.contextPath}/resources/pharmacist/img/icon/search.svg"
+                                                alt="검색"></span>
+                                    </span>
+                                    <span class="ordering_drug_info_container">
+                                        <span class="ordering_drug_info_con">
+                                            <span class="ordering_drug_info_left">
+                                                <span class="ordering_drug_info_brand">한국존슨앤드존슨판매(유)</span>
+                                                <span class="ordering_drug_info_name"><span
+                                                        class="ordering_drug_info_num">[202005623]</span> 어린이타이레놀산
+                                                    160mg</span>
+                                            </span>
+                                            <span class="ordering_drug_info_right">
+                                                <span class="ordering_drug_info_select_btn"><span>선택</span></span>
+                                            </span>
+                                        </span>
+                                        <span class="ordering_drug_info_con">
+                                            <span class="ordering_drug_info_left">
+                                                <span class="ordering_drug_info_brand">한국존슨앤드존슨판매(유)</span>
+                                                <span class="ordering_drug_info_name"><span
+                                                        class="ordering_drug_info_num">[202106092]</span> 타이레놀정
+                                                    500mg</span>
+                                            </span>
+                                            <span class="ordering_drug_info_right">
+                                                <span class="ordering_drug_info_select_btn"><span>선택</span></span>
+                                            </span>
+                                        </span>
+                                        <span class="ordering_drug_info_con">
+                                            <span class="ordering_drug_info_left">
+                                                <span class="ordering_drug_info_brand">한국존슨앤드존슨판매(유)</span>
+                                                <span class="ordering_drug_info_name"><span
+                                                        class="ordering_drug_info_num">[202106954]</span>
+                                                    타이레놀콜드-에스정</span>
+                                            </span>
+                                            <span class="ordering_drug_info_right">
+                                                <span class="ordering_drug_info_select_btn"><span>선택</span></span>
+                                            </span>
+                                        </span>
+                                        <span class="ordering_drug_info_con">
+                                            <span class="ordering_drug_info_left">
+                                                <span class="ordering_drug_info_brand">한국존슨앤드존슨판매(유)</span>
+                                                <span class="ordering_drug_info_name"><span
+                                                        class="ordering_drug_info_num">[202200407]</span> 타이레놀 8시간 이알
+                                                    서방정</span>
+                                            </span>
+                                            <span class="ordering_drug_info_right">
+                                                <span class="ordering_drug_info_select_btn"><span>선택</span></span>
+                                            </span>
+                                        </span>
+                                        <span class="ordering_drug_info_con">
+                                            <span class="ordering_drug_info_left">
+                                                <span class="ordering_drug_info_brand">한국존슨앤드존슨판매(유)</span>
+                                                <span class="ordering_drug_info_name"><span
+                                                        class="ordering_drug_info_num">[202200525]</span>
+                                                    어린이타이레놀현탁액</span>
+                                            </span>
+                                            <span class="ordering_drug_info_right">
+                                                <span class="ordering_drug_info_select_btn"><span>선택</span></span>
+                                            </span>
+                                        </span>
+                                        <span class="ordering_drug_info_con">
+                                            <span class="ordering_drug_info_left">
+                                                <span class="ordering_drug_info_brand">한국존슨앤드존슨판매(유)</span>
+                                                <span class="ordering_drug_info_name"><span
+                                                        class="ordering_drug_info_num">[202200658]</span>
+                                                    우먼스타이레놀정</span>
+                                            </span>
+                                            <span class="ordering_drug_info_right">
+                                                <span class="ordering_drug_info_select_btn"><span>선택</span></span>
+                                            </span>
+                                        </span>
+                                        <span class="ordering_drug_info_con">
+                                            <span class="ordering_drug_info_left">
+                                                <span class="ordering_drug_info_brand">한국존슨앤드존슨판매(유)</span>
+                                                <span class="ordering_drug_info_name"><span
+                                                        class="ordering_drug_info_num">[202201300]</span> 타이레놀산
+                                                    500mg</span>
+                                            </span>
+                                            <span class="ordering_drug_info_right">
+                                                <span class="ordering_drug_info_select_btn"><span>선택</span></span>
+                                            </span>
+                                        </span>
+                                    </span>
+                                </span>
+                                <span class="ordering_form_wrap">
+                                    <span class="ordering_form_inner">
+                                        <span class="ordering_form_top">
+                                            <span class="ordering_form_num">발주건 (3)</span>
+                                            <span class="ordering_form_date">작성일자 2025년 8월 23일</span>
+                                        </span>
+                                        <span class="ordering_form_list_container">
+                                            <span class="ordering_form_list_con">
+                                                <span class="ordering_form_list_brand">한국존슨앤드존슨판매(유)<span
+                                                        class="ordering_form_list_delete"><img
+                                                            src="${pageContext.request.contextPath}/resources/pharmacist/img/icon/trash.svg"
+                                                            alt="삭제하기"></span></span>
+                                                <span class="ordering_form_list_name"><span
+                                                        class="ordering_form_list_num">[202201300]</span> 타이레놀산
+                                                    500mg</span>
+                                                <span class="ordering_form_list_qty_wrap">
+                                                    <span class="ordering_form_list_qty_box">
+                                                        <span class="ordering_form_list_qty_btn minus_btn">-</span>
+                                                        <span class="ordering_form_list_qty_num">1</span>
+                                                        <span class="ordering_form_list_qty_btn plus_btn">+</span>
+                                                    </span>
+                                                    <span class="ordering_form_list_price">100,000원</span>
+                                                </span>
+                                            </span>
+                                            <span class="ordering_form_list_con">
+                                                <span class="ordering_form_list_brand">한국존슨앤드존슨판매(유)<span
+                                                        class="ordering_form_list_delete"><img
+                                                            src="${pageContext.request.contextPath}/resources/pharmacist/img/icon/trash.svg"
+                                                            alt="삭제하기"></span></span>
+                                                <span class="ordering_form_list_name"><span
+                                                        class="ordering_form_list_num">[202106092]</span> 타이레놀정
+                                                    500mg</span>
+                                                <span class="ordering_form_list_qty_wrap">
+                                                    <span class="ordering_form_list_qty_box">
+                                                        <span class="ordering_form_list_qty_btn minus_btn">-</span>
+                                                        <span class="ordering_form_list_qty_num">1</span>
+                                                        <span class="ordering_form_list_qty_btn plus_btn">+</span>
+                                                    </span>
+                                                    <span class="ordering_form_list_price">100,000원</span>
+                                                </span>
+                                            </span>
+                                            <span class="ordering_form_list_con">
+                                                <span class="ordering_form_list_brand">한국존슨앤드존슨판매(유)<span
+                                                        class="ordering_form_list_delete"><img
+                                                            src="${pageContext.request.contextPath}/resources/pharmacist/img/icon/trash.svg"
+                                                            alt="삭제하기"></span></span>
+                                                <span class="ordering_form_list_name"><span
+                                                        class="ordering_form_list_num">[202106954]</span>
+                                                    타이레놀콜드-에스정</span>
+                                                <span class="ordering_form_list_qty_wrap">
+                                                    <span class="ordering_form_list_qty_box">
+                                                        <span class="ordering_form_list_qty_btn minus_btn">-</span>
+                                                        <span class="ordering_form_list_qty_num">1</span>
+                                                        <span class="ordering_form_list_qty_btn plus_btn">+</span>
+                                                    </span>
+                                                    <span class="ordering_form_list_price">100,000원</span>
+                                                </span>
+                                            </span>
+                                        </span>
+                                        <span class="ordering_form_result_wrap">
+                                            <span class="ordering_form_result_name">총 금액</span>
+                                            <span class="ordering_form_result_price">300,000원</span>
+                                        </span>
+                                    </span>
+                                </span>
+                            </span>
+                            <span class="ordering_half">
+                                <span class="ordering_payment_wrap">
+                                    <span class="ordering_payment_container">
+                                        <span class="ordering_payment_con">
+                                            <span class="ordering_form_textbox_wrap">
+                                                <span class="ordering_form_textbox_title">요청사항</span>
+                                                <span class="ordering_form_textbox"><textarea
+                                                        placeholder="발주시 요청사항이 있으시면 남겨주세요"></textarea></span>
+                                            </span>
+                                        </span>
+                                        <span class="ordering_payment_con">
+                                            <span class="ordering_payment_title">발주방식</span>
+                                            <span class="ordering_payment_tab_wrap">
+                                                <span class="ordering_payment_type_tab type_tab">단건발주</span>
+                                                <span class="ordering_payment_type_tab auto_type_tab">자동발주</span>
+                                            </span>
+                                            <span class="auto_ordering_select_wrap">
+                                                <span class="auto_ordering_select">결제일자</span>
+                                                <span class="auto_ordering_option_wrap">
+                                                    <span class="auto_ordering_option">매월 1일</span>
+                                                    <span class="auto_ordering_option">매월 15일</span>
+                                                    <span class="auto_ordering_option">매월 말일</span>
+                                                </span>
+                                            </span>
+                                        </span>
+                                        <span class="ordering_payment_con">
+                                            <span class="ordering_payment_title">포인트사용<span
+                                                    class="ordering_payment_my_point">보유포인트 150,000pt</span></span>
+                                            <span class="ordering_payment_input"><input type="text"
+                                                    placeholder="사용하실 포인트를 입력해주세요"></span>
+                                            <span class="ordering_payment_notice">*포인트는 100원 단위부터 사용가능합니다</span>
+                                        </span>
+                                        <span class="ordering_payment_con">
+                                            <span class="ordering_payment_title">결제방식</span>
+                                            <span class="ordering_payment_tab_wrap">
+                                                <span class="ordering_payment_pay_tab prepayment">일반결제</span>
+                                                <span class="ordering_payment_pay_tab pay_tab">후불결제</span>
+                                            </span>
+                                            <span class="prepayment_tab_wrap">
+                                                <span class="prepayment_tab">카카오페이</span>
+                                                <span class="prepayment_tab">토스페이</span>
+                                            </span>
+                                        </span>
+                                        <span class="ordering_payment_con">
+                                            <span class="ordering_payment_result_container">
+                                                <span class="ordering_payment_result_con">
+                                                    <span class="ordering_payment_result_name">총 금액</span>
+                                                    <span class="ordering_payment_result_price">300,000원</span>
+                                                </span>
+                                                <span class="ordering_payment_result_con">
+                                                    <span class="ordering_payment_result_name">포인트</span>
+                                                    <span
+                                                        class="ordering_payment_result_price use_point">-100,000pt</span>
+                                                </span>
+                                                <span class="ordering_payment_result_con">
+                                                    <span class="ordering_payment_result_name">총 결제금액</span>
+                                                    <span
+                                                        class="ordering_payment_result_price last_price">200,000원</span>
+                                                </span>
+                                            </span>
+                                            <span class="ordering_payment_notpay_wrap">
+                                                <span class="ordering_payment_notpay_name">후불금액</span>
+                                                <span class="ordering_payment_notpay_price">200,000원</span>
+                                            </span>
+                                        </span>
+                                    </span>
+                                    <span class="ordering_payment_guide_wrap">
+                                        <span class="ordering_payment_guide">단건 발주 시 포인트 또는 카드 결제로 결제가 가능합니다.</span>
+                                        <span class="ordering_payment_guide">자동 발주(매월 1일/15일/말일)는 최초 결제만 포인트+카드 결제 가능하며,
+                                            이후 건은 포인트 결제만 진행됩니다.</span>
+                                        <span class="ordering_payment_guide">보유 포인트가 부족하더라도 신청은 가능하나, 부족분은 미수금으로
+                                            처리됩니다.</span>
+                                        <span class="ordering_payment_guide">발생한 미수금은 한 달 이내에 반드시 결제 완료해야 하며, 기한 초과 시 이후
+                                            발주 진행에 제한이 있을 수 있습니다.</span>
+                                    </span>
+                                    <span class="ordering_payment_btn">발주진행</span>
+                                </span>
+                            </span>
+                        </span>
+                    </span>
+            </span>
+
+            <span class="popup_wrap ordering_write_cancle_popup">
+                <span class="popup_text_wrap">현재 작성중인 신청서를
+                    저장하시겠습니까?</span>
+                <span class="popup_btn_wrap">
+                    <span class="popup_btn delete_btn">삭제</span>
+                    <span class="popup_btn save_btn">저장</span>
+                </span>
+            </span>
+
+            <span class="popup_wrap ordering_result_popup">
+                <span class="popup_text_wrap">발주가 정상적으로 신청되었습니다
+                    담당자 승인 후 출고 진행됩니다</span>
+                <span class="popup_btn_wrap">
+                    <span class="popup_btn popup_btn_full result_btn">확인</span>
+                </span>
+            </span>
+
+
+        </body>
+
+        <script src="${pageContext.request.contextPath}/resources/pharmacist/js/index.js"></script>
+        <script>
+            // 팝업 시작
+            $(".ordering_cancle_btn").click(function () {
+                $(".ordering_write_cancle_popup").show();
+            });
+            $(".ordering_payment_btn").click(function () {
+                $(".ordering_result_popup").show();
+            });
+            $(".popup_btn").click(function () {
+                $(".ordering_write_cancle_popup").hide();
+            });
+            // 팝업 끝
+
+
+            $(".type_tab").click(function () {
+                $(".ordering_payment_type_tab").removeClass("type_tab_on");
+                $(this).addClass("type_tab_on");
+                $(".auto_ordering_select_wrap").hide();
+            });
+            $(".auto_type_tab").click(function () {
+                $(".ordering_payment_type_tab").removeClass("type_tab_on");
+                $(this).addClass("type_tab_on");
+                $(".auto_ordering_select_wrap").show();
+            });
+
+            $(".pay_tab").click(function () {
+                $(".ordering_payment_pay_tab").removeClass("pay_tab_on");
+                $(this).addClass("pay_tab_on");
+                $(".prepayment_tab_wrap").hide();
+                $(".prepayment_tab").removeClass("prepayment_tab_on");
+            });
+            $(".prepayment").click(function () {
+                $(".ordering_payment_pay_tab").removeClass("pay_tab_on");
+                $(this).addClass("pay_tab_on");
+                $(".prepayment_tab_wrap").show();
+            });
+
+            $(".prepayment_tab").click(function () {
+                $(".prepayment_tab").removeClass("prepayment_tab_on");
+                $(this).addClass("prepayment_tab_on");
+            });
+
+            // 옵션 목록 열기/닫기
+            $(".auto_ordering_select").click(function () {
+                $(".auto_ordering_option_wrap").slideToggle();
+            });
+
+            // 옵션 클릭 시 텍스트 반영 + 목록 닫기
+            $(".auto_ordering_option").click(function () {
+                var selectedText = $(this).text(); // 클릭한 옵션의 텍스트
+                $(".auto_ordering_select").text(selectedText); // 선택된 텍스트로 변경
+                $(".auto_ordering_option_wrap").slideUp(); // 옵션 목록 닫기
+            });
+        </script>
+
+
+    </html>

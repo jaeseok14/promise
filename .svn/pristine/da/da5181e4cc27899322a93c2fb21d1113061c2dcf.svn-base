@@ -1,0 +1,49 @@
+<!-- src/main/resources/mappers/PharmPointMapper.xml -->
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.or.ddit.pharmacist.pharmPoint.mapper.IPharmPointMapper">
+	
+	
+<resultMap id="MemberMap" type="kr.or.ddit.vo.MemberVO">
+    <id property="userNo" column="USER_NO"/>
+    <result property="userLoginId" column="USER_LOGIN_ID"/>
+    <result property="userPassword" column="USER_PASSWORD"/>
+    <result property="bcncNo" column="BCNC_NO"/> 
+</resultMap>
+	
+
+  <select id="findBcncNoByUserNo" parameterType="int" resultType="int">
+    SELECT b.BCNC_NO
+      FROM BCNC b
+     WHERE b.USER_NO = #{userNo}
+  </select>
+	
+
+
+
+
+    <insert id="insertPointHistoryCharge">
+      INSERT INTO BCNC_POINT_DTLS
+        (BCNC_POINT_DTLS_NO, BCNC_POINT_TY, BCNC_CHANGE_POINT,
+         BCNC_POINT_CHANGE_DT, BCNC_POINT_DTLS_RM, BCNC_NO, BCNC_ORDER_NO, RTNGUD_NO)
+      VALUES
+        (BCNC_POINT_DTLS_SEQ.NEXTVAL, '충전', #{changePoint},
+         SYSDATE, #{remark}, #{bcncNo},
+         #{bcncOrderNo,jdbcType=NUMERIC}, #{rtngudNo,jdbcType=NUMERIC})
+    </insert>
+
+    <update id="increaseBcncPoint">
+      UPDATE BCNC
+         SET BCNC_POINT = NVL(BCNC_POINT, 0) + #{delta}
+       WHERE BCNC_NO = #{bcncNo}
+    </update>
+    
+    <select id="selectCurrentPoint" parameterType="int" resultType="int">
+    	SELECT NVL(BCNC_POINT,0)
+    	FROM BCNC
+    	WHERE USER_NO = #{userNo}
+	</select>
+    
+</mapper>
+

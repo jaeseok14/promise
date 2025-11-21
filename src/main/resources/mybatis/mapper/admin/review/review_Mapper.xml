@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.or.ddit.admin.adminReviewList.mapper.ReviewMapper">
+
+<sql id="reviewSearch">
+    <if test="searchWord != null and searchWord != ''">
+        <choose>
+            <when test="searchType == 'person'">
+                AND M.USER_LOGIN_ID LIKE '%${searchWord}%'
+            </when>
+            <when test="searchType == 'content'">
+                AND R.REVIEW_CN LIKE '%${searchWord}%'
+            </when>
+            <otherwise>
+                AND (
+                    M.USER_LOGIN_ID LIKE '%${searchWord}%'
+                    OR R.REVIEW_CN LIKE '%${searchWord}%'
+                )
+            </otherwise>
+        </choose>
+    </if>
+</sql>
+
+<select id="selectReviewCount" parameterType="kr.or.ddit.vo.PaginationInfoVO" resultType="int">
+SELECT
+    COUNT(R.REVIEW_NO)
+FROM 
+    REVIEW R
+INNER JOIN 
+    USER_ORDER_ITEM UOI ON R.USER_ORDER_ITEM_NO = UOI.USER_ORDER_ITEM_NO
+INNER JOIN 
+    PRDUCT P ON UOI.PRDUCT_NO = P.PRDUCT_NO 
+INNER JOIN
+    USER_ORDER UO ON R.USER_ORDER_NO = UO.USER_ORDER_NO
+INNER JOIN
+    MBER M ON UO.USER_NO = M.USER_NO
+WHERE 
+    1=1
+    <include refid="reviewSearch" />
+</select>
+
+<select id="selectReviewList" resultType="kr.or.ddit.vo.ReviewVO" parameterType="kr.or.ddit.vo.PaginationInfoVO">
+    SELECT b.*
+    FROM (
+        SELECT 
+            a.*, 
+            ROW_NUMBER() OVER (ORDER BY a.REVIEW_NO DESC) rnum
+        FROM (
+            SELECT
+                R.REVIEW_NO, 
+                R.USER_ORDER_NO, 
+                R.REVIEW_SCORE, 
+                R.REVIEW_CN, 
+                R.EXPSR_YN, 
+                R.REVIEW_DT,
+                P.PRDUCT_NM AS productName,  
+                M.USER_LOGIN_ID AS writerId,  /* FROM 키워드 제거됨 */
+                (
+                SELECT AF.FILE_SAVE_PATH
+                    FROM ATTACHFILE AF
+                    WHERE AF.FILE_GROUP_NO = P.FILE_GROUP_NO
+                    AND ROWNUM = 1
+                ) AS reviewimg
+                
+            FROM 
+                REVIEW R
+            INNER JOIN 
+                USER_ORDER_ITEM UOI ON R.USER_ORDER_ITEM_NO = UOI.USER_ORDER_ITEM_NO
+            INNER JOIN 
+                PRDUCT P ON UOI.PRDUCT_NO = P.PRDUCT_NO 
+            INNER JOIN
+                USER_ORDER UO ON R.USER_ORDER_NO = UO.USER_ORDER_NO
+            INNER JOIN
+                MBER M ON UO.USER_NO = M.USER_NO  /* WHERE 키워드 제거됨 */
+            WHERE 
+                1=1
+                <include refid="reviewSearch" />
+                ) a
+    ) b
+    <![CDATA[
+    WHERE b.rnum >= #{startRow} AND b.rnum <= #{endRow}
+    ]]>
+</select>
+
+<delete id="deleteReview" parameterType="int">
+	DELETE FROM REVIEW
+	WHERE REVIEW_NO = #{reviewNo}
+</delete>
+
+<update id="updateConfirm" parameterType="kr.or.ddit.vo.ReviewVO">
+UPDATE REVIEW
+SET
+	EXPSR_YN = #{expsrYn}
+WHERE
+	REVIEW_NO = #{reviewNo}
+</update>
+
+</mapper>

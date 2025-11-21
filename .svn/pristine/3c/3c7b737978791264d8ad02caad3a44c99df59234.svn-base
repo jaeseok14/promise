@@ -1,0 +1,16 @@
+package kr.or.ddit.user.userOrder.vo;
+
+import java.util.Date;
+import java.util.List;
+
+import lombok.Data;
+
+@Data
+public class OrderVO {
+    private Long userOrderNo;
+    private String userOrderSttus;
+    private Date userOrderDt;
+    private Long totalAmount;
+
+    private List<OrderItemVO> items;
+}

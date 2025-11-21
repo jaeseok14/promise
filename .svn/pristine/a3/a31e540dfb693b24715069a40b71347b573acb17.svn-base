@@ -1,0 +1,513 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.or.ddit.admin.adminDelivery.mapper.IAdminDeliveryMapper">
+	<resultMap type="kr.or.ddit.vo.DlivyVO" id="dlivyMap">
+		<id property="dlivyNo" column="DLIVY_NO"/>
+		<result property="userNo" column="USER_NO"/>
+		<result property="dlivyDt" column="DLIVY_DT"/>
+		<result property="dlivySttus" column="DLIVY_STTUS"/>
+		<result property="dlivyTy" column="DLIVY_TY"/>
+		<result property="dlivyRequstNo" column="DLIVY_REQUST_NO"/>
+		<result property="dlvyInvcNo" column="DLVY_INVC_NO"/>
+		<result property="dlvySttus" column="DLVY_STTUS"/>
+		<result property="totalDlivyQy" column="TOTAL_DLIVY_QY"/>
+		<result property="bcncOrderDt" column="BCNC_ORDER_DT"/>
+		<result property="userMbtlnum" column="USER_MBTLNUM"/>
+		<result property="bcncOrderRequstCn" column="BCNC_ORDER_REQUST_CN"/>
+		<association property="bcncVO" javaType="kr.or.ddit.vo.BcncVO">
+			<result property="bcncNo" column="BCNC_NO"/>
+			<result property="bcncNm" column="BCNC_NM"/>
+			<result property="bcncParmacstNm" column="BCNC_PARMACST_NM"/>
+			<result property="bcncAdres" column="BCNC_ADRES"/>
+			<result property="bcncDetailAdres" column="BCNC_DETAIL_ADRES"/>
+		</association>
+		
+	</resultMap>
+	<!-- 페이지네이션 생성에 필요한 totalCount -->
+	<select id="getTotalCount" parameterType="Map" resultType="int">
+		SELECT /* kr.or.ddit.admin.adminDelivery.mapper.IAdminDeliveryMapper.getTotalCount */
+			COUNT(distinct d.dlivy_no)
+		FROM dlivy d
+<!-- 		INNER JOIN dlivy_detail dd ON (dd.dlivy_no = d.dlivy_no) -->
+<!-- 		INNER JOIN bcnc_order bo ON (bo.bcnc_order_no = dd.bcnc_order_no) -->
+		INNER JOIN bcnc_order bo ON (bo.bcnc_order_no = d.dlivy_requst_no)
+		WHERE 1=1
+		<if test='tabName != "전체"'>AND d.dlivy_sttus = #{tabName}</if>
+		AND bo.bcnc_order_dt &gt;= #{startDe}
+		AND bo.bcnc_order_dt &lt; #{endDePlusOneDay}
+	</select>
+	<select id="getTotalCountSearchByDlivyNo" parameterType="Map" resultType="int">
+		SELECT /* kr.or.ddit.admin.adminDelivery.mapper.IAdminDeliveryMapper.getTotalCountSearchByDlivyNo */
+			COUNT(distinct d.dlivy_no)
+		FROM dlivy d
+<!-- 		INNER JOIN dlivy_detail dd ON (dd.dlivy_no = d.dlivy_no) -->
+<!-- 		INNER JOIN bcnc_order bo ON (bo.bcnc_order_no = dd.bcnc_order_no) -->
+		INNER JOIN bcnc_order bo ON (bo.bcnc_order_no = d.dlivy_requst_no)
+		WHERE 1=1
+		<if test='tabName != "전체"'>AND d.dlivy_sttus = #{tabName}</if>
+		AND d.dlivy_no LIKE '%'||#{searchWord}||'%'
+		AND bo.bcnc_order_dt &gt;= #{startDe}
+		AND bo.bcnc_order_dt &lt; #{endDePlusOneDay}
+	</select>
+	<select id="getTotalCountSearchByBcncNm" parameterType="Map" resultType="int">
+		SELECT /* kr.or.ddit.admin.adminDelivery.mapper.IAdminDeliveryMapper.getTotalCountSearchByBcncNm */
+			COUNT(distinct d.dlivy_no)
+		FROM dlivy d
+<!-- 		INNER JOIN dlivy_detail dd ON (dd.dlivy_no = d.dlivy_no) -->
+<!-- 		INNER JOIN bcnc_order bo ON (bo.bcnc_order_no = dd.bcnc_order_no) -->
+		INNER JOIN bcnc_order bo ON (bo.bcnc_order_no = d.dlivy_requst_no)
+		INNER JOIN bcnc b on(b.bcnc_no = bo.bcnc_no)
+		WHERE 1=1
+		<if test='tabName != "전체"'>AND d.dlivy_sttus = #{tabName}</if>
+		AND b.bcnc_nm LIKE '%'||#{searchWord}||'%'
+		AND bo.bcnc_order_dt &gt;= #{startDe}
+		AND bo.bcnc_order_dt &lt; #{endDePlusOneDay}
+	</select>
+	<select id="getTotalCountSearchByBcncParmacstNm" parameterType="Map" resultType="int">
+		SELECT /* kr.or.ddit.admin.adminDelivery.mapper.IAdminDeliveryMapper.getTotalCountSearchByBcncParmacstNm */
+			COUNT(distinct d.dlivy_no)
+		FROM dlivy d
+<!-- 		INNER JOIN dlivy_detail dd ON (dd.dlivy_no = d.dlivy_no) -->
+<!-- 		INNER JOIN bcnc_order bo ON (bo.bcnc_order_no = dd.bcnc_order_no) -->
+		INNER JOIN bcnc_order bo ON (bo.bcnc_order_no = d.dlivy_requst_no)
+		INNER JOIN bcnc b on(b.bcnc_no = bo.bcnc_no)
+		WHERE 1=1
+		<if test='tabName != "전체"'>AND d.dlivy_sttus = #{tabName}</if>
+		AND b.bcnc_parmacst_nm LIKE '%'||#{searchWord}||'%'
+		AND bo.bcnc_order_dt &gt;= #{startDe}
+		AND bo.bcnc_order_dt &lt; #{endDePlusOneDay}
+	</select>
+	<select id="getTotalCountSearchByBcncAdres" parameterType="Map" resultType="int">
+		SELECT /* kr.or.ddit.admin.adminDelivery.mapper.IAdminDeliveryMapper.getTotalCountSearchByBcncAdres */
+			COUNT(distinct d.dlivy_no)
+		FROM dlivy d
+<!-- 		INNER JOIN dlivy_detail dd ON (dd.dlivy_no = d.dlivy_no) -->
+<!-- 		INNER JOIN bcnc_order bo ON (bo.bcnc_order_no = dd.bcnc_order_no) -->
+		INNER JOIN bcnc_order bo ON (bo.bcnc_order_no = d.dlivy_requst_no)
+		INNER JOIN bcnc b on(b.bcnc_no = bo.bcnc_no)
+		WHERE 1=1
+		<if test='tabName != "전체"'>AND d.dlivy_sttus = #{tabName}</if>
+		AND b.bcnc_adres LIKE '%'||#{searchWord}||'%'
+		AND bo.bcnc_order_dt &gt;= #{startDe}
+		AND bo.bcnc_order_dt &lt; #{endDePlusOneDay}
+	</select>
+	
+	<!-- DlivyVO 목록 데이터 조회 -->
+	<select id="getDlivyList" parameterType="Map" resultMap="dlivyMap">
+		<include refid="CommonMapper.pagingHeader" />
+		SELECT /* kr.or.ddit.admin.adminDelivery.mapper.IAdminDeliveryMapper.getDlivyList */
+			d.dlivy_no
+			, b.bcnc_nm
+			, b.bcnc_parmacst_nm
+			, b.bcnc_adres
+			, b.bcnc_detail_adres
+			, NVL(sub.total_dlivy_qy,0) total_dlivy_qy
+			, bo.bcnc_order_dt
+			, d.dlivy_dt
+			, d.dlivy_sttus
+		FROM dlivy d
+<!-- 		INNER JOIN ( -->
+		LEFT OUTER JOIN (
+			SELECT
+				dlivy_no
+				, bcnc_order_no
+				, SUM(dlivy_qy) total_dlivy_qy
+			FROM dlivy_detail
+			GROUP BY dlivy_no, bcnc_order_no
+		) sub ON (sub.dlivy_no = d.dlivy_no)
+		INNER JOIN bcnc_order bo ON (bo.bcnc_order_no = d.dlivy_requst_no)
+<!-- 		INNER JOIN bcnc_order bo ON (bo.bcnc_order_no = sub.bcnc_order_no) -->
+		INNER JOIN bcnc b ON (bo.bcnc_no = b.bcnc_no)
+		WHERE 1=1
+		<if test='tabName != "전체"'>AND d.dlivy_sttus = #{tabName}</if>
+		AND bo.bcnc_order_dt &gt;= #{startDe}
+		AND bo.bcnc_order_dt &lt; #{endDePlusOneDay}
+		ORDER BY
+			CASE WHEN #{tabName} = '출고대기' THEN bo.bcnc_order_dt ELSE NULL END ASC,
+			CASE WHEN #{tabName} != '출고대기' THEN bo.bcnc_order_dt ELSE NULL END DESC
+		<include refid="CommonMapper.mapPagingFooter" />
+	</select>
+	<select id="getDlivyListSearchByDlivyNo" parameterType="Map" resultMap="dlivyMap">
+		<include refid="CommonMapper.pagingHeader" />
+		SELECT /* kr.or.ddit.admin.adminDelivery.mapper.IAdminDeliveryMapper.getDlivyListSearchByDlivyNo */
+			d.dlivy_no
+			, b.bcnc_nm
+			, b.bcnc_parmacst_nm
+			, b.bcnc_adres
+			, b.bcnc_detail_adres
+			, NVL(sub.total_dlivy_qy,0) total_dlivy_qy
+			, bo.bcnc_order_dt
+			, d.dlivy_dt
+			, d.dlivy_sttus
+		FROM dlivy d
+<!-- 		INNER JOIN ( -->
+		LEFT OUTER JOIN (
+			SELECT
+				dlivy_no
+				, bcnc_order_no
+				, SUM(dlivy_qy) total_dlivy_qy
+			FROM dlivy_detail
+			GROUP BY dlivy_no, bcnc_order_no
+		) sub ON (sub.dlivy_no = d.dlivy_no)
+		INNER JOIN bcnc_order bo ON (bo.bcnc_order_no = d.dlivy_requst_no)
+<!-- 		INNER JOIN bcnc_order bo ON (bo.bcnc_order_no = sub.bcnc_order_no) -->
+		INNER JOIN bcnc b ON (bo.bcnc_no = b.bcnc_no)
+		WHERE 1=1
+		AND d.dlivy_no LIKE '%'||#{searchWord}||'%'
+		<if test='tabName != "전체"'>AND d.dlivy_sttus = #{tabName}</if>
+		AND bo.bcnc_order_dt &gt;= #{startDe}
+		AND bo.bcnc_order_dt &lt; #{endDePlusOneDay}
+		ORDER BY
+			CASE WHEN #{tabName} = '출고대기' THEN bo.bcnc_order_dt ELSE NULL END ASC,
+			CASE WHEN #{tabName} != '출고대기' THEN bo.bcnc_order_dt ELSE NULL END DESC
+		<include refid="CommonMapper.mapPagingFooter" />
+	</select>
+	<select id="getDlivyListSearchByBcncNm" parameterType="Map" resultMap="dlivyMap">
+		<include refid="CommonMapper.pagingHeader" />
+		SELECT /* kr.or.ddit.admin.adminDelivery.mapper.IAdminDeliveryMapper.getDlivyListSearchByBcncNm */
+			d.dlivy_no
+			, b.bcnc_nm
+			, b.bcnc_parmacst_nm
+			, b.bcnc_adres
+			, b.bcnc_detail_adres
+			, NVL(sub.total_dlivy_qy,0) total_dlivy_qy
+			, bo.bcnc_order_dt
+			, d.dlivy_dt
+			, d.dlivy_sttus
+		FROM dlivy d
+<!-- 		INNER JOIN ( -->
+		LEFT OUTER JOIN (
+			SELECT
+				dlivy_no
+				, bcnc_order_no
+				, SUM(dlivy_qy) total_dlivy_qy
+			FROM dlivy_detail
+			GROUP BY dlivy_no, bcnc_order_no
+		) sub ON (sub.dlivy_no = d.dlivy_no)
+		INNER JOIN bcnc_order bo ON (bo.bcnc_order_no = d.dlivy_requst_no)
+<!-- 		INNER JOIN bcnc_order bo ON (bo.bcnc_order_no = sub.bcnc_order_no) -->
+		INNER JOIN bcnc b ON (bo.bcnc_no = b.bcnc_no)
+		WHERE 1=1
+		AND b.bcnc_nm LIKE '%'||#{searchWord}||'%'
+		<if test='tabName != "전체"'>AND d.dlivy_sttus = #{tabName}</if>
+		AND bcnc_order_dt &gt;= #{startDe}
+		AND bcnc_order_dt &lt; #{endDePlusOneDay}
+		ORDER BY
+			CASE WHEN #{tabName} = '출고대기' THEN bo.bcnc_order_dt ELSE NULL END ASC,
+			CASE WHEN #{tabName} != '출고대기' THEN bo.bcnc_order_dt ELSE NULL END DESC
+		<include refid="CommonMapper.mapPagingFooter" />
+	</select>
+	<select id="getDlivyListSearchByBcncParmacstNm" parameterType="Map" resultMap="dlivyMap">
+		<include refid="CommonMapper.pagingHeader" />
+		SELECT /* kr.or.ddit.admin.adminDelivery.mapper.IAdminDeliveryMapper.getDlivyListSearchByBcncParmacstNm */
+			d.dlivy_no
+			, b.bcnc_nm
+			, b.bcnc_parmacst_nm
+			, b.bcnc_adres
+			, b.bcnc_detail_adres
+			, NVL(sub.total_dlivy_qy,0) total_dlivy_qy
+			, bo.bcnc_order_dt
+			, d.dlivy_dt
+			, d.dlivy_sttus
+		FROM dlivy d
+<!-- 		INNER JOIN ( -->
+		LEFT OUTER JOIN (
+			SELECT
+				dlivy_no
+				, bcnc_order_no
+				, SUM(dlivy_qy) total_dlivy_qy
+			FROM dlivy_detail
+			GROUP BY dlivy_no, bcnc_order_no
+		) sub ON (sub.dlivy_no = d.dlivy_no)
+		INNER JOIN bcnc_order bo ON (bo.bcnc_order_no = d.dlivy_requst_no)
+<!-- 		INNER JOIN bcnc_order bo ON (bo.bcnc_order_no = sub.bcnc_order_no) -->
+		INNER JOIN bcnc b ON (bo.bcnc_no = b.bcnc_no)
+		WHERE 1=1
+		AND b.bcnc_parmacst_nm LIKE '%'||#{searchWord}||'%'
+		<if test='tabName != "전체"'>AND d.dlivy_sttus = #{tabName}</if>
+		AND bcnc_order_dt &gt;= #{startDe}
+		AND bcnc_order_dt &lt; #{endDePlusOneDay}
+		ORDER BY
+			CASE WHEN #{tabName} = '출고대기' THEN bo.bcnc_order_dt ELSE NULL END ASC,
+			CASE WHEN #{tabName} != '출고대기' THEN bo.bcnc_order_dt ELSE NULL END DESC
+		<include refid="CommonMapper.mapPagingFooter" />
+	</select>
+	<select id="getDlivyListSearchByBcncAdres" parameterType="Map" resultMap="dlivyMap">
+		<include refid="CommonMapper.pagingHeader" />
+		SELECT /* kr.or.ddit.admin.adminDelivery.mapper.IAdminDeliveryMapper.getDlivyListSearchByBcncAdres */
+			d.dlivy_no
+			, b.bcnc_nm
+			, b.bcnc_parmacst_nm
+			, b.bcnc_adres
+			, b.bcnc_detail_adres
+			, NVL(sub.total_dlivy_qy,0) total_dlivy_qy
+			, bo.bcnc_order_dt
+			, d.dlivy_dt
+			, d.dlivy_sttus
+		FROM dlivy d
+<!-- 		INNER JOIN ( -->
+		LEFT OUTER JOIN (
+			SELECT
+				dlivy_no
+				, bcnc_order_no
+				, SUM(dlivy_qy) total_dlivy_qy
+			FROM dlivy_detail
+			GROUP BY dlivy_no, bcnc_order_no
+		) sub ON (sub.dlivy_no = d.dlivy_no)
+		INNER JOIN bcnc_order bo ON (bo.bcnc_order_no = d.dlivy_requst_no)
+<!-- 		INNER JOIN bcnc_order bo ON (bo.bcnc_order_no = sub.bcnc_order_no) -->
+		INNER JOIN bcnc b ON (bo.bcnc_no = b.bcnc_no)
+		WHERE 1=1
+		AND b.bcnc_adres LIKE '%'||#{searchWord}||'%'
+		<if test='tabName != "전체"'>AND d.dlivy_sttus = #{tabName}</if>
+		AND bo.bcnc_order_dt &gt;= #{startDe}
+		AND bo.bcnc_order_dt &lt; #{endDePlusOneDay}
+		ORDER BY
+			CASE WHEN #{tabName} = '출고대기' THEN bo.bcnc_order_dt ELSE NULL END ASC,
+			CASE WHEN #{tabName} != '출고대기' THEN bo.bcnc_order_dt ELSE NULL END DESC
+		<include refid="CommonMapper.mapPagingFooter" />
+	</select>
+	
+	<!-- 탭에 표시할 숫자 조회 -->
+	<select id="getDlivyCounts" parameterType="Map" resultType="kr.or.ddit.util.ParamMap">
+		SELECT /* kr.or.ddit.admin.adminDelivery.mapper.IAdminDeliveryMapper.getDlivyCounts */
+			COUNT(distinct sub.dlivy_no) totalCount
+			, SUM(sub.pendingCount) pendingCount
+			, SUM(sub.completedCount) completedCount
+			, SUM(sub.deliveredCount) deliveredCount
+		FROM (
+			SELECT
+				d.dlivy_no
+				, MAX(CASE WHEN d.dlivy_sttus = '출고대기' THEN 1 ELSE 0 END) pendingCount
+				, MAX(CASE WHEN d.dlivy_sttus = '출고완료' THEN 1 ELSE 0 END) completedCount
+				, MAX(CASE WHEN d.dlivy_sttus = '배송완료' THEN 1 ELSE 0 END) deliveredCount
+			FROM dlivy d
+			INNER JOIN bcnc_order bo ON (bo.bcnc_order_no = d.dlivy_requst_no)
+<!-- 			INNER JOIN dlivy_detail dd ON (dd.dlivy_no = d.dlivy_no) -->
+<!-- 			INNER JOIN bcnc_order bo ON (bo.bcnc_order_no = dd.bcnc_order_no) -->
+			WHERE 1=1
+			AND bo.bcnc_order_dt &gt;= #{startDe}
+			AND bo.bcnc_order_dt &lt; #{endDePlusOneDay}
+			GROUP BY d.dlivy_no ) sub
+	</select>
+	<select id="getDlivyCountsSearchByDlivyNo" parameterType="Map" resultType="kr.or.ddit.util.ParamMap">
+		SELECT /* kr.or.ddit.admin.adminDelivery.mapper.IAdminDeliveryMapper.getDlivyCountsSearchByDlivyNo */
+			COUNT(distinct sub.dlivy_no) totalCount
+			, SUM(sub.pendingCount) pendingCount
+			, SUM(sub.completedCount) completedCount
+			, SUM(sub.deliveredCount) deliveredCount
+		FROM (
+			SELECT
+				d.dlivy_no
+				, MAX(CASE WHEN d.dlivy_sttus = '출고대기' THEN 1 ELSE 0 END) pendingCount
+				, MAX(CASE WHEN d.dlivy_sttus = '출고완료' THEN 1 ELSE 0 END) completedCount
+				, MAX(CASE WHEN d.dlivy_sttus = '배송완료' THEN 1 ELSE 0 END) deliveredCount
+			FROM dlivy d
+			INNER JOIN bcnc_order bo ON (bo.bcnc_order_no = d.dlivy_requst_no)
+<!-- 			INNER JOIN dlivy_detail dd ON (dd.dlivy_no = d.dlivy_no) -->
+<!-- 			INNER JOIN bcnc_order bo ON (bo.bcnc_order_no = dd.bcnc_order_no) -->
+			WHERE 1=1
+			AND d.dlivy_no LIKE '%'||#{searchWord}||'%'
+			AND bo.bcnc_order_dt &gt;= #{startDe}
+			AND bo.bcnc_order_dt &lt; #{endDePlusOneDay}
+			GROUP BY d.dlivy_no ) sub
+	</select>
+	<select id="getDlivyCountsSearchByBcncParmacstNm" parameterType="Map" resultType="kr.or.ddit.util.ParamMap">
+		SELECT /* kr.or.ddit.admin.adminDelivery.mapper.IAdminDeliveryMapper.getDlivyCountsSearchByBcncParmacstNm */
+			COUNT(distinct sub.dlivy_no) totalCount
+			, SUM(sub.pendingCount) pendingCount
+			, SUM(sub.completedCount) completedCount
+			, SUM(sub.deliveredCount) deliveredCount
+		FROM (
+			SELECT
+				d.dlivy_no
+				, MAX(CASE WHEN d.dlivy_sttus = '출고대기' THEN 1 ELSE 0 END) pendingCount
+				, MAX(CASE WHEN d.dlivy_sttus = '출고완료' THEN 1 ELSE 0 END) completedCount
+				, MAX(CASE WHEN d.dlivy_sttus = '배송완료' THEN 1 ELSE 0 END) deliveredCount
+			FROM dlivy d
+			INNER JOIN bcnc_order bo ON (bo.bcnc_order_no = d.dlivy_requst_no)
+<!-- 			INNER JOIN dlivy_detail dd ON (dd.dlivy_no = d.dlivy_no) -->
+<!-- 			INNER JOIN bcnc_order bo ON (bo.bcnc_order_no = dd.bcnc_order_no) -->
+			INNER JOIN bcnc b ON (b.bcnc_no = bo.bcnc_no)
+			WHERE 1=1
+			AND b.bcnc_parmacst_nm LIKE '%'||#{searchWord}||'%'
+			AND bo.bcnc_order_dt &gt;= #{startDe}
+			AND bo.bcnc_order_dt &lt; #{endDePlusOneDay}
+			GROUP BY d.dlivy_no ) sub
+	</select>
+	<select id="getDlivyCountsSearchByBcncNm" parameterType="Map" resultType="kr.or.ddit.util.ParamMap">
+		SELECT /* kr.or.ddit.admin.adminDelivery.mapper.IAdminDeliveryMapper.getDlivyCountsSearchByBcncNm */
+			COUNT(distinct sub.dlivy_no) totalCount
+			, SUM(sub.pendingCount) pendingCount
+			, SUM(sub.completedCount) completedCount
+			, SUM(sub.deliveredCount) deliveredCount
+		FROM (
+			SELECT
+				d.dlivy_no
+				, MAX(CASE WHEN d.dlivy_sttus = '출고대기' THEN 1 ELSE 0 END) pendingCount
+				, MAX(CASE WHEN d.dlivy_sttus = '출고완료' THEN 1 ELSE 0 END) completedCount
+				, MAX(CASE WHEN d.dlivy_sttus = '배송완료' THEN 1 ELSE 0 END) deliveredCount
+			FROM dlivy d
+			INNER JOIN bcnc_order bo ON (bo.bcnc_order_no = d.dlivy_requst_no)
+<!-- 			INNER JOIN dlivy_detail dd ON (dd.dlivy_no = d.dlivy_no) -->
+<!-- 			INNER JOIN bcnc_order bo ON (bo.bcnc_order_no = dd.bcnc_order_no) -->
+			INNER JOIN bcnc b ON (b.bcnc_no = bo.bcnc_no)
+			WHERE 1=1
+			AND b.bcnc_nm LIKE '%'||#{searchWord}||'%'
+			AND bo.bcnc_order_dt &gt;= #{startDe}
+			AND bo.bcnc_order_dt &lt; #{endDePlusOneDay}
+			GROUP BY d.dlivy_no ) sub
+	</select>
+	<select id="getDlivyCountsSearchByBcncAdres" parameterType="Map" resultType="kr.or.ddit.util.ParamMap">
+		SELECT /* kr.or.ddit.admin.adminDelivery.mapper.IAdminDeliveryMapper.getDlivyCountsSearchByBcncAdres */
+			COUNT(distinct sub.dlivy_no) totalCount
+			, SUM(sub.pendingCount) pendingCount
+			, SUM(sub.completedCount) completedCount
+			, SUM(sub.deliveredCount) deliveredCount
+		FROM (
+			SELECT
+				d.dlivy_no
+				, MAX(CASE WHEN d.dlivy_sttus = '출고대기' THEN 1 ELSE 0 END) pendingCount
+				, MAX(CASE WHEN d.dlivy_sttus = '출고완료' THEN 1 ELSE 0 END) completedCount
+				, MAX(CASE WHEN d.dlivy_sttus = '배송완료' THEN 1 ELSE 0 END) deliveredCount
+			FROM dlivy d
+<!-- 			INNER JOIN dlivy_detail dd ON (dd.dlivy_no = d.dlivy_no) -->
+<!-- 			INNER JOIN bcnc_order bo ON (bo.bcnc_order_no = dd.bcnc_order_no) -->
+			INNER JOIN bcnc_order bo ON (bo.bcnc_order_no = d.dlivy_requst_no)
+			INNER JOIN bcnc b ON (b.bcnc_no = bo.bcnc_no)
+			WHERE 1=1
+			AND b.bcnc_adres LIKE '%'||#{searchWord}||'%'
+			AND bo.bcnc_order_dt &gt;= #{startDe}
+			AND bo.bcnc_order_dt &lt; #{endDePlusOneDay}
+			GROUP BY d.dlivy_no ) sub
+	</select>
+	
+	<select id="getDlivyVO" parameterType="int" resultMap="dlivyMap">
+		SELECT /* kr.or.ddit.admin.adminDelivery.mapper.IAdminDeliveryMapper.getDlivyVO */
+			d.dlivy_no
+			, d.dlivy_sttus
+			, d.dlivy_dt
+			, d.dlivy_requst_no
+			, bo.bcnc_order_requst_cn
+			, bo.bcnc_order_dt
+			, b.bcnc_no
+			, b.bcnc_parmacst_nm
+			, b.bcnc_nm
+			, b.bcnc_adres
+			, b.bcnc_detail_adres
+			, m.user_mbtlnum
+		FROM dlivy d
+<!-- 		INNER JOIN divy_detail dd ON (dd.dlivy_no = d.dlivy_no) -->
+<!-- 		INNER JOIN bcnc_order bo ON (bo.bcnc_order_no = dd.bcnc_order_no) -->
+		INNER JOIN bcnc_order bo ON (bo.bcnc_order_no = d.dlivy_requst_no)
+		INNER JOIN bcnc b ON (b.bcnc_no = bo.bcnc_no)
+		INNER JOIN mber m ON (m.user_no = b.user_no)
+		WHERE d.dlivy_no = #{dlivyNo}
+	</select>
+	<select id="getBcncOrderDetailList" parameterType="int" resultType="kr.or.ddit.vo.BcncOrderDetailVO">
+		SELECT /* kr.or.ddit.admin.adminDelivery.mapper.IAdminDeliveryMapper.getBcncOrderDetailList */
+			bod.bcnc_order_qy
+			, p.prduct_no
+			, p.prduct_nm
+			, m.mdcin_sn
+		FROM bcnc_order_detail bod
+		INNER JOIN prduct p ON (p.prduct_no = bod.prduct_no)
+		INNER JOIN mdcin m ON (m.prduct_no = p.prduct_no)
+		WHERE bod.bcnc_order_no = #{bcncOrderNo}
+	</select>
+	
+	<select id="getWrhousListByPrductNo" parameterType="Map" resultType="kr.or.ddit.vo.WrhousVO">
+		SELECT /* kr.or.ddit.admin.adminDelivery.mapper.IAdminDeliveryMapper.getWrhousListByPrductNo */
+		    wrhous_no
+		    , wrhous_nm
+		    , wrhous_bass_adres
+		    , invntry_use_tmlmt_de
+		FROM ( 
+		    SELECT 
+		        w.wrhous_no
+		        , w.wrhous_nm
+		        , w.wrhous_bass_adres
+		        , i.invntry_use_tmlmt_de
+		        , ROW_NUMBER() OVER (
+		            PARTITION BY w.wrhous_no
+		            ORDER BY i.invntry_use_tmlmt_de ASC
+		        ) rnum
+		    FROM wrhous w
+		    INNER JOIN sector s ON (s.wrhous_no = w.wrhous_no)
+		    INNER JOIN invntry i ON (i.sector_sn = s.sector_sn)
+		    INNER JOIN prduct p ON (p.prduct_no = i.prduct_no)
+		    WHERE p.prduct_no = #{prductNo} )
+		WHERE rnum = 1
+		ORDER BY invntry_use_tmlmt_de ASC
+	</select>
+	<select id="getInvntryListByWrhousNo" parameterType="Map" resultType="kr.or.ddit.vo.InvntryVO">
+		SELECT /* kr.or.ddit.admin.adminDelivery.mapper.IAdminDeliveryMapper.getInvntryListByWrhousNo */
+			i.lot_no
+			, i.invntry_use_tmlmt_de
+			, i.invntry_qy
+			, i.wrhousng_no
+		FROM invntry i
+		INNER JOIN sector s ON (s.sector_sn = i.sector_sn)
+		INNER JOIN wrhous w ON (w.wrhous_no = s.wrhous_no)
+		INNER JOIN prduct p ON (p.prduct_no = i.prduct_no)
+		WHERE w.wrhous_no = #{wrhousNo}
+		AND p.prduct_no = #{prductNo}
+		AND TO_DATE(i.invntry_use_tmlmt_de, 'YYYYMMDD') &gt; ADD_MONTHS(SYSDATE,12)
+		ORDER BY i.invntry_use_tmlmt_de ASC
+	</select>
+	<select id="getInvntryListByDlivyQyForEarliestExpiry" parameterType="Map" resultType="kr.or.ddit.vo.InvntryVO">
+		WITH OrderedInventory AS (
+			SELECT /* kr.or.ddit.admin.adminDelivery.mapper.IAdminDeliveryMapper.getInvntryListByDlivyQyForEarliestExpiry */
+		        w.wrhous_no
+		        , w.wrhous_nm
+		        , i.lot_no
+<!-- 		        , i.prduct_no -->
+		        , i.invntry_use_tmlmt_de
+		        , i.invntry_qy
+		        , SUM(i.invntry_qy) OVER (ORDER BY i.invntry_use_tmlmt_de ASC, w.wrhous_no) running_total
+		    FROM wrhous w
+		    INNER JOIN sector s ON (s.wrhous_no = w.wrhous_no)
+		    INNER JOIN invntry i ON (i.sector_sn = s.sector_sn)
+		    WHERE i.prduct_no = #{prductNo}
+		    ORDER BY i.invntry_use_tmlmt_de ASC
+		),
+		FilteredInventory AS (
+		    SELECT /* kr.or.ddit.admin.adminDelivery.mapper.IAdminDeliveryMapper.getInvntryListByDlivyQyForEarliestExpiry */ 
+		    	wrhous_no
+		    	, wrhous_nm
+		        , lot_no
+<!-- 		        , prduct_no -->
+		        , invntry_use_tmlmt_de
+		        , invntry_qy
+		        , running_total
+		    FROM OrderedInventory
+		    WHERE running_total - invntry_qy &lt; #{requiredQy}
+		),
+		FinalAllocation AS (
+		    SELECT /* kr.or.ddit.admin.adminDelivery.mapper.IAdminDeliveryMapper.getInvntryListByDlivyQyForEarliestExpiry */
+		        wrhous_no
+		        , wrhous_nm
+		        , lot_no
+<!-- 		        , prduct_no -->
+		        , invntry_use_tmlmt_de
+		        , invntry_qy
+		        , NVL(LAG(running_total, 1, 0) OVER (ORDER BY invntry_use_tmlmt_de, wrhous_no), 0) prev_running_total /* 누적 출고량 이전 값 계산 */
+		        , #{requiredQy} total_required_qty
+		    FROM FilteredInventory
+		)
+		SELECT /* kr.or.ddit.admin.adminDelivery.mapper.IAdminDeliveryMapper.getInvntryListByDlivyQyForEarliestExpiry */
+		    wrhous_no
+		    , wrhous_nm
+		    , lot_no
+<!-- 		    , prduct_no -->
+		    , invntry_use_tmlmt_de
+		    , invntry_qy
+		    , 	CASE 
+			        WHEN total_required_qty - prev_running_total >= invntry_qy
+			        	THEN invntry_qy
+			        	ELSE total_required_qty - prev_running_total
+		    	END alloc_qy
+		FROM FinalAllocation
+		ORDER BY invntry_use_tmlmt_de ASC, wrhous_no
+	</select>
+</mapper>

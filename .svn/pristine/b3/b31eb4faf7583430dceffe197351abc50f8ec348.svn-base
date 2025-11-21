@@ -1,0 +1,18 @@
+package kr.or.ddit.vo;
+
+import org.springframework.web.multipart.MultipartFile;
+
+import lombok.Data;
+
+@Data
+public class ProductFileVO {
+	
+	private MultipartFile item;
+	private int groupNo;
+	private int fileNo;
+	private String fileName;
+	private long fileSize;
+	private String fileFancysize;
+	private String fileMime;
+	private String fileSavepath;
+}

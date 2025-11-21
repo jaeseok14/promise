@@ -1,0 +1,351 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
+<!DOCTYPE html>
+<html>
+
+	 <!-- head태그 -->
+	<%@include file="/WEB-INF/views/adminModule/head.jsp" %>
+
+<body>
+
+
+    <span class="wrap">
+    
+    	<!-- menu(header) -->
+        <%@include file="/WEB-INF/views/adminModule/header.jsp" %>
+
+
+
+        <!-- section -->
+        <span class="section_wrap">
+            <span class="section_title_wrap">
+                <span class="section_title">분류관리</span> 
+                <span class="division_tab_wrap">
+                    <span class="division_tab division_tab1 division_tab_on">건강기능식품</span>
+                    <span class="division_tab division_tab2">의약품</span>
+                </span>
+                <span class="section_btn_wrap">
+                    <button type="button" class="del_btn">상위분류 삭제</button>
+                    <button type="button" class="add_btn">상위분류 추가</button>
+                </span>
+            </span>
+
+            <span class="division_container division_container1">
+                <span class="division_con">
+                    <span class="division_main">
+                        <span class="division_main_name"><input type="checkbox">건강기능식품</span>
+                        <span class="division_btn_wrap">
+                            <span class="division_btn division_del">하위분류 삭제</span>
+                            <span class="division_btn division_add">하위분류 추가</span>
+                        </span>
+                    </span>
+                    <span class="division_sub_wrap">
+                        <span class="division_sub">
+                            <span class="division_sub_name"><input type="checkbox">면역력 증진</span>                                               
+                            <span class="toggle_btn toggle_btn_on">
+                                <span class="toggle_circle"></span>
+                            </span>
+                        </span>
+                        <span class="division_sub">
+                            <span class="division_sub_name"><input type="checkbox">피로 회복</span>                                    
+                            <span class="toggle_btn toggle_btn_on">
+                                <span class="toggle_circle"></span>
+                            </span>
+                        </span>
+                        <span class="division_sub">
+                            <span class="division_sub_name"><input type="checkbox">기억력 개선</span>                                    
+                            <span class="toggle_btn toggle_btn_on">
+                                <span class="toggle_circle"></span>
+                            </span>
+                        </span>
+                        <span class="division_sub">
+                            <span class="division_sub_name"><input type="checkbox">눈 건강</span>                                    
+                            <span class="toggle_btn toggle_btn_on">
+                                <span class="toggle_circle"></span>
+                            </span>
+                        </span>
+                        <span class="division_sub">
+                            <span class="division_sub_name"><input type="checkbox">피부 건강</span>                                    
+                            <span class="toggle_btn toggle_btn_on">
+                                <span class="toggle_circle"></span>
+                            </span>
+                        </span>
+                        <span class="division_sub">
+                            <span class="division_sub_name"><input type="checkbox">장 건강</span>                                    
+                            <span class="toggle_btn toggle_btn_on">
+                                <span class="toggle_circle"></span>
+                            </span>
+                        </span>
+                        <span class="division_sub">
+                            <span class="division_sub_name"><input type="checkbox">혈행 개선</span>                                    
+                            <span class="toggle_btn toggle_btn_on">
+                                <span class="toggle_circle"></span>
+                            </span>
+                        </span>
+                        <span class="division_sub">
+                            <span class="division_sub_name"><input type="checkbox">뼈·관절 건강</span>                                    
+                            <span class="toggle_btn toggle_btn_on">
+                                <span class="toggle_circle"></span>
+                            </span>
+                        </span>
+                        <span class="division_sub">
+                            <span class="division_sub_name"><input type="checkbox">여성 건강</span>                                    
+                            <span class="toggle_btn toggle_btn_on">
+                                <span class="toggle_circle"></span>
+                            </span>
+                        </span>
+                        <span class="division_sub">
+                            <span class="division_sub_name"><input type="checkbox">남성 건강</span>                                    
+                            <span class="toggle_btn toggle_btn_on">
+                                <span class="toggle_circle"></span>
+                            </span>
+                        </span>
+                        <span class="division_sub">
+                            <span class="division_sub_name"><input type="checkbox">체지방 감소</span>                                    
+                            <span class="toggle_btn toggle_btn_on">
+                                <span class="toggle_circle"></span>
+                            </span>
+                        </span>
+                    </span>
+                </span>
+            </span>
+            <span class="division_container division_container2">
+                <span class="division_con">
+                    <span class="division_main">
+                        <span class="division_main_name"><input type="checkbox">일반의약품</span>
+                        <span class="division_btn_wrap">
+                            <span class="division_btn division_del">하위분류 삭제</span>
+                            <span class="division_btn division_add">하위분류 추가</span>
+                        </span>
+                    </span>
+                    <span class="division_sub_wrap">
+                        <span class="division_sub">
+                            <span class="division_sub_name"><input type="checkbox">감기·해열·진통</span>                                               
+                            <span class="toggle_btn toggle_btn_on">
+                                <span class="toggle_circle"></span>
+                            </span>
+                        </span>
+                        <span class="division_sub">
+                            <span class="division_sub_name"><input type="checkbox">소화기계</span>                                    
+                            <span class="toggle_btn toggle_btn_on">
+                                <span class="toggle_circle"></span>
+                            </span>
+                        </span>
+                        <span class="division_sub">
+                            <span class="division_sub_name"><input type="checkbox">피부질환</span>                                    
+                            <span class="toggle_btn toggle_btn_on">
+                                <span class="toggle_circle"></span>
+                            </span>
+                        </span>
+                        <span class="division_sub">
+                            <span class="division_sub_name"><input type="checkbox">알레르기</span>                                    
+                            <span class="toggle_btn toggle_btn_on">
+                                <span class="toggle_circle"></span>
+                            </span>
+                        </span>
+                        <span class="division_sub">
+                            <span class="division_sub_name"><input type="checkbox">상처·외상</span>                                    
+                            <span class="toggle_btn toggle_btn_on">
+                                <span class="toggle_circle"></span>
+                            </span>
+                        </span>
+                        <span class="division_sub">
+                            <span class="division_sub_name"><input type="checkbox">눈·귀</span>                                    
+                            <span class="toggle_btn toggle_btn_on">
+                                <span class="toggle_circle"></span>
+                            </span>
+                        </span>
+                        <span class="division_sub">
+                            <span class="division_sub_name"><input type="checkbox">영양제</span>                                    
+                            <span class="toggle_btn toggle_btn_on">
+                                <span class="toggle_circle"></span>
+                            </span>
+                        </span>
+                        <span class="division_sub">
+                            <span class="division_sub_name"><input type="checkbox">근육·관절 통증 완화</span>                                    
+                            <span class="toggle_btn toggle_btn_on">
+                                <span class="toggle_circle"></span>
+                            </span>
+                        </span>
+                        <span class="division_sub">
+                            <span class="division_sub_name"><input type="checkbox">구강·치아</span>                                    
+                            <span class="toggle_btn toggle_btn_on">
+                                <span class="toggle_circle"></span>
+                            </span>
+                        </span>
+                        <span class="division_sub">
+                            <span class="division_sub_name"><input type="checkbox">여성용 의약품</span>                                    
+                            <span class="toggle_btn toggle_btn_on">
+                                <span class="toggle_circle"></span>
+                            </span>
+                        </span>
+                    </span>
+                </span>
+                <span class="division_con">
+                    <span class="division_main">
+                        <span class="division_main_name"><input type="checkbox">전문의약품</span>
+                        <span class="division_btn_wrap">
+                            <span class="division_btn division_del">하위분류 삭제</span>
+                            <span class="division_btn division_add">하위분류 추가</span>
+                        </span>
+                    </span>
+                    <span class="division_sub_wrap">
+                    <span class="division_sub">
+                        <span class="division_sub_name"><input type="checkbox">심혈관계 질환</span>                                               
+                        <span class="toggle_btn toggle_btn_on">
+                            <span class="toggle_circle"></span>
+                        </span>
+                    </span>
+                    <span class="division_sub">
+                        <span class="division_sub_name"><input type="checkbox">당뇨병 치료제</span>                                    
+                        <span class="toggle_btn toggle_btn_on">
+                            <span class="toggle_circle"></span>
+                        </span>
+                    </span>
+                    <span class="division_sub">
+                        <span class="division_sub_name"><input type="checkbox">정신·신경계 치료제</span>                                    
+                        <span class="toggle_btn toggle_btn_on">
+                            <span class="toggle_circle"></span>
+                        </span>
+                    </span>
+                    <span class="division_sub">
+                        <span class="division_sub_name"><input type="checkbox">호흡기계 질환</span>                                    
+                        <span class="toggle_btn toggle_btn_on">
+                            <span class="toggle_circle"></span>
+                        </span>
+                    </span>
+                    <span class="division_sub">
+                        <span class="division_sub_name"><input type="checkbox">소화기계 질환</span>                                    
+                        <span class="toggle_btn toggle_btn_on">
+                            <span class="toggle_circle"></span>
+                        </span>
+                    </span>
+                    <span class="division_sub">
+                        <span class="division_sub_name"><input type="checkbox">감염증 치료제</span>                                    
+                        <span class="toggle_btn toggle_btn_on">
+                            <span class="toggle_circle"></span>
+                        </span>
+                    </span>
+                    <span class="division_sub">
+                        <span class="division_sub_name"><input type="checkbox">호르몬제</span>                                    
+                        <span class="toggle_btn toggle_btn_on">
+                            <span class="toggle_circle"></span>
+                        </span>
+                    </span>
+                    <span class="division_sub">
+                        <span class="division_sub_name"><input type="checkbox">항암제</span>                                    
+                        <span class="toggle_btn toggle_btn_on">
+                            <span class="toggle_circle"></span>
+                        </span>
+                    </span>
+                    <span class="division_sub">
+                        <span class="division_sub_name"><input type="checkbox">비뇨기계 질환 치료제</span>                                    
+                        <span class="toggle_btn toggle_btn_on">
+                            <span class="toggle_circle"></span>
+                        </span>
+                    </span>
+                    <span class="division_sub">
+                        <span class="division_sub_name"><input type="checkbox">면역억제제</span>                                    
+                        <span class="toggle_btn toggle_btn_on">
+                            <span class="toggle_circle"></span>
+                        </span>
+                    </span>
+                    <span class="division_sub">
+                        <span class="division_sub_name"><input type="checkbox">마약성 진통제</span>                                    
+                        <span class="toggle_btn toggle_btn_on">
+                            <span class="toggle_circle"></span>
+                        </span>
+                    </span>
+                </span>
+            </span>
+        </span>
+    </span>
+
+    <span class="division_popup division_del_popup">
+        <span class="division_popup_text">선택하신 분류를 정말 삭제하시겠습니까?</span>
+        <span class="division_popup_btn_wrap">
+            <span class="division_popup_btn">아니요</span>
+            <span class="division_popup_btn">예</span>
+        </span>
+    </span>
+    
+    <span class="division_popup division_error_popup">
+        <span class="division_popup_text">해당 분류를 삭제하시려면 포함된 내용을
+            삭제 후 다시 시도해주세요.</span>
+        <span class="division_popup_btn">확인</span>
+    </span>
+
+    <span class="division_popup division_use_popup">
+        <span class="division_popup_text">선택하신 분류의 사용을 중지하면
+            포함된 모든 내용이 노출되지 않습니다.
+            정말 사용을 중지하시겠습니까?</span>
+        <span class="division_popup_btn_wrap">
+            <span class="division_popup_btn">아니요</span>
+            <span class="division_popup_btn">예</span>
+        </span>
+    </span>
+
+
+    <span class="division_popup division_add1_popup">
+        <span class="division_popup_input"><input type="text" placeholder="상위분류"></span>
+        <span class="division_popup_btn_wrap">
+            <span class="division_popup_btn">닫기</span>
+            <span class="division_popup_btn">추가</span>
+        </span>
+    </span>
+
+
+    <span class="division_popup division_add2_popup">
+        <span class="division_popup_input"><input type="text" placeholder="하위분류"></span>
+        <span class="division_popup_btn_wrap">
+            <span class="division_popup_btn">닫기</span>
+            <span class="division_popup_btn">추가</span>
+        </span>
+    </span>
+    
+
+</body>
+<script>
+$(".del_btn").click(function(){
+    $(".division_del_popup").show();
+});
+$(".division_del").click(function(){
+    $(".division_error_popup").show();
+});
+$(".toggle_btn").click(function(){
+    $(".division_use_popup").show();
+});
+$(".add_btn").click(function(){
+    $(".division_add1_popup").show();
+});
+$(".division_add").click(function(){
+    $(".division_add2_popup").show();
+});
+
+$(".division_popup_btn").click(function(){
+    $(".division_popup").hide();
+});
+
+$(document).ready(function() {
+  $(".toggle_btn").on("click", function () {
+    $(this).toggleClass("toggle_btn_on");
+  });
+});
+
+$(".division_container1").show();
+$(".division_tab1").click(function(){
+    $(".division_tab").removeClass("division_tab_on");
+    $(this).addClass("division_tab_on");
+    $(".division_container").hide();
+    $(".division_container1").show();
+});
+$(".division_tab2").click(function(){
+    $(".division_tab").removeClass("division_tab_on");
+    $(this).addClass("division_tab_on");
+    $(".division_container").hide();
+    $(".division_container2").show();
+});
+</script>
+
+
+</html>

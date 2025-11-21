@@ -1,0 +1,814 @@
+@charset "UTF-8";
+
+@import url('https://cdn.rawgit.com/moonspam/NanumSquare/master/nanumsquare.css');
+@import url('https://cdn.rawgit.com/moonspam/NanumSquare/master/nanumsquare.css');
+
+
+html { overflow-y: scroll; overflow-x: auto;     /* ← 가로 필요할 때만 스크롤바 표시 */}
+body { margin: 0; padding: 0; font-size: 0.75em; font-family: 'NanumSquare'; background: #fafafa; 
+overflow: visible;   -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; }
+html, h1, h2, h3, h4, h5, h6, form, fieldset, img { margin: 0; padding: 0; border: 0; }
+h1, h2, h3, h4, h5, h6 { font-size: 1em; font-family: 'Malgun Gothic', dotum, sans-serif; }
+article, aside, details, figcaption, figure, footer, header, hgroup, menu, nav, section { display: block; }
+ul, dl, dt, dd { margin: 0; padding: 0; list-style: none; }
+legend { position: absolute; margin: 0; padding: 0; font-size: 0; line-height: 0; text-indent: -9999em; overflow: hidden; }
+label, input, button, select, img { vertical-align: middle; font-size: 1em; }
+input, button { margin: 0; padding: 0; font-family: 'NanumSquare'; font-size: 1em; }
+input[type="submit"], button { cursor: pointer; }
+input{accent-color: #333;}
+textarea, select { font-family: 'NanumSquare'; font-size: 1em; }
+select { margin: 0; background-color: transparent; color: #000; }
+p { margin: 0; padding: 0; word-break: keep-all; }
+hr { display: none; }
+pre { overflow-x: scroll; font-size: 1.1em; }
+a { color: #000; text-decoration: none; cursor: pointer!important; }
+*, :after, :before { -webkit-box-sizing: border-box; -moz-box-sizing: border-box; box-sizing: border-box; }
+input[type=text], input[type=password], textarea { -webkit-transition: all 0.30s ease-in-out; -moz-transition: all 0.30s ease-in-out; -ms-transition: all 0.30s ease-in-out; -o-transition: all 0.30s ease-in-out; outline: none; }
+input[type=password] { font-family: '기본 적용 폰트'; }
+select, select:focus, select:active, button, button:focus, button:active, a, a:focus, a:active, input, input:focus, input:active, div, div:focus, div:active { outline: none; -webkit-tap-highlight-color: transparent; }
+input:-webkit-autofill { -webkit-box-shadow: 0 0 0 1000px transparent inset; }
+input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus, input:-webkit-autofill:active { transition: background-color 5000s ease-in-out 0s; }
+
+/* 공통 -------------------------------------------------------------------------------------------- */
+.wrap{width: 100%; display: block; position: relative; min-width: 1630px;}
+.margin_none{margin: 0!important;}
+
+.section_toggle_wrap{display: inline-block; float: right; height: 18px; margin-left: 16px; padding-left: 16px; position: relative;}
+.section_toggle_wrap::before{content: ""; width: 1px; display: inline-block; float: left; background-color: #ccc; height: 10px; position: absolute; top: 50%; left: 0; transform: translateY(-52%);}
+.section_toggle_name{display: inline-block; float: left; height: 100%; line-height: 18px; font-size: 12px; font-weight: 700; margin-right: 7px; color: #333;}
+.section_toggle{width: 33px; display: inline-block; float: left;}
+.toggle_btn{width: 33px; height: 18px; border-radius: 20px; background-color: #ccc; position: relative; display: inline-block; transition: background-color 0.3s; cursor: pointer;}
+.toggle_circle{width: 12px; height: 12px; background-color: #fff; border-radius: 50%; position: absolute; top: 3px; left: 3px; transition: left 0.3s;}
+.toggle_btn_on{background-color: #183152;}
+.toggle_btn_on .toggle_circle{left: 18px;}
+.section_title span{height: 30px; display: inline-block; float: left;}
+.section_arrow{width: 30px; height: 30px; display: inline-block; float: left; position: relative;}
+.section_arrow img{width: 8px; display: inline-block; float: left; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);}
+/* header -------------------------------------------------------------------------------------------- */
+.top_wrap{width: 100%; display: inline-block; float: left; padding: 0 25px; height: 55px;}
+.top_left{display: inline-block; float: left; height: 100%;}
+.logo_wrap{width: 125px; display: inline-block; float: left; height: 100%; position: relative; margin-right: 40px;}
+.logo{width: 100%; display: inline-block; float: left; position: absolute; top: 50%; left: 0; transform: translateY(-50%);}
+.logo img{width: 100%; display: inline-block; float: left;}
+.login_user{display: inline-block; float: left; height: 100%; line-height: 55px; font-size: 13px; color: #666;}
+.login_user span{font-weight: 800; margin-right: 3px; color: #333;}
+.top_right{display: inline-block; float: right; height: 100%;}
+.top_menu_wrap{display: inline-block; float: left; height: 100%;}
+.alarm_btn{width: 19px; height: 100%; display: inline-block; float: left; margin-right: 15px; position: relative; cursor: pointer;}
+.alarm_btn span{width: 100%; height: 19px; display: inline-block; float: left; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);}
+.alarm_btn span::after{width: 11px; height: 11px; display: inline-block; float: left; position: absolute; top: -1px; right: -1px; border: 3.5px solid #fff; background-color: #e2424a; content: ""; border-radius: 50%;}
+.alarm_btn img{height: 100%; display: inline-block; float: left;}
+.setting_btn{width: 19px; height: 100%; display: inline-block; float: left; position: relative; cursor: pointer;}
+.setting_btn img{height: 19px; display: inline-block; float: left; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);}
+.logout_btn{width: 19px; height: 100%; display: inline-block; float: left; position: relative; cursor: pointer;}
+.logout_btn img{height: 19px; display: inline-block; float: left; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);}
+.calendar_btn{width: 19px; height: 100%; display: inline-block; float: left; position: relative; cursor: pointer; margin-right: 15px;}
+.calendar_btn img{height: 19px; display: inline-block; float: left; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);}
+.chart_btn{width: 19px; height: 100%; display: inline-block; float: left; position: relative; cursor: pointer; margin-right: 14px;}
+.chart_btn img{height: 17px; display: inline-block; float: left; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);}
+
+/* 로그인 */
+.login_wrap{width: 100%; display: flex; float: left; height: 100vh; position: relative; justify-content: center; align-items: center;}    
+.pc_background_wrap{width: 100%; height: 100%; display: inline-block; float: left; position: absolute; top: 0; left: 0; z-index: -1;}
+.pc_background_video{width: 100%; height: 100%; display: inline-block; float: left;}
+.pc_background_video video{width: 100%; height: 100%; display: inline-block; float: left; object-fit: cover;}
+.pc_background_cover{width: 100%; height: 100%; display: inline-block; float: left; background-color: #fff; opacity: 0.75; position: absolute; top: 0; left: 0;}
+.login_box{width: 350px; display: inline-block; float: left;  position: relative; z-index: 1; background-color: #fff; border-radius: 15px; border: 1px solid #eee; box-shadow: rgba(99, 99, 99, 0.2) 0px 2px 8px 0px; padding: 25px;}
+.login_logo{width: 100%; display: flex; float: left; justify-content: center; margin-bottom: 15px;}
+.login_logo img{width: 155px; display: inline-block; float: left;}
+.login_input_wrap{width: 100%; display: inline-block; float: left;}
+.login_input{width: 100%; display: inline-block; float: left; margin-bottom: 5px;}
+.login_input:last-child{margin-bottom: 0;}
+.login_input input{width: 100%; display: inline-block; float: left; height: 40px; border: 1px solid #ddd; border-radius: 7px; background-color: #fff; padding: 0 10px; font-size: 12px; text-align: center;}
+.login_btn{width: 100%; display: inline-block; float: left; margin-top: 10px; height: 40px; line-height: 40px; text-align: center; background-color: #333; border-radius: 7px; color: #fff; font-size: 13px; font-weight: 600; border: 0;}
+.login_notice{width: 100%; display: inline-block; float: left; text-align: center; font-size: 12px; color: #666; font-weight: 600; margin-top: 15px;}
+
+/* menu -------------------------------------------------------------------------------------------- */
+.menu_wrap{width: 100%; display: inline-block; float: left; min-height: 45px; padding: 5px 25px 0 25px; border-bottom: 1px solid #ddd;}
+.menu{display: inline-block; float: left; border: 0; background-color: transparent; height: 30px; border-radius: 15px; padding: 0 15px; margin-right: 5px; border: 1px solid transparent; position: relative; border: 1px solid #ddd; margin-bottom: 10px;}
+.menu:last-child{margin-right: 0;}
+.menu_img{height: 100%; display: flex; float: left; margin-right: 7px; align-items: center;}
+.menu_img img{height: 15px; display: inline-block; float: left;}
+.menu_name{display: inline-block; float: left; height: 100%; line-height: 28px; font-size: 12px; color: #666; font-weight: 600;}
+.menu_on{background-color: #fff;}
+.menu_on .menu_name{color: #333;}
+.menu:hover .menu_name{color: #333;}
+.menu_new::after{content: "NEW"; height: 14px; line-height: 13px; display: inline-block; float: left; background-color: #183152; border: 1px solid #ddd; border-radius: 5px; font-size: 9px; padding: 0 5px; font-weight: 600; color: #fff; position: absolute; top: -10px; right: 6px;}
+
+/* section -------------------------------------------------------------------------------------------- */
+.section_wrap{width: 100%; display: inline-block; float: left; padding: 15px 25px 25px 25px; min-height: calc(100vh - 100px);}
+.section_title_wrap{width: 100%; display: inline-block; float: left; height: 30px; margin-bottom: 5px;}
+.section_title{display: inline-block; float: left; font-size: 21px; font-weight: 800; height: 100%; line-height: 30px; color: #333;}
+.section_btn_wrap{display: inline-block; float: right; height: 100%;}
+.export_btn{display: inline-block; float: left; height: 30px; border-radius: 7px; border: 1px solid #ddd; background-color: #fff; padding: 0 10px; margin-right: 10px;}
+.export_img{height: 100%; display: flex; float: left; margin-right: 7px; align-items: center;}
+.export_img img{height: 16px; display: inline-block; float: left;}
+.export_name{display: inline-block; float: left; height: 100%; line-height: 28px; font-size: 12px; color: #333; font-weight: 600;}
+.add_btn{display: inline-block; float: left; height: 30px; line-height: 30px; font-size: 12px; color: #fff; background-color: #333; border-radius: 15px; padding: 0 20px; border: 0; font-weight: 700;}
+
+/* filter */
+.section_filter_wrap{width: 100%; display: inline-block; float: left;}
+.section_filter_top{width: 100%; display: inline-block; float: left; height: 45px; border-bottom: 1px solid #ddd;}
+.main_tab_wrap{display: inline-block; float: left; height: 100%;}
+.main_tab{display: inline-block; float: left; height: 100%; padding: 0 15px; position: relative; cursor: pointer;}
+.main_tab_on::after{content: ""; width: 100%; display: inline-block; float: left; height: 1px; background-color: #183152; position: absolute; bottom: 0; left: 0;}
+.main_tab_on .tab_num span{background-color: #183152; color: #fff;}
+.tab_name{display: inline-block; float: left; font-size: 12px; height: 100%; line-height: 45px; margin-right: 7px; color: #666;}
+.main_tab_on .tab_name{color: #333; font-weight: 700;}
+.tab_num{display: flex; float: left; align-items: center; height: 100%;}
+.tab_num span{display: inline-block; float: left; font-size: 10px; color: #666; background-color: #eee; border-radius: 9px; padding: 0 12px; height: 18px; line-height: 20px; font-weight: 700;}
+.section_search_wrap{display: inline-block; float: right; height: 35px; background-color: #fff; border: 1px solid #ddd; border-radius: 7px; margin-bottom: 10px;}
+.search_select_wrap{width: 80px; display: inline-block; float: left; height: 100%; position: relative;}
+.search_select{width: 100%; display: inline-block; float: left; height: 100%; line-height: 33px; padding: 0 10px; cursor: pointer; border-right: 1px solid #ddd;}
+.search_option_wrap{width: 100%; display: none; float: left; position: absolute; top: 38px; left: 0; background-color: #fff; border: 1px solid #ddd; border-radius: 7px; z-index: 1; overflow: hidden;}
+.search_option{width: 100%; display: inline-block; float: left; height: 30px; line-height: 30px; cursor: pointer; font-size: 12px; padding-left: 10px; cursor: pointer;}
+.search_option:hover{background-color: #f5f6f7;}
+.search_input{width: 250px; display: inline-block; float: left; height: 100%;}
+.search_input input{width: 100%; height: 100%; display: inline-block; float: left; border: 0; padding: 0 10px;}
+.search_btn{width: 33px; height: 100%; display: inline-block; float: left; margin-right: 10px; position: relative; cursor: pointer; border: 0; background-color: transparent;}
+.search_btn img{height: 17px; display: inline-block; float: left; position: absolute; top: 50%; right: 0; transform: translateY(-50%);}
+.section_filter_bottom{width: 100%; display: inline-block; float: left;}
+.sub_tab_wrap{width: 100%; display: inline-block; float: left; margin-top: 10px; display: none;}
+.sub_tab{display: inline-block; float: left; height: 30px; line-height: 28px; padding: 0 10px; font-size: 12px; border: 1px solid #eee; background-color: #eee; color: #666; border-radius: 7px; padding: 0 10px; margin-right: 5px; cursor: pointer;}
+.sub_tab:last-child{margin-right: 0;}
+.sub_tab_on{border-color: #ddd; background-color: #fff; color: #333; font-weight: 700;}
+.section_table_wrap{width: 100%; display: inline-block; float: left; margin-top: 10px;}
+
+/* home */
+.home_wrap{height: calc(100vh - 100px);}
+.home_top_wrap{width: 100%; display: inline-block; float: left; height: 250px; margin-bottom: 10px;}
+.home_chart_half{width: calc(50% - 5px); display: inline-block; float: left; background-color: #fff; border: 1px solid #ddd; border-radius: 7px; padding: 10px 15px; height: auto; margin-right: 10px;}
+.home_chart_half:last-child{margin-right: 0;}
+.home_chart_con_top{width: 100%; display: inline-block; float: left; height: 30px;}
+.home_chart_con_name{display: inline-block; float: left; font-size: 13px; font-weight: 700; height: 100%; line-height: 30px;}
+.chart_box{width: 100%; display: inline-block; float: left; height: 200px; position: relative;}
+.chart_box canvas{width: 100%; height: 100%;}
+.sales_wrap{width:100%; display:inline-block; float:left;}
+.sales_filter{display: inline-block; float: right; height: 100%;}
+.sales_filter select{height: 100%;; display: inline-block; float: left; padding: 0 10px; border: 1px solid #ddd; border-radius: 7px; margin-right: 5px;}
+.sales_filter select:last-child{margin-right: 0;}
+#salesChart{width:100%; height:100%;}
+.home_bottom_wrap{width: 100%; display: inline-block; float: left; height: 521px;}
+.home_bottom_chart_wrap{width: calc(50% - 5px); display: inline-block; float: right; height: 100%; margin-left: 10px;}
+.home_bottom_chart_con{height: 100%; display: inline-block; float: left; background-color: #fff; border: 1px solid #ddd; border-radius: 7px; padding: 15px; position: relative;}
+.home_bottom_chart_con1 .home_chart_con_name{height: unset; position: absolute; top: 57%; left: 50%; transform: translate(-50%,-50%); z-index: 1;}
+.home_bottom_chart_con1{width: 300px; margin-right: 10px;}
+.home_bottom_chart_con2{width: calc(100% - 310px);background-color: transparent; padding: 0; border: 0;}
+.home_bottom_calendar_wrap{width: calc(50% - 5px); display: block; flex-direction: column; float: left; height: 100%; position: relative;}
+.home_bottom_chart_inner{width: 100%; display: inline-block; float: left; height: calc(50% - 5px);}
+.home_bottom_chart_inner:first-child{margin-bottom: 10px;}
+.fc .fc-view-harness{ height: 460px; overflow-y: scroll;}
+.fc .fc-view-harness::-webkit-scrollbar{display: none;}
+
+
+.sch_btn{display: inline-block; float: right; background-color: #fff; border: 1px solid #ddd; border-radius: 5px; padding: 0 15px; font-size: 12px; font-weight: 600; height: 30px; line-height: 28px; position: absolute; top: 10px; right: 10px;}
+.sch_btn:hover{ background: #f0f2f4; }
+#calendar{width: 100%; /* float/inline-block은 제거 */ background-color: #fff; border: 1px solid #ddd; border-radius: 7px; padding: 10px; flex: 1 1 auto;   /* 핵심: 남은 세로 공간을 모두 사용 */ min-height: 0;    /* flex 자식 스크롤 이슈 방지 (사파리 등) */ height: auto;     /* 강제 높이 제거 */}
+
+/* ===== FullCalendar 기본 UI 살짝 정돈 ===== */
+.fc .fc-toolbar-title { font-size: 13px; }
+.fc .fc-button { border-radius: 5px; font-size: 12px; }
+.fc .fc-toolbar.fc-header-toolbar { margin-bottom: 10px; }
+.fc .fc-daygrid-day-number { font-size: 11px; padding-bottom: 2px; }
+.fc .fc-daygrid-day.fc-day-today { background-color: rgba(158, 194, 230, 0.2); }
+
+/* ===== dayGrid 레이아웃은 기본값 유지(멀티데이 막대 깨짐 방지) ===== */
+/* 아래 셋은 절대 건드리지 마세요: .fc-daygrid-day-events / .fc-daygrid-event-harness / .fc-daygrid-event */
+
+/* 월뷰: 시간/점 숨김 + 제목 줄바꿈 방지 */
+.fc .fc-daygrid-event .fc-event-time { display: none; }
+.fc .fc-daygrid-event-dot { display: none; }
+.fc .fc-daygrid-event .fc-event-title { white-space: nowrap; }
+
+/* ===== 팔레트/모달 ===== */
+.field textarea { width: 100%; height: 100px; resize: none; padding: 10px; }
+#colorPalette { width: 100%; display: flex; gap: 8px; }
+.swatch {
+width: 28px; height: 28px; border-radius: 6px;
+border: 2px solid rgba(0,0,0,.1); cursor: pointer; padding: 0; outline: none;
+}
+.swatch[aria-label="Deep Navy"] { background:#183152; }
+.swatch[aria-label="Plum"]      { background:#6D5B98; }
+.swatch[aria-label="Indigo"]    { background:#4B4FA0; }
+.swatch[aria-label="Steel"]     { background:#5A6B7A; }
+.swatch[aria-label="Ice Blue"]  { background:#3E78B2; }
+.swatch.selected { box-shadow: 0 0 0 2px #fff inset, 0 0 0 2px #222; }
+
+.fc .fc-daygrid-day-events{ display:block; }
+
+/* daygrid 이벤트가 비어도 높이 유지 */
+.fc .fc-daygrid-event { min-height: 12px; line-height: 12px; padding: 0 4px; font-size: 10px;}
+
+.fc .fc-daygrid-body-unbalanced .fc-daygrid-day-events{min-height: 3.2em;}
+/* 모달 */ 
+.overlay{width: 350px; display: inline-block; float: left; position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%); z-index: 10;}
+.hidden{ display: none; }
+.modal{width: 100%; display: inline-block; float: left; background-color: #fff; border-radius: 7px; border: 1px solid #ddd; box-shadow: rgba(99, 99, 99, 0.2) 0px 2px 8px 0px;}
+.modal-header{width: 100%; display: inline-block; float: left; height: 40px; line-height: 40px; padding: 0 10px; border-bottom: 1px solid #eee; font-size: 12px; font-weight: 600;}
+.modal-body{width: 100%; display: inline-block; float: left; padding: 10px;}
+.field{width: 100%; display: inline-block; float: left; margin-bottom: 10px;}
+.field:last-child{margin-bottom: 0;}
+.label{width: 100%; display: inline-block; float: left; font-size: 12px; font-weight: 600; color: #666; padding-left: 3px; margin-bottom: 5px;}
+.input, .date-input{width: 100%; display: inline-block; float: left; border: 1px solid #ddd; border-radius: 7px; padding: 0 10px; font-size: 12px; height: 35px;}
+.modal-footer{width: 100%; display: flex; justify-content: center; float: left; padding: 0 10px; margin: 5px 0 10px 0;}
+.modal-footer .btn{float: left; height: 35px; line-height: 35px; padding: 0 20px; background-color: #ddd; border-radius: 7px; font-size: 12px; color: #666; border: 0; margin-right: 5px; font-weight: 600;}
+.modal-footer .btn:last-child{margin-right: 0;}
+.btn-danger{background-color: #e2424a!important; color: #fff!important;}
+.btn-primary{background-color: #183152!important; color: #eee!important;}
+
+/* 작은 안내 텍스트 */
+.hint{ font-size: 12px; color: #666; }
+
+
+/* content - list */
+/* drug_list */
+table.section_table, table.section_table thead, table.section_table tbody, .table.section_table tr{width: 100%;}
+table.section_table td{padding: 12px 10px; font-size: 12px; text-align: center;}
+table.section_table tbody tr:hover td{background-color: #fff;}
+table.section_table thead td{background-color: #ECEFF4;}
+table.section_table thead td:first-child{border-top-left-radius: 7px; border-bottom-left-radius: 7px;}
+table.section_table thead td:last-child{border-top-right-radius: 7px; border-bottom-right-radius: 7px;}
+table.section_table tbody td{border-bottom: 1px solid #eee;}
+table.section_table tbody td button{border: 0; background-color: transparent;}
+table.section_table td.td_check{width: 50px;}
+table.section_table td.td_num{width: 70px;}
+table.section_table td.td_id{width: 100px;}
+table.section_table td.td_brand{width: 200px;}
+table.section_table td.td_division{width: 100px;}
+table.section_table td.td_type{width: 130px;}
+table.section_table td.td_name{width: auto;}
+table.section_table td.td_price{width: 100px;}
+table.section_table td.td_wholePrice{width: 150px;}
+table.section_table td.td_stock{width: 80px;}
+table.section_table td.td_saleCheck{width: 90px;}
+table.section_table td.td_date{width: 110px;}
+table.section_table td.td_view{width: 80px; cursor: pointer;}
+table.section_table td.td_view img{height: 17px;}
+table.section_table td.td_notpay{color: #e2424a; font-weight: 600;}
+table.section_table td.td_pay{color: #183152; font-weight: 600;}
+
+/* content - detail */
+/* drug_detail */
+.section_info_wrap{width: 100%; display: inline-block; float: left; background-color: #fff; border-radius: 7px; border: 1px solid #eee; margin-top: 5px; padding: 15px;}
+.del_btn{display: inline-block; float: left; height: 30px; line-height: 30px; font-size: 12px; color: #fff; background-color: #e2424a; border-radius: 15px; padding: 0 20px; border: 0; font-weight: 700; margin-right: 5px;}
+.retire_btn{display: inline-block; float: left; height: 30px; line-height: 30px; font-size: 12px; color: #666; background-color: #ddd; border-radius: 15px; padding: 0 20px; border: 0; font-weight: 700; margin-right: 5px;}
+.drug_info_wrap{width: 100%; display: inline-block; float: left;}
+.drug_info_top{width: 100%; display: inline-block; float: left; margin-bottom: 10px; position: relative;}
+.drug_info_code{display: inline-block; float: left; color: #999; font-size: 12px; height: 18px; line-height: 18px;}
+.drug_info_date{display: inline-block; float: right; color: #666; font-size: 12px; font-weight: 700; height: 18px; line-height: 18px;}
+.info_top_wrap{width: 100%; display: inline-block; float: left; margin-bottom: 20px; padding-bottom: 25px; border-bottom: 1px solid #eee;}
+.info_img_wrap{width: 25%; display: inline-block; float: left;}
+.info_tab_wrap{width: calc(100% - 25%); display: inline-block; float: left;}
+.durg_info_img_wrap{width: 100%; display: inline-block; float: left; padding-right: 20px;}
+.drug_info_img{width: calc(33.333% - 6.666px); display: inline-block; float: left; aspect-ratio: 1/1; position: relative; margin-right: 10px;}
+.drug_info_img:last-child{margin-right: 0;}
+.drug_info_img_default{width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; float: left; background-color: #fafafa; border: 1px solid #eee; border-radius: 7px; overflow: hidden;}
+.drug_info_img_default img{height: 100%; height: 100%; display: inline-block; float: left; object-fit: cover;}
+.img_upload{width: 100%; height: 100%; display: inline-block; float: left; position: absolute; top: 0; left: 0; opacity: 0; cursor: pointer; z-index: 1;} 
+.drug_info_img_del{width: 21px; height: 21px; display: none; float: left; position: absolute; top: 7px; right: 7px; z-index: 2;}
+.drug_info_img_del img{width: 100%; height: 100%; display: inline-block; float: left; object-fit: cover; cursor: pointer;}
+.input_container{width: 100%; display: inline-block; float: left;}
+.input_con{width: calc(25% - 15px); display: inline-block; float: left; margin-right: 20px; margin-bottom: 15px;}
+.input_con:nth-child(4n){margin-right: 0;}
+.input_con_name{width: 100%; display: inline-block; float: left; font-size: 11px; color: #333; margin-bottom: 5px; padding-left: 3px; font-weight: 700; line-height: 11px;}
+.input_con_sub{width: 100%; display: inline-block;}
+.input_con_sub input{width: 100%; display: inline-block; float: left; height: 35px; font-size: 12px; padding: 0 10px; border: 1px solid #ddd; border-radius: 7px;}
+
+.info_main_tab_wrap{width: 100%; display: inline-block; float: left; margin-bottom: 15px;}
+.info_tab_name{width: 100%; display: inline-block; float: left; font-size: 11px; color: #333; margin-bottom: 5px; padding-left: 3px; font-weight: 700; line-height: 11px;}
+.info_main_tab_inner{width: 100%; display: inline-block; float: left;}
+.info_main_tab{display: inline-block; float: left; height: 35px; line-height: 33px; border: 1px solid #ddd; border-radius: 7px; font-size: 12px; padding: 0 10px; background-color: #fff; margin-right: 5px; color: #666; cursor: pointer;}
+.info_main_tab_on{background-color: #333; color: #fff; border-color: #333;}
+.info_sub_tab_wrap{width: 100%; display: inline-block; float: left;}
+.info_sub_tab_container{width: 100%; display: inline-block; float: left;}
+.info_sub_tab_con{width: 100%; display: none; float: left;}
+.info_sub_tab{display: inline-block; float: left; height: 35px; line-height: 33px; border: 1px solid #ddd; border-radius: 7px; font-size: 12px; padding: 0 10px; background-color: #fff; margin-right: 5px; color: #666; cursor: pointer; margin-top: 5px;}
+.info_sub_tab_on{background-color: #333; color: #fff; border-color: #333;}
+.info_tab_notice{width: 100%; display: inline-block; float: left; font-size: 11px; color: #e2424a; margin-top: 7px;}
+
+.input_text_container{width: 100%; display: inline-block; float: left;}
+.input_text_con{width: calc(50% - 10px); display: inline-block; float: left; margin-right: 20px; margin-bottom: 15px;}
+.input_text_con:nth-child(2n){margin-right: 0;}
+.input_text_con:nth-child(3), .input_text_con:nth-child(4){margin-bottom: 0;}
+.input_text_sub{width: 100%; display: inline-block; float: left;}
+.input_text_sub textarea{width: 100%; display: inline-block; float: left; border: 1px solid #ddd; border-radius: 7px; font-size: 12px; padding: 10px; background-color: #fff; height: 100px; resize: unset;}
+
+
+/* pagingnation */
+.section_page_wrap{width: 100%; display: inline-block; float: left; margin-top: 15px;}
+.section_page_inner{display: inline-block; float: right;}
+.section_page{display: inline-block; float: left; height: 30px; line-height: 30px; padding: 0 13px; border-radius: 7px; font-size: 12px; background-color: #eee; color: #333; margin-right: 5px; cursor: pointer;}
+.section_page:last-child{margin-right: 0;}
+.page_on{background-color: #333; color: #fff;}
+.section_page:hover{background-color: #333; color: #fff;}
+.page_off{background-color: #ddd; color: #999;}
+.page_off:hover{background-color: #ddd; color: #999;}
+
+
+
+/* 주문관리 - 리스트 */
+table.section_table td.td_orderer{width: 100px;}       
+table.section_table td.td_profit{width: 150px;}       
+table.section_table td.td_state{width: 100px;} 
+.order_state1{width: 55px; display: inline-block; padding: 5px; font-size: 11px; font-weight: 600; text-align: center; border-radius: 5px; background-color: #ef783e; color: #fff;} 
+.order_state2{width: 55px; display: inline-block; padding: 5px; font-size: 11px; font-weight: 600; text-align: center; border-radius: 5px; background-color: #999; color: #fff;}   
+.order_state3{width: 55px; display: inline-block; padding: 5px; font-size: 11px; font-weight: 600; text-align: center; border-radius: 5px; background-color: #e2424a; color: #fff;}  
+.order_state4{width: 55px; display: inline-block; padding: 5px; font-size: 11px; font-weight: 600; text-align: center; border-radius: 5px; background-color: #183152; color: #fff;} 
+.order_state5{width: 55px; display: inline-block; padding: 5px; font-size: 11px; font-weight: 600; text-align: center; border-radius: 5px; background-color: #183152; color: #fff;}  
+
+/* 주문관리 - 상세 */
+.order_state_info{display: inline-block; float: left; height: 25px; line-height: 25px; font-size: 12px; border: 1px solid #ddd; color: #666; border-radius: 7px; padding: 0 10px; margin-left: 10px; margin-top: 2px;}
+.order_state_info_on.order_state_info1{background-color: #ef783e; color: #fff; border-color: #ef783e; font-weight: 700;}
+.order_state_info_on.order_state_info2{background-color: #183152; color: #fff; border-color: #183152; font-weight: 700;}
+.order_state_info_on.order_state_info3{background-color: #999; color: #fff; border-color: #999; font-weight: 700;}
+.order_state_info_on.order_state_info4{background-color: #e2424a; color: #fff; border-color: #e2424a; font-weight: 700;}
+.input_container_wrap{width: calc(33.333% - 20px); display: inline-block; float: left; margin-right: 30px;}
+.input_container_wrap:last-child{margin-right: 0;}
+.input_title{width: 100%; display: inline-block; float: left; font-size: 13px; font-weight: 600; margin-bottom: 13px; padding-bottom: 10px; border-bottom: 1px solid #eee; position: relative;}
+.input_con_read input{background-color: #f1f2f3;}
+.input_con_read textarea{background-color: #f1f2f3;}
+.input_con_full{width: 100%; margin-right: 0;}
+.input_con_half{width: calc(50% - 10px);}
+.input_con_half:nth-child(2n){margin-right: 0;}
+.input_con_half input{text-align: center;}
+.input_con_select_wrap{width: 100%; display: inline-block; float: left; height: 35px; font-size: 12px; padding: 0 10px; border: 1px solid #ddd; border-radius: 7px; position: relative;}
+.input_con_select{width: 100%; display: inline-block; float: left; height: 100%; line-height: 33px; text-align: center; position: relative; cursor: pointer;}
+.input_con_select img{width: 9px; display: inline-block; float: left; position: absolute; top: 50%; right: 0; transform: translateY(-50%); opacity: 0.6;}
+.input_con_option_wrap{width: 100%; display: none; float: left; background-color: #fff; border-radius: 7px; border: 1px solid #ddd; position: absolute; top: 40px; left: 0; z-index: 1;}
+.input_con_option{width: 100%; display: inline-block; float: left; height: 30px; line-height: 30px; font-size: 12px; text-align: center; line-height: 30px; cursor: pointer;}
+.input_con_option:hover{background-color: #f5f6f7;}
+.order_list_wrap{width: 100%; display: inline-block; float: left; margin-bottom: 20px;}
+.order_list_num{display: inline-block; float: right}
+.order_list_container{width: 100%; display: inline-block; float: left; border: 1px solid #ddd; border-radius: 7px; padding: 12px;}
+.order_list_con{width: 100%; display: inline-block; float: left; margin-bottom: 10px; height: 15px;}                        
+.order_list_con:last-child{margin-bottom: 0;}
+.order_list_con_inner{width: 100%; display: inline-block; float: left;}
+.order_list_con_name{display: inline-block; float: left; font-size: 12px; font-weight: 600; height: 100%; line-height: 15px;}
+.order_list_con_sub{display: inline-block; float: right; font-size: 12px; font-weight: 600; height: 100%; line-height: 15px;}
+.order_list_total{padding-top: 10px; border-top: 1px solid #ddd; height: 25px;}
+.order_list_total span{font-weight: 800;}
+.order_list_profit{color: #da0000;}
+.pay_info_wrap{margin-top: 20px;}
+.input_con_memo{width: 100%; display: inline-block; float: left; border: 1px solid #ddd; border-radius: 7px; padding: 10px; background-color: #f1f2f3; font-size: 12px; white-space: pre-line; line-height: 150%; min-height: 100px;}
+.input_con_tab_wrap{width: 100%; display: inline-block; float: left; margin-bottom: 5px;}
+.input_con_tab{width: calc(50% - 2.5px); display: inline-block; float: left; margin-right: 5px; height: 35px; font-size: 12px; text-align: center; border: 1px solid #ddd; border-radius: 7px; line-height: 33px; cursor: pointer; color: #666;}
+.input_con_tab:last-child{margin-right: 0;}
+.input_con_tab_on{background-color: #333; color: #fff; font-weight: 700; border-color: #333;}
+.input_con_name span{display: inline-block; float: right;}
+.return_btn{width: 100%; display: inline-block; float: left; background-color: #333; color: #fff; font-size: 12px; font-weight: 700; text-align: center; height: 35px; line-height: 35px; border-radius: 7px; margin-top: 5px; cursor: pointer;}
+
+/* 분류관리 */
+.division_tab_wrap{display: inline-block; float: left; height: 25px; margin-left: 10px; margin-top: 2px;}
+.division_tab{display: inline-block; float: left; height: 25px; cursor: pointer; line-height: 23px; border: 1px solid #ddd; border-radius: 7px; font-size: 12px; padding: 0 15px; color: #666; margin-right: 5px;}                
+.division_container{width: 100%; display: none; float: left;}
+.division_tab:last-child{margin-right: 0;}
+.division_tab_on{background-color: #333; color: #fff; font-weight: 700; border-color: #333;}
+.division_con{width: 100%; display: inline-block; float: left; padding: 10px; background-color: #fff; border: 1px solid #ddd; border-radius: 7px; margin-top: 3px; margin-bottom: 10px;}
+.division_con:last-child{margin-bottom: 0;}
+.division_main{width: 100%; display: inline-block; float: left; height: 35px; padding-bottom: 10px; border-bottom: 1px solid #eee;}
+.division_main_name{display: inline-block; float: left; font-size: 13px; font-weight: 700; height: 100%; line-height: 25px;}
+.division_main_name input{margin-right: 5px;}
+.division_btn_wrap{display: inline-block; float: right; height: 100%;}
+.division_btn{display: inline-block; float: left; height: 100%; line-height: 25px; font-size: 12px; color: #fff; padding: 0 10px; border-radius: 7px; font-weight: 600; cursor: pointer;}
+.division_del{background-color: #ef783e; margin-right: 5px;}
+.division_add{background-color: #183152;}
+.division_sub_wrap{width: 100%; display: inline-block; float: left;}
+.division_sub{display: flex; align-items: center; float: left; border: 1px solid #eee; border-radius: 7px; margin-top: 10px; height: 40px; line-height: 38px; padding: 0 10px; margin-right: 5px;}
+.division_sub input{margin-right: 5px;}
+.division_sub:last-child{margin-right: 0;}
+.division_sub_name{display: inline-block; float: left; height: 100%; margin-right: 10px; font-weight: 600; color: #333;}
+
+.division_popup{width: 300px; display: none; float: left; background-color: #fff; border: 1px solid #eee; box-shadow: rgba(99, 99, 99, 0.2) 0px 2px 8px 0px; padding: 0 15px 15px 15px; position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%); border-radius: 7px;}
+.division_popup_text{width: 100%; display: inline-block; float: left; padding: 25px 0; text-align: center; font-size: 12px; white-space: pre-line; line-height: 160%;}
+.division_popup_btn_wrap{width: 100%; display: inline-block; float: left;}
+.division_popup_btn{width: 100%; display: inline-block; float: left; height: 35px; line-height: 35px; font-size: 12px; font-weight: 600; border-radius: 7px; text-align: center; margin-right: 5px; color: #fff; cursor: pointer;}
+.division_popup_btn_wrap .division_popup_btn{width: calc(50% - 2.5px);}
+.division_popup_btn:first-child{background-color: #e2424a;}
+.division_popup_btn:last-child{margin-right: 0; background: #333;}
+.division_popup_input{width: 100%; display: inline-block; float: left; margin: 15px 0 10px 0;}
+.division_popup_input input{width: 100%; height: 35px; display: inline-block; float: left; border: 1px solid #ddd; border-radius: 7px; background-color: #fff; font-size: 12px; padding: 0 10px; text-align: center;}
+
+/* 게시판 관리 */
+.border_table_wrap{display: none;}
+.board_popup{width: 450px; display: none; float: left; background-color: #fff; border: 1px solid #ddd; box-shadow: rgba(99, 99, 99, 0.2) 0px 2px 8px 0px; position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%); border-radius: 7px;}
+.board_popup_title{width: 100%; display: inline-block; float: left; position: relative; padding: 0 15px; font-size: 12px; font-weight: 600; line-height: 40px; border-bottom: 1px solid #eee; padding-right: 40px;}
+.board_popup_del{width: 40px; height: 40px; display: inline-block; float: left; position: absolute; top: 0; right: 0; cursor: pointer; opacity: 0.6;}
+.board_popup_del img{height: 17px; display: inline-block; float: left; position: absolute; top: 50%; right: 15px; transform: translateY(-50%);}
+.board_popup_container{width: 100%; display: inline-block; float: left; padding: 15px 15px 0 15px; max-height: 400px; overflow-y: scroll; margin-bottom: 15px;}
+
+.board_popup_container::-webkit-scrollbar{display: none;}
+.board_popup_con{width: 100%; display: inline-block; float: left; margin-bottom: 15px;}
+.board_popup_con:last-child{margin-bottom: 0;}
+.board_popup_name{width: 100%; display: inline-block; float: left; font-size: 11px; margin-bottom: 5px; padding-left: 3px; line-height: 11px; font-weight: 700; color: #333;}
+.board_popup_input{width: 100%; display: inline-block; float: left;}
+.board_popup_input input{width: 100%; display: inline-block; float: left; height: 35px; font-size: 12px; border: 1px solid #ddd; padding: 0 10px; border-radius: 7px;}
+.board_popup_input_file{aspect-ratio: 1/1; border: 1px solid #ddd; border-radius: 7px; padding: 10px;}
+.board_popup_input_file img{width: 100%; height: 100%; display: inline-block; float: left;}
+.board_popup_textarea{width: 100%; display: inline-block; float: left;}
+.board_popup_textarea textarea{width: 100%; display: inline-block; float: left; height: 150px; font-size: 12px; line-height: 150%; padding: 10px; border: 1px solid #ddd; border-radius: 7px; resize: unset;}
+.board_popup_btn_wrap{width: 100%; display: inline-block; float: left; padding: 0 15px 15px 15px;}
+.board_popup_btn_inner{width: 100%; display: inline-block; float: left;}
+.board_popup_btn{width: calc(50% - 2.5px); display: inline-block; float: left; height: 35px; line-height: 35px; font-size: 12px; font-weight: 700; text-align: center; color: #fff; border-radius: 7px; background-color: #333; margin-right: 5px; cursor: pointer;}
+.board_popup_btn:last-child{margin-right: 0;}
+.board_popup_btn:first-child{background-color: #999;}
+.board_popup_con_third{width: calc(33.333% - 3.333px); display: inline-block; float: left; margin-right: 5px;}
+.board_popup_con_third:last-child{margin-right: 0;}
+.board_popup_date{display: inline-block; float: right; height: 100%; line-height: 40px; font-size: 12px; color: #666;}
+.board_popup2 .board_popup_title, .board_popup3 .board_popup_title{padding-right: 15px;}
+.board_state{display: inline-block; padding: 0 5px; margin-left: 5px; height: 20px; line-height: 20px; color: #fff; font-size: 10px; border-radius: 5px;}
+.board_state1{background-color: #999;}
+.board_state2{background-color: #183152;}
+
+
+
+/* 창고관리 - 상세 */
+.storage_info_wrap{width: 400px; margin-right: 0;}
+.storage_map{width: 100%; display: inline-block; float: left; border: 1px solid #ddd; border-radius: 7px; overflow: hidden;}
+.root_daum_roughmap .wrap_controllers, .root_daum_roughmap .cont{display: none!important;}
+.storage_item_wrap{width: calc(100% - 400px); display: inline-block; float: left; padding-left: 30px;}   
+.storage_item_wrap1{width: calc(100% - 830px); display: inline-block; float: left; padding-left: 30px;}     
+.storage_date{display: inline-block; float: right; color: #666; font-size: 11px; font-weight: normal;}      
+.storage_btn_wrap{display: inline-block; float: left; position: absolute; top: 0; right: 0;}
+.storage_btn{display: inline-block; float: left; font-size: 12px; padding: 0 15px; border-radius: 5px; background-color: #333; height: 30px; line-height: 30px; color: #fff; margin-right: 5px; cursor: pointer; font-weight: 600;}
+.storage_btn:last-child{margin-right: 0;}     
+.storage_btn1{background-color: #183152;}   
+.zone_tab_container{width: 100%; display: inline-block; float: left;}
+.zone_tab_con{width: 200px; display: inline-block; float: left; background-color: #fff; border: 1px solid #eee; border-radius: 7px; padding: 10px 12px; margin-right: 5px; cursor: pointer;}
+.zone_tab_con:last-child{margin-right: 0;}
+.zone_tab_name{width: 100%; display: inline-block; float: left; font-size: 12px; font-weight: 700; position: relative; height: 20px; line-height: 20px;}
+.zone_setting{display: inline-block; float: right; font-size: 11px; color: #666; cursor: pointer; padding: 0 10px; background-color: #eee; position: absolute; top: 0; right: 0; height: 20px; line-height: 20px; border-radius: 5px;}
+.zone_tab_sub_wrap{width: 100%; display: inline-block; float: left; margin-top: 10px;}
+.zone_tab_sub{display: inline-block; float: left; font-size: 12px; margin-right: 10px; padding-right: 10px; position: relative;}
+.zone_tab_sub:last-child{margin-right: 0; padding-right: 0;}
+.zone_tab_sub::after{content: ""; width: 1px; display: inline-block; float: left; height: 10px; background-color: #999; position: absolute; top: 50%; right: 0; transform: translateY(-50%);}
+.zone_tab_sub:last-child::after{display: none;}
+.zone_tab_con_on{background-color: #333; border-color: #333;}
+.zone_tab_con_on .zone_tab_name{color: #fff;}
+.zone_tab_con_on .zone_setting{background-color: #ccc; color: #333;}
+.zone_tab_con_on .zone_tab_sub{color: #fff;}
+
+.zone_popup, .stock_popup, .stock_list_popup{width: 450px; display: none; float: left; background-color: #fff; border: 1px solid #ddd; box-shadow: rgba(99, 99, 99, 0.2) 0px 2px 8px 0px; position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%); border-radius: 7px; z-index: 2;}
+.zone_popup_title{width: 100%; display: inline-block; float: left; position: relative; padding: 0 15px; font-size: 12px; font-weight: 600; line-height: 40px; border-bottom: 1px solid #eee; padding-right: 40px;}
+.zone_popup_delete, .stock_popup_delete{width: 40px; height: 40px; display: inline-block; float: left; position: absolute; top: 0; right: 0; cursor: pointer; opacity: 0.6;}
+.zone_popup_delete img, .stock_popup_delete img{height: 17px; display: inline-block; float: left; position: absolute; top: 50%; right: 15px; transform: translateY(-50%);}
+.zone_popup_container{width: 100%; display: inline-block; float: left; padding: 15px;}
+.zone_popup_con{width: 100%; display: inline-block; float: left; margin-bottom: 15px;}
+.zone_popup_con:last-child{margin-bottom: 0;}
+.zone_popup_name{width: 100%; display: inline-block; float: left; font-size: 11px; margin-bottom: 5px; padding-left: 3px; line-height: 11px; font-weight: 700; color: #333;}
+.zone_popup_input{width: 100%; display: inline-block; float: left;}
+.zone_popup_input input{width: 100%; display: inline-block; float: left; height: 35px; font-size: 12px; border: 1px solid #ddd; padding: 0 10px; border-radius: 7px;}
+.zone_popup_btn_wrap{width: 100%; display: inline-block; float: left; padding: 0 15px 15px 15px;}
+.zone_popup_btn_inner{width: 100%; display: inline-block; float: left;}
+.zone_popup_btn{width: calc(50% - 2.5px); display: inline-block; float: left; height: 35px; line-height: 35px; font-size: 12px; font-weight: 700; text-align: center; color: #fff; border-radius: 7px; background-color: #333; margin-right: 5px; cursor: pointer;}
+.zone_popup_btn:last-child{margin-right: 0;}
+.zone_popup_btn:first-child{background-color: #999;}
+
+/* 창고 관리 팝업 스타일 추가 */
+.zone_popup_select_wrap{width: 100%; display: inline-block; float: left; height: 35px; font-size: 12px; padding: 0 10px; border: 1px solid #ddd; border-radius: 7px; position: relative;}
+.zone_popup_select{width: 100%; display: inline-block; float: left; height: 100%; line-height: 33px; text-align: center; position: relative; cursor: pointer;}
+.zone_popup_select img{width: 9px; display: inline-block; float: left; position: absolute; top: 50%; right: 0; transform: translateY(-50%); opacity: 0.6;}
+.zone_popup_option_wrap{width: 100%; display: none; float: left; background-color: #fff; border-radius: 7px; border: 1px solid #ddd; position: absolute; top: 40px; left: 0; z-index: 1;}
+.zone_popup_option{width: 100%; display: inline-block; float: left; height: 30px; line-height: 30px; font-size: 12px; text-align: center; line-height: 30px; cursor: pointer;}
+.zone_popup_option:hover{background-color: #f5f6f7;}
+.zone_popup_option_wrap{width: 100%; display: none; float: left; background-color: #fff; border-radius: 7px; border: 1px solid #ddd; position: absolute; top: 40px; left: 0; z-index: 1;}
+.zone_popup_option{width: 100%; display: inline-block; float: left; height: 30px; line-height: 30px; font-size: 12px; text-align: center; line-height: 30px; cursor: pointer;}
+.zone_popup_option:hover{background-color: #f5f6f7;}
+
+.zone_popup_del{width: 300px; display: none; float: left; background-color: #fff; border: 1px solid #eee; box-shadow: rgba(99, 99, 99, 0.2) 0px 2px 8px 0px; padding: 0 15px 15px 15px; position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%); border-radius: 7px; z-index: 3;}
+.zone_popup_del_text{width: 100%; display: inline-block; float: left; padding: 25px 0; text-align: center; font-size: 12px; white-space: pre-line; line-height: 160%;}
+.zone_popup_del_btn_wrap{width: 100%; display: inline-block; float: left;}
+.zone_popup_del_btn{width: calc(50% - 2.5px); display: inline-block; float: left; height: 35px; line-height: 35px; font-size: 12px; font-weight: 600; border-radius: 7px; text-align: center; margin-right: 5px; color: #fff; cursor: pointer;}
+.zone_popup_del_btn:first-child{background-color: #e2424a;}
+.zone_popup_del_btn:last-child{margin-right: 0; background: #333;}
+.stock_list_popup .zone_popup_container{padding-bottom: 0;}
+.stock_list_popup .zone_popup_con{width: calc(50% - 5px); margin-right: 5px; margin-bottom: 10px;}
+.stock_list_popup .zone_popup_con:nth-child(2n){margin-right: 0;}
+.stock_list_add{width: 100%; display: inline-block; float: left; padding: 0 15px; margin-bottom: 15px;}
+.stock_list_add span{width: 100%; display: inline-block; float: left; text-align: center; font-size: 12px; background-color: #183152; color: #fff; font-weight: 600; border-radius: 7px; height: 35px; line-height: 35px; cursor: pointer;}
+.stock_list_wrap{padding: 0 15px;}
+.stock_list_wrap2{margin-top: 0; margin-bottom: 20px; height: 200px; overflow-y: scroll;}
+.stock_list_wrap2::-webkit-scrollbar{display: none;}
+.stock_list_wrap2 tbody td.td_view{opacity: 0.6;}
+.stock_list_del_popup{z-index: 3;}
+
+.zone_popup_search_container{width: 100%; display: none; float: left; border: 1px solid #ddd; border-radius: 7px; background-color: #fff; height: 180px; overflow-y: scroll;}
+.zone_popup_search_con{width: 100%; display: inline-block; float: left; height: 40px; line-height: 40px; padding: 0 12px; cursor: pointer;}
+.zone_popup_search_con:nth-child(2n){background-color: #f5f6f7;}
+.zone_popup_search_container::-webkit-scrollbar{display: none;}
+.zone_popup_search_id{height: 100%; display: inline-block; float: left; font-size: 12px; font-weight: 600; margin-right: 5px; color: #333;}
+.zone_popup_search_name{height: 100%; display: inline-block; float: left; font-size: 12px; font-weight: 600; color: #333;}
+.zone_popup_search_btn{height: 100%; display: inline-block; float: right; font-size: 12px; font-weight: 600; color: #999;}
+
+.manager_change_wrap{width: 250px; display: none; float: left; position: absolute; top: 16px; right: -260px; border-radius: 7px; background-color: #fff; box-shadow: rgba(99, 99, 99, 0.2) 0px 2px 8px 0px;}
+.manager_change_title{width: 100%; display: inline-block; float: left; padding: 0 12px; font-size: 12px; font-weight: 600; background-color: #333; color: #fff; height: 35px; line-height: 35px; border-top-left-radius: 7px; border-top-right-radius: 7px;}
+.manager_change_container{width: 100%; display: inline-block; float: left; padding:  5px 0; max-height: 180px; overflow-y: scroll;}         
+.manager_change_container::-webkit-scrollbar{display: none;}
+.manager_change_con{width: 100%; display: inline-block; float: left; height: 30px; line-height: 30px; cursor: pointer; padding: 0 12px;}
+.manager_change_con:hover{background-color: #f5f6f7;}
+.manager_change_id{height: 100%; display: inline-block; float: left; font-size: 12px; font-weight: 600; color: #333;}
+.manager_change_name{height: 100%; display: inline-block; float: right; font-size: 12px; font-weight: 600; color: #333;}
+
+/* 약국지도 */
+.map_section_wrap{height: calc(100vh - 100px);}
+.map_wrap{width: 100%; display: inline-block; float: left; border: 1px solid #ddd; border-radius: 7px; overflow: hidden; height: calc(100% - 45px); margin-top: 10px; position: relative;}
+.map_background{width: 100%; display: inline-block; float: left; height: 100%;}
+.map_background img{width: 100%; height: 100%; display: inline-block; float: left; object-fit: cover;}
+.my_navi_btn{width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; float: left; background-color: #333; border-radius: 7px; position: absolute; top: 15px; right: 15px; cursor: pointer; z-index: 1;}
+.my_navi_btn img{width: 21px; display: inline-block; float: left;}
+.mark_container{width: 100%; display: inline-block; float: left; height: 100%; position: absolute; top: 0; left: 0;}
+.mark_con{display: inline-block; float: left; position: absolute; z-index: 1; cursor: pointer;}
+.mark_con_img{width: 29px; display: inline-block; float: left;}
+.mark_con_img img{width: 100%; float: left;}
+.mark_con_img img.mark_off{display: inline-block;}
+.mark_con_img img.mark_on{display: none;}
+.mark_con_on img.mark_off{display: none!important;}
+.mark_con_on img.mark_on{display: inline-block!important;}
+.mark_con1{top: 20%; left: 55%;}
+.mark_con2{top: 40%; left: 65%;}
+.mark_con3{top: 55%; left: 45%;}
+.mark_con4{top: 75%; left: 20%;}
+.map_info_wrap{width: 300px; display: inline-block; float: left; position: absolute; top: 15px; left: 15px; background-color: #fff; border: 1px solid #ddd; border-radius: 7px; z-index: 2; height: calc(100% - 30px);}
+.map_info_title_wrap{width: 100%; display: inline-block; float: left; padding: 0 15px; height: 40px; position: relative; border-bottom: 1px solid #eee;}
+.map_info_title{display: inline-block; float: left; height: 100%; line-height: 40px; font-size: 13px; font-weight: 600;}
+.map_info_title_wrap .toggle_btn{position: absolute; top: 50%; right: 15px; transform: translateY(-50%);}
+.map_info_container{width: 100%; display: inline-block; float: left; padding: 13px 15px;}
+.map_info_con{width: 100%; display: inline-block; float: left; margin-bottom: 7px;}
+.map_info_con:last-child{margin-bottom: 0;}
+.map_info_con_num{font-size: 12px; color: #666; margin-bottom: 3px;}
+.map_info_con_address{font-size: 14px; font-weight: 600;}
+.map_info_con_phone{font-size: 13px; font-weight: 600;}
+.map_info_time_wrap{width: 100%; display: inline-block; float: left; margin-bottom: 2px; height: 25px;}
+.map_info_time_state{display: inline-block; float: left; padding: 0 7px; font-size: 11px; height: 20px; line-height: 20px; border-radius: 5px; margin-right: 5px; background-color: #999; color: #fff;}
+.map_info_time_state_on{background-color: #183152;}
+.map_info_time{display: inline-block; float: left; height: 100%; line-height: 21px; font-size: 12px; font-weight: 600;}
+.map_info_time_holiday{display: inline-block; font-size: 12px; font-weight: 600; color: #e2424a; margin-left: 10px;}
+.map_info_item_wrap{width: 100%; display: inline-block; float: left; padding: 0 15px;}
+.map_info_item_wrap .section_table_wrap{margin-top: 0;}
+.map_info_item_wrap table.section_table td.td_id{width: 80px;}
+.map_info_item_wrap table.section_table td.td_name{text-align: left;}
+.map_info_item_wrap table.section_table td.td_check{width: 50px;}
+.map_section_table_wrap2{height: 390px; overflow-y: scroll;}
+.map_section_table_wrap2::-webkit-scrollbar{display: none;}
+
+/* 매출관리 */
+.filter_input_container{width: 100%; display: inline-block; float: left; margin-top: 10px;}
+.filter_input_con{display: inline-block; float: left;}
+.filter_input_con input{width: 200px; height: 35px; display: inline-block; float: left; border: 1px solid #ddd; border-radius: 7px; padding: 0 10px; text-align: center; font-size: 12px; background-color: transparent;}
+.date_line{width: 20px; display: inline-block; float: left; height: 35px; line-height: 35px; font-size: 17px; font-weight: 600; text-align: center; color: #ccc;}
+.date_search_btn{display: inline-block; float: left; padding: 0 15px; height: 35px; line-height: 35px; font-size: 12px; background-color: #183152; color: #fff; font-weight: 600; border-radius: 7px; margin-left: 5px; cursor: pointer;}
+.filter_month{padding: 0 15px; height: 35px; line-height: 33px; border: 1px solid #ddd; border-radius: 7px; font-size: 12px; color: #999; margin-right: 5px; cursor: pointer;}
+.filter_month:last-child{margin-right: 0;}
+.filter_month_on{background-color: #183152; border-color: #183152; color: #fff; font-weight: 600;}
+.filter_month.disabled{background-color: #eee;}
+.sale_total_wrap{width: 100%; display: inline-block; float: left; margin-top: 10px; border-radius: 7px; overflow: hidden;}
+.sale_total_wrap table tbody td{background-color: #eee;}
+.sale_total_wrap table tbody tr:hover td{background-color: #eee;}
+
+/* 건강기능식품 - 상세 */
+.food_container_wrap{width: calc(50% - 15px); display: inline-block; float: left; margin-right: 30px; height: 405px;}
+.food_container_wrap:last-child{margin-right: 0;}
+.food_container_wrap .input_con{width: calc(50% - 10px); display: inline-block; float: left; margin-right: 20px;}
+.food_container_wrap .input_con:nth-child(2n){margin-right: 0;}
+.food_img_wrap{width: 100%; display: inline-block; float: left; height: 100%;}
+.food_img_upload_wrap{width: 100%; display: inline-block; float: left; margin-bottom: 15px;}
+.food_img_upload_name{width: 100%; display: inline-block; float: left; font-size: 11px; color: #333; margin-bottom: 5px; padding-left: 3px; font-weight: 700; line-height: 11px;}
+.food_img_upload_box{width: 100%; display: inline-block; float: left; height: 35px;}
+.food_img_upload_input{width: calc(100% - 100px); display: inline-block; float: left; height: 100%; padding-right: 10px;}
+.food_img_upload_input input{width: 100%; display: inline-block; float: left; height: 100%; font-size: 12px; padding: 0 10px; border: 1px solid #ddd; border-radius: 7px; vertical-align: middle;}
+.food_img_upload_btn{width: 100px; display: inline-block; float: left; height: 100%; line-height: 35px; font-size: 12px; font-weight: 600; color: #fff; background-color: #333; text-align: center; border-radius: 7px; cursor: pointer; position: relative;}
+.food_img_upload_btn input{width: 100%; height: 100%; display: inline-block; float: left; position: absolute; top: 0; left: 0; opacity: 0; z-index: 1; cursor: pointer;}
+.food_img{width: 100%; display: inline-block; float: left; border: 1px solid #ddd; border-radius: 7px; height: calc(100% - 65px); overflow-y: scroll;}
+.food_img img{width: 100%; display: inline-block; float: left;}
+.food_container_wrap .input_con_half{display: inline-block; margin-right: 20px; float: left;}
+.food_container_wrap .input_con_half:last-child{margin-right: 0!important;}
+
+
+/* 회원관리 - 일반 */
+.detail_section_search_wrap{position: absolute; bottom: 0; right: 0;}
+
+/* 회원관리 - 약사 */
+.input_time_holiday{display: inline-block; float: right; cursor: pointer;}
+.input_time_holiday input{width: 11px; height: 11px; display: inline-block; float: left; margin-right: 5px; cursor: pointer;}
+.input_time_holiday label{cursor: pointer;}
+.input_time_container{width: 100%; display: inline-block; float: left;}
+.input_time_con{width: 100%; display: inline-block; float: left; margin-bottom: 5px; border: 1px solid #ddd; border-radius: 7px; height: 35px; overflow: hidden;}
+.input_time_con:last-child{margin-bottom: 0;}
+.input_time_check{width: 32px; height: 100%; border-right: 1px solid #ddd; display: flex; float: left; align-items: center; justify-content: center; background-color: #ECEFF4;}
+.input_time_check input{width: 15px; height: 15px; display: inline-block; float: left; border-radius: 5px;}
+.input_time_day{width: 60px; display: inline-block; float: left; font-size: 12px; font-weight: 600; height: 100%; line-height: 33px; text-align: center; color: #333; border-right: 1px solid #ddd; background-color: #ECEFF4;}
+.input_time_input{width: calc(100% - 92px); display: inline-block; float: left; height: 100%;}
+.input_time_input input{width: 100%; height: 100%; display: inline-block; float: left; padding: 0 10px; font-size: 12px; border: 0; }
+.category_tab_wrap{width: 100%; display: inline-block; float: left;}
+.category_tab{display: inline-block; float: left; height: 35px; border: 1px solid #ddd; border-radius: 7px; font-size: 12px; text-align: center; line-height: 33px; margin-right: 5px; margin-bottom: 5px; padding: 0 10px; cursor: pointer; color: #666;}
+.category_tab:last-child{margin-right: 0;}
+.category_tab_on{background-color: #333; color: #fff; border-color: #333;}
+
+/* 회원관리 - 관리자 */
+.adm_mem_container .input_con{margin-bottom: 0; width: calc(16.666% - 16.666px); margin-right: 20px!important;}
+.adm_mem_container .input_con:last-child{margin-right: 0!important;}
+.drug_info_date_wrap{display: inline-block; float: right;}
+.drug_info_date_wrap .drug_info_date{float: left;}
+.drug_info_date_wrap .info_date_end{margin-left: 15px; padding-left: 15px; position: relative;}
+.drug_info_date_wrap .info_date_end::after{content: ""; width: 1px; height: 10px; display: inline-block; float: left; position: absolute; top: 50%; left: 0; transform: translateY(-50%); background-color: #999;}
+
+/* 리뷰관리 */
+.review_item{height: 60px; display: inline-block; float: left;}
+.review_item_img{width: 60px; height: 100%; display: inline-block; float: left; border-radius: 7px; overflow: hidden; border: 1px solid #ddd; padding: 5px;}
+.review_item_img img{width: 100%; height: 100%; display: inline-block; float: left; object-fit: cover;}
+.review_item_name_wrap{display: flex; flex-wrap: wrap; float: left; margin-left: 10px; align-items: center; height: 100%;}
+.review_item_name_inner{width: 100%; display: inline-block; float: left;}
+.td_whitespace{white-space: pre-line!important;}
+.review_item_name{width: 100%; display: inline-block; float: left; font-size: 12px; font-weight: 600; text-align: left;}
+.review_item_star{width: 100%; display: inline-block; margin-top: 5px;}
+.review_item_star img{width: 90px; display: inline-block; float: left;}
+
+
+/* 발주관리 */
+.ordering_request{width: calc(46.666% - 20px);}
+.ordering_check{width: calc(20% - 20px);}
+.unit_price{color: #999;}
+.order_list_total_price{height: 15px;}
+.order_list_total_price span{font-weight: 800;}
+.ordering_cancle_sub{display: none;}
+.ordering_cancle_sub textarea{height: 200px;}
+.ordering_return_btn{background-color: #333;}
+
+.text_popup{width: 300px; display: none; float: left; background-color: #fff; border-radius: 7px; border: 1px solid #eee; position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%); box-shadow: rgba(99, 99, 99, 0.2) 0px 2px 8px 0px;}
+.text_popup_sub{width: 100%; display: inline-block; float: left; padding: 35px 10px; text-align: center; line-height: 150%; font-size: 12px; font-weight: 600; white-space: pre-line;}
+.text_popup_btn_wrap{width: 100%; display: inline-block; float: left; padding: 0 15px 15px 15px;}
+.text_popup_btn{width: calc(50% - 5px); display: inline-block; float: left; height: 100%; line-height: 33px; border: 1px solid #ddd; border-radius: 5px; margin-right: 10px; text-align: center; color: #666; cursor: pointer;}
+.text_popup_btn:last-child{margin-right: 0;}
+.text_popup_btn_result{background-color: #333; border-color: #333; color: #fff;}
+.text_popup_btn_full{width: 100%;}
+.ordering_request .order_list_con{height: unset;}
+.ordering_request .order_list_con_inner{height: 15px;}
+
+.storage_stock_wrap{width: 100%; display: inline-block; float: left; border-bottom: 1px solid #eee; padding-bottom: 10px; margin-top: 7px;}
+.ordering_request .order_list_container_inner .order_list_con:last-child .storage_stock_wrap{border-bottom: 0;}
+.storage_stock{display: inline-block; float: left; height: 15px; line-height: 15px; font-size: 12px; color: #333; font-weight: 600;}
+.storage_stock_state{display: inline-block; float: right; height: 15px; line-height: 15px; font-size: 12px; font-weight: 600; color: #183152;}
+.storage_stock_empty span{color: #e2424a;}
+
+/* 출고관리 */
+.delivery_request{width: calc(40% - 20px);}
+.delivery_check{width: calc(26.666% - 20px);}
+.delivery_check_table_wrap{width: 100%; display: inline-block; float: left;}
+.delivery_check_table_wrap table, .delivery_check_table_wrap thead, .delivery_check_table_wrap tbody, .delivery_check_table_wrap tr{width: 100%;}
+.delivery_check_table_wrap table{border: 1px solid #ddd; border-radius: 7px; overflow: hidden;}
+.delivery_check_table_wrap td{padding: 10px; border-bottom: 1px solid #ddd; border-right: 1px solid #ddd; text-align: center; font-size: 12px;}
+.delivery_check_table_wrap tbody tr:last-child td{border-bottom: 0;}
+.delivery_check_table_wrap td:last-child{border-right: 0;}
+.delivery_check_table_wrap thead td{background-color: #f5f6f7; color: #666; font-weight: 600;}
+.delivery_check_table_wrap td.td_num{width: 50px;}
+.delivery_check_table_wrap td.td_name{width: auto;}
+.delivery_check_table_wrap tbody td.td_name{width: auto; text-align: left;}
+.delivery_check_table_wrap td.td_qty{width: 70px;}
+.delivery_check_table_wrap td.td_btn{width: 50px;}
+.not_qty{color: #e2424a; font-weight: 800;}
+.not_qty_wrap td{background-color: #fafafa;}
+.delivery_check_wrap{width: 100%; display: inline-block; float: left;}
+.delivery_check_wrap .input_con_half{width: calc(50% - 5px); margin-right: 10px;}
+.delivery_check_wrap .input_con_half:last-child{margin-right: 0;}
+.delivery_wrap{width: 100%; display: inline-block; float: left;}
+.delivery_container{width: 100%; display: flex; flex-wrap: wrap; float: left;}
+.delivery_con{width: calc(50% - 5px); display:inline-block; float: left; height: auto; border: 1px solid #ddd; border-radius: 7px; background-color: #fff; padding: 12px 15px 10px 15px; margin-right: 10px; margin-top: 10px;}
+.delivery_con:nth-child(2n){margin-right: 0;}
+.delivery_con:nth-child(1), .delivery_con:nth-child(2){margin-top: 0;}
+.delivery_con_shortage{border-color: #e2424a;}
+.delivery_info{width: 100%; display: inline-block; float: left; margin-bottom: 10px;}
+.delivery_id{width: 100%; display: inline-block; float: left; height: 15px; font-size: 12px; line-height: 15px; color: #999; font-weight: 600; margin-bottom: 6px;}
+.delivery_name{width: 100%; display: inline-block; float: left; height: 15px; line-height: 15px; font-size: 12px; font-weight: 800; color: #333;}
+.delivery_num_name{display: inline-block; float: right;}
+.delivery_num{display: inline-block; float: right; font-size: 13px; color: #183152;}
+.delivery_btn{width: 100%; display: inline-block; float: left; border-radius: 5px; color: #666; border: 1px solid #ddd; font-weight: 600; text-align: center; height: 35px; line-height: 35px; font-size: 12px; cursor: pointer;}
+.delivery_storage_info_wrap{width: 100%; display: inline-block; float: left; margin-top: 10px; padding-top: 10px; border-top: 1px solid #eee;}
+.delivery_storage_info{width: 100%; display: inline-block; float: left; height: 15px; margin-bottom: 5px;}
+.delivery_storage_info:last-child{margin-bottom: 0;}
+.delivery_storage_info_name{display: inline-block; float: left; height: 100%; line-height: 15px; font-size: 12px; color: #666; font-weight: 600;}
+.delivery_storage_info_num{display: inline-block; float: right; height: 100%; line-height: 15px; font-size: 12px; color: #666; font-weight: 600;}
+.delivery_info_notice, .delivery_check_table_notice{width: 100%; display: inline-block; float: left; margin-top: 10px; font-size: 11px; color: #e2424a; font-weight: 800; text-align: center; background-color: #eee; border-radius: 5px; white-space: pre-line; white-space: 150%; padding: 5px 0;}
+
+.storage_popup{width: 90%; display: none; float: left; max-width: 500px; border: 1px solid #eee; background-color: #fff; border-radius: 7px; box-shadow: rgba(99, 99, 99, 0.2) 0px 2px 8px 0px; position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%);}
+.storage_popup_top{width: 100%; display: inline-block; float: left; height: 40px; padding: 0 15px;}
+.storage_popup_title{display: inline-block; float: left; height: 100%; line-height: 40px; font-size: 12px; font-weight: 600;}
+.storage_popup_img{width: 40px; height: 100%; display: flex; float: right; align-items: center; justify-content: right; cursor: pointer;}
+.storage_popup_img img{width: 13px; display: inline-block; float: left;}
+.storage_popup_tab_wrap{width: 100%; display: inline-block; float: left; border-top: 1px solid #eee; padding: 15px 15px 0 15px;}
+.storage_popup_tab{width: calc(33.333% - 6.666px); display: inline-block; float: left; border: 1px solid #ddd; border-radius: 7px; padding: 7px 10px 10px 10px; height: 80px; margin-right: 10px; margin-bottom: 10px; cursor: pointer;}
+.storage_popup_tab:nth-child(3n){margin-right: 0;}
+.storage_popup_name{width: 100%; display: inline-block; float: left; font-size: 12px; font-weight: 800; margin-bottom: 7px;}
+.storage_popup_addr{width: 100%; display: inline-block; float: left; font-size: 12px; color: #666;}
+.storage_popup_tab_on{background-color: #333; border-color: #333;}
+.storage_popup_tab_on span:first-child{color: #fff;}
+.storage_popup_tab_on span:last-child{color: #eee;}
+.storage_popup_table_wrap{width: 100%; display: inline-block; float: left; padding: 0 15px; margin-bottom: 15px;}
+.storage_popup_table{width: 100%; display: inline-block; float: left;border: 1px solid #ddd; border-radius: 7px; overflow: hidden;}
+.storage_popup .delivery_check_table_wrap .delivery_check_table{border: 0; border-radius: 0; overflow: unset;}
+.storage_popup .delivery_check_table_wrap td.td_name{text-align: left;}
+.storage_popup .delivery_check_table_wrap:last-child{height: 154px; overflow-y: scroll;}
+.storage_popup .delivery_check_table_wrap::-webkit-scrollbar{display: none;}
+
+.delivery_check_table_wrap td.td_qty input{width: 100%; text-align: center; border: 0;}
+.delivery_check_table_wrap td.td_btn button{width: 100%; display: flex; justify-content: center; align-items: center; border: 0; background-color: transparent;}
+.delivery_check_table_wrap td.td_btn button img{width: 21px; display: inline-block; float: left; opacity: 0.5;}
+.storage_popup_select_wrap{width: 100%; display: inline-block; float: left; padding: 0 15px;}
+.storage_popup_select{display: inline-block; float: left; height: 30px; padding: 0 10px; border-radius: 15px; border: 1px solid #ddd; margin-right: 5px; margin-bottom: 5px;}
+.storage_popup_select:last-child{margin-right: 0;}
+.storage_popup_select_sub{height: 100%; display: inline-block; float: left; line-height: 29px; font-size: 12px; color: #333;}
+.storage_popup_select_delete{width: 28px; height: 28px; display: inline-block; float: right; padding: 4px 0; margin-left: 5px;}
+.storage_popup_select_delete span{width: 20px; height: 20px; border-radius: 50%; display: flex; float: right; justify-content: center; align-items: center; background-color: #999; cursor: pointer; padding: 5px;}
+.storage_popup_select_delete span img{width: 100%; display: inline-block; float: left;}
+.storage_popup_btn{width: 100%; display: inline-block; float: left; padding: 15px; border-top: 1px solid #eee; margin-top: 5px;}
+.storage_popup_btn span{width: 100%; display: inline-block; float: left; height: 35px; line-height: 35px; background-color: #333; color: #fff; border-radius: 7px; font-weight: 600; text-align: center;}
+
+/* 고객센터 채팅 */
+.chat_wrap{width: 100%; display: inline-block; float: left;}
+.chat_top{width: 100%; display: inline-block; float: left; border-bottom: 1px solid #ddd;}
+.chat_emp_wrap{display: inline-block; float: left; height: 100%;}
+.chat_emp{display: inline-block; float: left; height: 25px; line-height: 25px; border-radius: 5px; padding: 0 10px; font-size: 12px; color: #fff; font-weight: 600; margin-right: 5px; margin-top: 10px; margin-bottom: 10px;}
+.chat_emp:last-child{margin-right: 0;}
+.chat_emp_on{background-color: #183152;}
+.chat_emp_off{background-color: #999;}
+.chat_title{width: 100%; display: inline-block; float: left; font-size: 13px; font-weight: 600; margin-bottom: 13px; padding-bottom: 10px; border-bottom: 1px solid #eee; color: #000;}
+.chat_section_wrap{width: 100%; display: inline-block; float: left; margin-top: 10px;}
+.chat_container_wrap{display: inline-block; float: left; margin-right: 30px;}
+.chat_container_wrap:last-child{margin-right: 0;}
+.chat_container_wrap1, .chat_container_wrap2, .chat_container_wrap3{width: calc(25% - 22.5px);}
+.chat_container_wrap1_1{width: calc(25% - 22.5px);}
+.chat_mem_container{width: 100%; display: inline-block; float: left;}
+.chat_mem_con{width: 100%; display: inline-block; float: left; height: 40px; line-height: 39px; padding: 0 12px; background-color: #f1f2f3; border: 1px solid #ddd; border-radius: 7px; margin-bottom: 7px; cursor: pointer; color: #666;}
+.chat_mem_con:last-child{margin-bottom: 0;}
+.new_chat{background-color: #fff; color: #333;}
+.chat_mem_name{height: 100%; display: inline-block; float: left; font-size: 12px; font-weight: 600;}
+.chat_new{height: 100%; display: flex; float: left; align-items: center;}
+.chat_new span{height: 20px; display: inline-block; float: left; line-height: 20px; margin-left: 5px; padding: 0 7px; border-radius: 5px; background-color: #e2424a; color: #fff; font-weight: 600; font-size: 10px;}
+.chat_mem_num{height: 100%; display: inline-block; float: right; font-size: 12px; color: #666;}
+.chat_container{width: 100%; display: inline-block; float: left;}
+.chat_con{width: 100%; display: inline-block; float: left; padding: 10px 12px; background-color: #fff; border: 1px solid #ddd; border-radius: 7px; cursor: pointer; color: #333; margin-bottom: 7px;}
+.chat_con:last-child{margin-bottom: 0;}
+.chat_con_top{width: 100%; height: 15px; display: inline-block; float: left; line-height: 15px; font-size: 12px; margin-bottom: 7px;}
+.chat_con_name{display: inline-block; float: left; font-weight: 600;}
+.chat_con_date{display: inline-block; float: right; color: #666;}
+.chat_con_bottom{width: 100%; display: inline-block; float: left; height: 17px; line-height: 18px;}
+.chat_con_sub{display: inline-block; float: left;}
+.chat_con_new_num{width: 17px; height: 17px; display: inline-block; float: right; background-color: #e2424a; color: #fff; text-align: center; border-radius: 50%; font-weight: 800; font-size: 10px;}
+.end_chat_wrap .chat_con{background-color: #e5e6e7}
+.new_chat{background-color: #fff!important;}
+.chat_section_wrap .section_page_wrap{display: flex; justify-content: center;}
+.chat_section_wrap .section_page_inner{float: unset;}
+.chat_mem_con_on{border-color: #183152;}
+.chat_mem_con_on .chat_mem_name{font-weight: 800; color: #183152;}
+.chat_mem_con_on .chat_mem_num{font-weight: 600; color: #333;}
+
+.chat_box_popup{width: 400px; display: none; float: left; background-color: #fff; border-radius: 7px; box-shadow: rgba(99, 99, 99, 0.2) 0px 2px 8px 0px; position: fixed; bottom: 25px; right: 25px;}
+.chat_box_title_wrap{width: 100%; display: inline-block; float: left; height: 40px; line-height: 40px; font-size: 13px; font-weight: 600; padding: 0 10px; background-color: #333; color: #fff; border-top-left-radius: 7px; border-top-right-radius: 7px;}
+.chat_box_title{display: inline-block; float: left; height: 100%; margin-right: 7px;}
+.chat_on{width: 9px; display: flex; float: left; align-items: center; height: 100%;}
+.chat_on span{width: 9px; height: 9px; display: inline-block; float: left; background-color: #e2424a; border-radius: 50%; border: 1px solid #ccc;}
+.chat_end{display: inline-block; float: right; height: 100%; color: #ffffffd2; font-size: 12px; font-weight: normal; margin-right: 2px; cursor: pointer;}
+.chat_box_wrap{width: 100%; display: inline-block; float: left; padding: 15px 10px; height: 500px; overflow-y: scroll; padding-bottom: 10px;}
+.chat_box_wrap::-webkit-scrollbar{display: none;}
+.chat_date{width: 100%; display: flex; float: left; justify-content: center; margin-bottom: 10px;}
+.chat_date span{display: inline-block; float: left; background-color: #66666616; font-size: 12px; height: 25px; line-height: 25px; border-radius: 12.5px; color: #666; padding: 0 15px;}
+.chat_box{width: 100%; display: inline-block; float: left; margin-bottom: 20px; position: relative;}
+.chat_box_left{padding-right: 80px;}
+.chat_box_right{padding-left: 80px;}
+.chat_box_name{width: 100%; display: inline-block; float: left; font-size: 12px; font-weight: 600; color: #333; margin-bottom: 7px;}
+.chat_box_container{width: 100%; display: inline-block; float: left;}
+.chat_box_con{width: 100%; display: inline-block; float: left; margin-bottom: 5px;}
+.chat_box_con:last-child{margin-bottom: 0;}
+.chat_box_con span{display: inline-block; float: left; padding: 10px; border-radius: 7px; box-shadow: rgba(0, 0, 0, 0.1) 0px 1px 3px 0px, rgba(0, 0, 0, 0.06) 0px 1px 2px 0px; white-space: pre-line; line-height: 150%; font-weight: normal;}
+.chat_box_left .chat_box_con span{background-color: #eee; color: #000;}
+.chat_box_right .chat_box_con span{background-color: #555; color: #fff; float: right;}
+.chat_box_right .chat_box_name{text-align: right;}
+.chat_tiem{width: 100%; display: inline-block; float: left; margin-top: 3px; font-size: 11px; color: #666;}
+.chat_box_right .chat_tiem{text-align: right;}
+.chat_box_send_wrap{width: 100%; display: inline-block; float: left; padding: 15px; border-top: 1px solid #ddd;;}
+.chat_box_send_input{width: 100%; display: inline-block; float: left; margin-bottom: 10px;}
+.chat_box_send_input textarea{width: 100%; display: inline-block; float: left; height: 50px; resize: unset; border: 0; background-color: transparent; font-size: 12px;}
+.chat_box_send_input textarea::-webkit-scrollbar{display: none;}
+.chat_box_send_btn{width: 100%; display: inline-block; float: left; margin-top: 5px;}
+.chat_box_send_btn span{width: 100%; display: inline-block; float: right; height: 35px; line-height: 35px; text-align: center; font-size: 12px; font-weight: 700; background-color: #183152; color: #fff; border-radius: 7px; cursor: pointer;}
+
+.chat_box_send_btn_wrap{width: 100%; display: inline-block; float: left; margin-top: 5px;}
+.chat_box_send_btn{display: inline-block; float: left;}
+.chat_box_send_btn1{width: calc(100% - 85px)}
+.chat_box_send_btn_end{width: 80px; margin-left: 5px;}
+.chat_box_send_btn span{width: 100%; display: inline-block; float: right; height: 35px; line-height: 35px; text-align: center; font-size: 12px; font-weight: 700; background-color: #333; color: #fff; border-radius: 7px; cursor: pointer;}
+.chat_box_send_btn_end span{background-color: #e2424a;}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

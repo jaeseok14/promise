@@ -1,0 +1,27 @@
+package kr.or.ddit.admin.adminOrderManagement.mapper;
+
+import java.util.List;
+
+import org.apache.ibatis.annotations.Mapper;
+
+import kr.or.ddit.vo.AdminOrderVO;
+import kr.or.ddit.vo.PaginationInfoVO;
+
+@Mapper
+public interface IAdminOrderManagementMapper {
+
+	public int selectTotalCount(PaginationInfoVO<AdminOrderVO> paInfoVO);
+
+	public int selectOrderCheck(PaginationInfoVO<AdminOrderVO> paInfoVO);
+
+	public int selectOrderCancle(PaginationInfoVO<AdminOrderVO> paInfoVO);
+
+	public int selectOrderBack(PaginationInfoVO<AdminOrderVO> paInfoVO);
+
+	public List<AdminOrderVO> selectOrderList(PaginationInfoVO<AdminOrderVO> paInfoVO);
+
+	public int selectOrderGoing(PaginationInfoVO<AdminOrderVO> paInfoVO);
+
+	public int selectOrderComplete(PaginationInfoVO<AdminOrderVO> paInfoVO);
+
+}

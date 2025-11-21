@@ -1,0 +1,238 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
+<!DOCTYPE html>
+<html>
+
+	 <!-- head태그 -->
+	<%@include file="/WEB-INF/views/pharmModule/head.jsp" %>
+
+<body>
+
+    <span class="wrap">
+                 <!-- header -->
+                <%@include file="/WEB-INF/views/pharmModule/header.jsp" %>
+
+        <span class="bottom_wrap">
+            <span class="point_wrap">
+                <span class="point_inner">
+                    <span class="point_top">
+                        <span class="frequency_title">다빈도</span>
+                        <span class="frequency_date_wrap">
+                            <span class="frequency_year_wrap">
+                                <span class="frequency_year_select">
+                                    <span class="frequency_year_select_name">2025년</span>
+                                    <span class="frequency_year_select_img"><img src="./img/icon/toggle_arrow.svg" alt="토글"></span>
+                                </span>
+                                <span class="frequency_year_option_wrap">
+                                    <span class="frequency_year_option">2025년</span>
+                                    <span class="frequency_year_option">2024년</span>
+                                    <span class="frequency_year_option">2023년</span>
+                                </span>
+                            </span>
+                            <span class="frequency_month_wrap">
+                                <span class="frequency_month_select">
+                                    <span class="frequency_month_select_name">8월</span>
+                                    <span class="frequency_month_select_img"><img src="./img/icon/toggle_arrow.svg" alt="토글"></span>
+                                </span>
+                                <span class="frequency_month_option_wrap">
+                                    <span class="frequency_month_option">1월</span>
+                                    <span class="frequency_month_option">2월</span>
+                                    <span class="frequency_month_option">3월</span>
+                                    <span class="frequency_month_option">4월</span>
+                                    <span class="frequency_month_option">5월</span>
+                                    <span class="frequency_month_option">6월</span>
+                                    <span class="frequency_month_option">7월</span>
+                                    <span class="frequency_month_option">8월</span>
+                                    <span class="frequency_month_option">9월</span>
+                                    <span class="frequency_month_option">10월</span>
+                                    <span class="frequency_month_option">11월</span>
+                                    <span class="frequency_month_option">12월</span>
+                                </span>
+                            </span>
+                        </span>
+                    </span>
+                    <span class="frequency_notice">본 통계는 Promise의 발주 수량을 집계해 산출한 데이터입니다.</span>
+                    <span class="frequency_list_wrap">
+                        <table cellspacing="0" cellpadding="0">
+                            <colgroup>
+                                <col style="width: 80px;">
+                                <col style="width: auto;">
+                                <col style="width: 100px;">
+                                <col style="width: 100px;">
+                            </colgroup>
+                            <thead>
+                                <tr>
+                                    <td>순위</td>
+                                    <td>약품명</td>
+                                    <td>발주수량</td>
+                                    <td>비율(%)</td>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1</td>
+                                    <td>타이레놀</td>
+                                    <td>1,000</td>
+                                    <td>10%</td>
+                                </tr>
+                                <tr>
+                                    <td>2</td>
+                                    <td>타이레놀</td>
+                                    <td>1,000</td>
+                                    <td>10%</td>
+                                </tr>
+                                <tr>
+                                    <td>3</td>
+                                    <td>타이레놀</td>
+                                    <td>1,000</td>
+                                    <td>10%</td>
+                                </tr>
+                                <tr>
+                                    <td>4</td>
+                                    <td>타이레놀</td>
+                                    <td>1,000</td>
+                                    <td>10%</td>
+                                </tr>
+                                <tr>
+                                    <td>5</td>
+                                    <td>타이레놀</td>
+                                    <td>1,000</td>
+                                    <td>10%</td>
+                                </tr>
+                                <tr>
+                                    <td>6</td>
+                                    <td>타이레놀</td>
+                                    <td>1,000</td>
+                                    <td>10%</td>
+                                </tr>
+                                <tr>
+                                    <td>7</td>
+                                    <td>타이레놀</td>
+                                    <td>1,000</td>
+                                    <td>10%</td>
+                                </tr>
+                                <tr>
+                                    <td>8</td>
+                                    <td>타이레놀</td>
+                                    <td>1,000</td>
+                                    <td>10%</td>
+                                </tr>
+                                <tr>
+                                    <td>9</td>
+                                    <td>타이레놀</td>
+                                    <td>1,000</td>
+                                    <td>10%</td>
+                                </tr>
+                                <tr>
+                                    <td>10</td>
+                                    <td>타이레놀</td>
+                                    <td>1,000</td>
+                                    <td>10%</td>
+                                </tr>
+                                <tr>
+                                    <td>11</td>
+                                    <td>타이레놀</td>
+                                    <td>1,000</td>
+                                    <td>10%</td>
+                                </tr>
+                                <tr>
+                                    <td>12</td>
+                                    <td>타이레놀</td>
+                                    <td>1,000</td>
+                                    <td>10%</td>
+                                </tr>
+                                <tr>
+                                    <td>13</td>
+                                    <td>타이레놀</td>
+                                    <td>1,000</td>
+                                    <td>10%</td>
+                                </tr>
+                                <tr>
+                                    <td>14</td>
+                                    <td>타이레놀</td>
+                                    <td>1,000</td>
+                                    <td>10%</td>
+                                </tr>
+                                <tr>
+                                    <td>15</td>
+                                    <td>타이레놀</td>
+                                    <td>1,000</td>
+                                    <td>10%</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </span>
+                </span>
+            </span>
+        </span>
+    </span>
+
+    
+</body>
+
+<script src="./js/index.js"></script>
+<script>
+  // 공통 닫기 함수
+  function closeYear(){
+    $(".frequency_year_option_wrap").stop(true,true).slideUp(150);
+    $(".frequency_year_select").removeClass("open");
+  }
+  function closeMonth(){
+    $(".frequency_month_option_wrap").stop(true,true).slideUp(150);
+    $(".frequency_month_select").removeClass("open");
+  }
+
+  // 연도 셀렉 열기/닫기 (다른 쪽은 닫기)
+  $(".frequency_year_select").on("click", function(e){
+    e.stopPropagation();
+    var $list = $(".frequency_year_option_wrap");
+    var willOpen = !$list.is(":visible");
+    closeMonth(); // 다른 드롭다운 닫기
+    if(willOpen){
+      $list.stop(true,true).slideDown(150);
+      $(".frequency_year_select").addClass("open");
+    }else{
+      closeYear();
+    }
+  });
+
+  // 월 셀렉 열기/닫기 (다른 쪽은 닫기)
+  $(".frequency_month_select").on("click", function(e){
+    e.stopPropagation();
+    var $list = $(".frequency_month_option_wrap");
+    var willOpen = !$list.is(":visible");
+    closeYear();
+    if(willOpen){
+      $list.stop(true,true).slideDown(150);
+      $(".frequency_month_select").addClass("open");
+    }else{
+      closeMonth();
+    }
+  });
+
+  // 옵션 클릭 시: 텍스트 반영 + 닫기 (+ 회전 해제)
+  $(".frequency_year_option").on("click", function(e){
+    e.stopPropagation();
+    var selectedText = $(this).text();
+    // ❗ 기존 .frequency_year_select에 .text() 하던 버그 수정 (화살표 사라지는 문제 방지)
+    $(".frequency_year_select_name").text(selectedText);
+    closeYear();
+  });
+
+  $(".frequency_month_option").on("click", function(e){
+    e.stopPropagation();
+    var selectedText = $(this).text();
+    $(".frequency_month_select_name").text(selectedText);
+    closeMonth();
+  });
+
+  // 바깥 클릭하면 전부 닫기
+  $(document).on("click", function(){
+    closeYear();
+    closeMonth();
+  });
+</script>
+
+
+
+</html>

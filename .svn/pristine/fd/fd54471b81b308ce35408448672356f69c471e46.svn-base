@@ -1,0 +1,28 @@
+package kr.or.ddit.security.mapper;
+
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+
+import kr.or.ddit.security.vo.Member;
+
+@Mapper
+public interface JWTMemberMapper {
+	public Member readByUserInfo(String username);
+
+	public int checkId(String memId);
+
+	public int signupUser(Member memberVO);
+	
+	public int signupPharm(Member memberVO);
+
+	public Member signin(Member memberVO);
+
+	public int selectCategory(String category);
+
+	int insertCategorySetup(int bcncNo,int ctgryNo);
+	
+	int addAuthUser(int userNo);
+	int addAuthPharm(int userNo);
+
+
+}

@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="kr.or.ddit.user.userMap.mapper.MapMapper">
+
+  <resultMap id="MapResult" type="kr.or.ddit.vo.MapVO">
+    <id     property="bcncNo"         column="BCNC_NO"/>
+    <result property="bcncNm"         column="BCNC_NM"/>
+    <result property="bcncParmacstNm" column="BCNC_PARMACST_NM"/>
+    <result property="bcncTelno"      column="BCNC_TELNO"/>
+    <result property="bcncAdres"      column="BCNC_ADRES"/>
+    <result property="bcncZipNo"      column="BCNC_ZIP_NO"/>
+    <result property="bcncSttus"      column="BCNC_STTUS"/>
+    <result property="mapYn"          column="MAP_YN"/>
+    <result property="bcncLa"         column="BCNC_LA"/>
+    <result property="bcncLo"         column="BCNC_LO"/>
+    <result property="distance"       column="DISTANCE_KM"/>
+  </resultMap>
+
+  <!-- 전체(좌표 기준 정렬) -->
+  <select id="selectAllWithCoords" resultMap="MapResult">
+    <![CDATA[
+    SELECT *
+    FROM (
+      SELECT
+        B.BCNC_NO,
+        B.BCNC_NM,
+        B.BCNC_PARMACST_NM,
+        B.BCNC_TELNO,
+        B.BCNC_ADRES,
+        B.BCNC_ZIP_NO,
+        B.BCNC_STTUS,
+        B.MAP_YN,
+        B.BCNC_LA,
+        B.BCNC_LO,
+        CASE
+          WHEN #{centerLat} IS NULL OR #{centerLng} IS NULL
+          THEN NULL
+          ELSE ROUND(
+            6371 * ACOS(
+              COS((#{centerLat} * (3.141592653589793/180))) *
+              COS((B.BCNC_LA * (3.141592653589793/180))) *
+              COS((B.BCNC_LO * (3.141592653589793/180)) - (#{centerLng} * (3.141592653589793/180))) +
+              SIN((#{centerLat} * (3.141592653589793/180))) *
+              SIN((B.BCNC_LA * (3.141592653589793/180)))
+            ), 3
+          )
+        END AS DISTANCE_KM
+      FROM BCNC B
+      WHERE B.BCNC_LA IS NOT NULL
+        AND B.BCNC_LO IS NOT NULL
+        AND B.MAP_YN='Y'
+    )
+    WHERE ROWNUM <= #{limit}
+    ORDER BY
+      CASE WHEN DISTANCE_KM IS NULL THEN 1 ELSE 0 END,
+      DISTANCE_KM NULLS LAST,
+      BCNC_NM
+    ]]>
+  </select>
+
+  <!-- 카테고리/상품 필터 + '배송완료' 이력 있는 약국만 (productNos 없으면 0건) -->
+  <select id="selectCategoryWithCoords" resultMap="MapResult" parameterType="map">
+  <![CDATA[
+  SELECT *
+  FROM (
+    SELECT
+      B.BCNC_NO,
+      B.BCNC_NM,
+      B.BCNC_PARMACST_NM,
+      B.BCNC_TELNO,
+      B.BCNC_ADRES,
+      B.BCNC_ZIP_NO,
+      B.BCNC_STTUS,
+      B.MAP_YN,
+      B.BCNC_LA,
+      B.BCNC_LO,
+      CASE
+        WHEN #{centerLat} IS NULL OR #{centerLng} IS NULL THEN NULL
+        ELSE ROUND(
+          6371 * ACOS(
+            COS(#{centerLat} * (3.141592653589793/180)) *
+            COS(B.BCNC_LA * (3.141592653589793/180)) *
+            COS((B.BCNC_LO * (3.141592653589793/180)) - (#{centerLng} * (3.141592653589793/180))) +
+            SIN(#{centerLat} * (3.141592653589793/180)) *
+            SIN(B.BCNC_LA * (3.141592653589793/180))
+          ), 3)
+      END AS DISTANCE_KM
+    FROM BCNC B
+    WHERE B.BCNC_LA IS NOT NULL
+      AND B.BCNC_LO IS NOT NULL
+      AND B.MAP_YN = 'Y'
+  ]]>
+
+    <!-- productNos가 비어있지 않으면: **모든 품목** 보유 거래처만 통과 -->
+    <choose>
+      <when test="productNos != null and productNos.size > 0">
+        <!-- 요청 품목 개수 바인딩 (COUNT(DISTINCT) 비교값) -->
+        <bind name="prodCount" value="productNos.size()" />
+        <![CDATA[
+        AND B.BCNC_NO IN (
+          SELECT BO.BCNC_NO
+          FROM BCNC_ORDER BO
+          JOIN DLIVY_DETAIL DD ON DD.BCNC_ORDER_NO = BO.BCNC_ORDER_NO
+          JOIN INVNTRY I       ON I.LOT_NO = DD.LOT_NO AND I.WRHOUSNG_NO = DD.WRHOUSNG_NO
+          JOIN DLIVY D         ON D.DLIVY_NO = DD.DLIVY_NO
+          WHERE D.DLVY_STTUS = '배송완료'
+            AND I.PRDUCT_NO IN (
+        ]]>
+              <foreach collection="productNos" item="no" separator=",">
+                #{no}
+              </foreach>
+        <![CDATA[
+            )
+          GROUP BY BO.BCNC_NO
+          HAVING COUNT(DISTINCT I.PRDUCT_NO) = 
+        ]]>
+          #{prodCount}
+        <![CDATA[
+        )
+        ]]>
+      </when>
+      <otherwise>
+        <!-- 비우면 전체 노출하고 싶으면 이 줄 삭제 -->
+        <![CDATA[ AND 1 = 0 ]]>
+      </otherwise>
+    </choose>
+
+  <![CDATA[
+    ORDER BY
+      CASE WHEN (#{centerLat} IS NULL OR #{centerLng} IS NULL) THEN 1 ELSE 0 END,
+      DISTANCE_KM NULLS LAST,
+      B.BCNC_NM
+  )
+  WHERE ROWNUM <= #{limit}
+  ]]>
+</select>
+
+</mapper>

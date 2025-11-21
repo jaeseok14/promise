@@ -1,0 +1,13 @@
+package kr.or.ddit.user.userPickup.service;
+
+import java.util.List;
+import java.util.Map;
+
+import kr.or.ddit.vo.PickupVO;
+
+public interface PickupService {
+    List<Map<String,Object>> findPharmacies(double lat, double lng, double radiusKm, List<String> productNos);
+    Long createPickup(Long userNo, Long bcncNo, String planTime, List<PickupVO.Item> items);
+    List<PickupVO> myPickups(Long userNo);
+    void cancelPickup(Long userNo, Long pickupNo, String reason);
+}

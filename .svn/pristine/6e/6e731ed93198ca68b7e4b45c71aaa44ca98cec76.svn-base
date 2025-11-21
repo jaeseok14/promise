@@ -1,0 +1,51 @@
+package kr.or.ddit.admin.adminOrdering.controller;
+
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import kr.or.ddit.admin.adminOrdering.service.IAdminOrderingService;
+import kr.or.ddit.util.ParamMap;
+import kr.or.ddit.vo.BcncOrderVO;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+@RestController
+@RequestMapping("/admin/ordering/api")
+public class AdminOrderingApiController {
+
+	@Autowired
+	private IAdminOrderingService iAdminOrderingService;
+	
+	@GetMapping("/bcncorders")
+	public Map<String,Object> adminGetBcncOrderList(
+			@RequestParam(defaultValue = "전체",required = false) String tabName
+			,@RequestParam(defaultValue = "발주번호",required = false) String stype
+			,@RequestParam(defaultValue = "",required = false) String sword
+			,@RequestParam(defaultValue = "1",required = false) int page
+//			,@RequestParam(defaultValue = "",required = false) String startDe
+//			,@RequestParam(defaultValue = "",required = false) String endDe
+			
+			){
+		ParamMap param = ParamMap.init();
+		param.put("tabName",tabName );
+		param.put("stype", stype);
+		param.put("sword", sword);
+		param.put("page", page);
+//		param.put("startDe", startDe);
+//		param.put("endDe", endDe);
+		List<BcncOrderVO> dataList = iAdminOrderingService.getBcncOrderList(param);
+//		log.debug("dataList : "+dataList.toString());
+		
+		param.put("status", "success");
+		param.put("dataList", dataList);
+		
+		return param;
+	}
+	
+}

@@ -1,0 +1,48 @@
+// PharmPickupServiceImpl.java
+package kr.or.ddit.pharmacist.pharmacistPickup.service;
+
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import kr.or.ddit.pharmacist.pharmacistPickup.mapper.PharmPickupMapper;
+import kr.or.ddit.vo.PickupVO;
+
+@Service
+public class PharmPickupServiceImpl implements IPharmPickupService {
+
+    @Autowired private PharmPickupMapper pickupMapper;
+
+    @Transactional(readOnly = true)
+    @Override
+    public List<PickupVO> selectPickupPageList(Map<String, Object> p) {
+        return pickupMapper.selectPickupPageList(p);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public int selectPickupPageCount(Map<String, Object> p) {
+        return pickupMapper.selectPickupPageCount(p);
+    }
+
+    @Transactional
+    @Override
+    public int updatePickupItemSttus(Map<String, Object> p) {
+        return pickupMapper.updatePickupItemSttus(p);
+    }
+
+    @Transactional
+    @Override
+    public int updatePickupSttus(Map<String, Object> p) {
+        return pickupMapper.updatePickupSttus(p);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public List<PickupVO.Item> getPickupItems(int pickupNo) {
+        return pickupMapper.selectPickupItems(pickupNo);
+    }
+}

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.or.ddit.user.userPickup.mapper.PickupProductMapper">
+
+	<!-- PROJECT 컬럼명에 맞게 수정 -->
+	<select id="searchProducts" parameterType="string" resultType="kr.or.ddit.vo.PickupProductVO">
+		SELECT
+			PRDUCT_NO                      AS prductNo,
+			CASE WHEN INSTR(PRDUCT_NM, '(') > 0
+			     THEN SUBSTR(PRDUCT_NM, 1, INSTR(PRDUCT_NM, '(') - 1)
+			     ELSE PRDUCT_NM
+			END                            AS prductNm,
+			PRDUCT_EFCY_CN                 AS mainEffect,
+			PRDUCT_SDEFCT_ATPN_CN         AS subEffect
+		FROM PRDUCT
+		WHERE PRDUCT_NM LIKE '%' || #{keyword} || '%'
+		FETCH FIRST 20 ROWS ONLY
+	</select>
+
+</mapper>

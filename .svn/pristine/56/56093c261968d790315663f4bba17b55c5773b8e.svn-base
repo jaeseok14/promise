@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.or.ddit.pharmacist.pharmHome.mapper.IPharmHomeMapper">
+	<select id="getBcncVO" parameterType="int" resultType="kr.or.ddit.vo.BcncVO">
+		SELECT /* kr.or.ddit.pharmacist.pharmHome.mapper.IPharmHomeMapper.getBcncVO */
+			bcnc_no
+			, bcnc_nm
+			, bcnc_parmacst_nm
+			, bcnc_opbiz_ymd
+			, bcnc_sms_yn
+			, bcnc_telno
+			, bcnc_telno_yn
+			, map_yn
+			, bcnc_adres
+			, bcnc_zip_no
+			, bcnc_sttus
+			, bcnc_regist_de
+			, bcnc_process
+			, bcnc_lcns_no
+			, bcnc_bizrno_no
+			, bcnc_point
+			, bcnc_unclamt
+			, user_no
+			, bcnc_grad_no
+			, self
+			, tmpr_hvof_yn
+			, tmpr_hvof_cn
+			, tmpr_hvof_begin_dt
+			, tmpr_hvof_clos_dt
+			, bcnc_la
+			, bcnc_lo
+			, bcnc_updt_de
+			, hldy_yn
+			, bcnc_detail_adres
+		FROM bcnc
+		WHERE user_no = #{userNo}
+	</select>
+</mapper>

@@ -1,0 +1,490 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
+<!DOCTYPE html>
+	 <!-- head태그 -->
+	<%@include file="/WEB-INF/views/adminModule/head.jsp" %>
+<html>
+<body>
+
+
+    <span class="wrap">
+       	<!-- menu(header) -->
+        <%@include file="/WEB-INF/views/adminModule/header.jsp" %>
+
+
+        <!-- section -->
+        <span class="section_wrap map_section_wrap">
+            <span class="section_title_wrap">
+                <span class="section_title">약국지도</span>
+                <span class="section_search_wrap" style="overflow: hidden;">
+                    <span class="search_select_wrap">
+                        <span class="search_select">약국코드</span>
+                    </span>
+                    <span class="search_input"><input type="text" placeholder="약국코드를 입력해주세요"></span>
+                    <button type="button" class="search_btn"><img src="${pageContext.request.contextPath}/resources/admin/img/icon/search.svg" alt="검색"></button>
+                </span>
+            </span>
+            <span class="map_wrap" style="position: relative;">
+                <span class="map_background" id="map" style="width: 100%; height: 900px;">
+                    
+                </span>
+                
+                <span class="my_navi_btn"><img src="${pageContext.request.contextPath}/resources/admin/img/icon/target.svg" alt="내 위치"></span>
+                <span class="map_info_wrap" id="mainInfoWrap" style="display: none;">
+                    <span class="map_info_title_wrap">
+                        <span class="map_info_title" id="title">대전일반약국</span>                                                           
+                        <span class="toggle_btn" id="toggle_btn">
+                            <span class="toggle_circle"></span>
+                        </span>
+                    </span>
+                    <span class="map_info_container" id="mainContainer">
+                        <span class="map_info_con map_info_con_num" id="num"></span>
+                        <span class="map_info_con map_info_con_address" id="address"></span>
+                        <span class="map_info_con map_info_con_address_detail" id="address_detail"></span>
+                        <span class="map_info_con map_info_con_phone" id="phone">010-5445-4662</span>
+                        <span class="map_info_con">
+                            <span class="map_info_time_wrap">
+                                <span class="map_info_time_state" id="time_state"></span>
+                                <span class="map_info_time" id="time"></span>
+                            </span>                            
+                        </span>
+                    </span>
+                    <span class="map_info_item_wrap">
+                        <span class="section_table_wrap map_section_table_wrap1">
+                            <!-- content -->
+                            <table class="section_table" cellspacing="0" cellpadding="0">
+                                <thead>
+                                    <tr>
+                                        <td class="td_id" style="width: 90px;">카테고리 번호</td>
+                                        <td class="td_name">카테고리</td>  
+                                    </tr>
+                                </thead>
+                            </table>
+                        </span>
+                        <span class="section_table_wrap map_section_table_wrap2">
+                            <!-- content -->
+                            <table class="section_table" cellspacing="0" cellpadding="0">
+                                <tbody>
+                                  
+                                </tbody>
+                            </table>
+                        </span>
+                    </span>
+                </span>
+                
+            </span>
+        </span>
+    </span>
+
+
+    <script type="text/javascript" src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=e0aba8453e4c69c091402029b471c2b2&autoload=false&libraries=services"></script>
+    <script>
+        
+        const days = ["일","월","화","수","목","금","토"];
+        // 메타데이터 생성
+        const meta = new WeakMap();
+
+        // 약국 ui 메인 
+        let bcncMapUi = document.querySelector("#mainInfoWrap");
+        // 약국 ui 세부
+        let bcncNm = document.querySelector("#title");                                  // 약국명
+        let bcncNo = document.querySelector("#num");                       // 거래처번호
+        let bcncAd = document.querySelector("#address");                   // 약국주소
+        let bcncAdDetail = document.querySelector("#address_detail");                   // 약국주소
+        let bcncTelno = document.querySelector("#phone");                  // 약국전화번호
+        let bcncMapYn = document.querySelector("#toggle_btn");                          // 맵노출 여부
+        let bcncBeginSt = document.querySelector("#time_state");               // 영업상태
+        let bcncTime = document.querySelector("#time");                        // 영업시간
+        let bcncCtgry = document.querySelector(".map_section_table_wrap2").querySelector(".section_table").querySelector("tbody");// 카테고리 영역
+
+       
+        $(document).ready(function() {
+            $(".toggle_btn").on("click", function () {
+                $(this).toggleClass("toggle_btn_on");
+            });
+            
+            let mainLatitude = "";
+            let mainLongitude = "";
+
+            if(navigator.geolocation){
+                navigator.geolocation.getCurrentPosition(function(position){
+                    mainLatitude = position.coords.latitude;
+                    mainLongitude = position.coords.longitude;
+                    console.log("위도 : " + position.coords.latitude);
+                    console.log("경도 : " + position.coords.longitude);
+                    // 지도 초기화 (SDK 로드 완료 후 실행)
+                    kakao.maps.load(function () {
+                        var mapContainer = document.getElementById('map');
+                        var mapOption = {
+                            center: new kakao.maps.LatLng(mainLatitude, mainLongitude),
+                            level: 3
+                        };
+                        // 지도를 표시할 div와  지도 옵션으로  지도를 생성합니다
+                        var map = new kakao.maps.Map(mapContainer, mapOption);
+
+                        // 장소 검색 객체를 생성합니다
+                        var ps = new kakao.maps.services.Places();  
+
+                        /* // 키워드로 장소를 검색합니다
+                        searchPlaces(); */
+
+                        function panTo() {
+                
+                            // 이동할 위도 경도 위치를 생성합니다 
+                            var moveLatLon = new kakao.maps.LatLng(mainLatitude, mainLongitude);
+    
+                            // 지도 중심을 부드럽게 이동시킵니다
+                            // 만약 이동할 거리가 지도 화면보다 크면 부드러운 효과 없이 이동합니다
+                            map.panTo(moveLatLon);            
+                        }
+
+                        $(".my_navi_btn").click(function(){
+                            panTo();
+                        });
+
+                        
+                        fetch("http://localhost:8010/admin/mapData",{
+                            method: "get"
+                        }).then(res => {
+                           return res.json();
+                        }).then(result => {
+                            console.log(result)
+
+                            ////////////////////////////
+                            /* 회사의 위치를 가져오는 것 */
+                            var imageSrc = '${pageContext.request.contextPath}/resources/admin/img/icon/marker-red.svg', // 마커이미지의 주소입니다    
+                                imageSize = new kakao.maps.Size(24, 35), // 마커이미지의 크기입니다
+                                imageOption = {offset: new kakao.maps.Point(12, 35)}; // 마커이미지의 옵션입니다. 마커의 좌표와 일치시킬 이미지 안에서의 좌표를 설정합니다.
+                            
+                            // 마커의 이미지정보를 가지고 있는 마커이미지를 생성합니다
+                            var markerImage = new kakao.maps.MarkerImage(imageSrc, imageSize, imageOption),
+                                markerPosition = new kakao.maps.LatLng(mainLatitude, mainLongitude); // 마커가 표시될 위치입니다    
+                        
+                            // 마커를 생성합니다
+                            let marker = new kakao.maps.Marker({
+                                position: markerPosition,
+                                image : markerImage // 마커이미지 설정 
+                            });
+
+                            // 마커가 지도 위에 표시되도록 설정합니다
+                            marker.setMap(map);
+
+                            // 메타데이터 연결
+                            meta.set(marker, { name: "회사", code: "master" });
+
+                            // 클릭 시 메타 꺼내 쓰기
+                            kakao.maps.event.addListener(marker, "click", () => {
+                                const { name, code } = meta.get(marker);
+                                console.log("clicked:", name, code);
+                            });
+                            ////////////////////////////////////
+
+                            for(let i=0; i<result.length; i++){
+                                // 마커가 표시될 위치입니다 
+                                let markerPositions  = new kakao.maps.LatLng(result[i].bcncLa, result[i].bcncLo); 
+
+                                // 마커를 생성합니다
+                                let markers = new kakao.maps.Marker({
+                                    position: markerPositions
+                                });
+
+                                // 마커가 지도 위에 표시되도록 설정합니다
+                                markers.setMap(map);
+
+                                // 메타데이터 연결
+                                meta.set(markers, { name: result[i].bcncNm, code: result[i].bcncNo });
+
+                            
+                                // 클릭 시 메타 꺼내 쓰기
+                                kakao.maps.event.addListener(markers, "click", clickHandler(markers));
+                            }    
+
+                        });
+
+                    });
+                },function(error){
+                    console.log(error);
+                });
+            }
+
+            let mapYnFlag = false;
+            document.querySelector(".toggle_btn").addEventListener("click", function(){
+                let bcncNum = document.querySelector(".map_info_con_num").textContent.split(" ", 3)[2];
+                console.log(bcncNum);
+
+                setTimeout(() => {
+                    if(bcncMapYn.className.includes("toggle_btn_on")){
+                        mapYnFlag = true;
+                    }else{
+                        mapYnFlag = false;
+                    }
+
+                    const data = {
+                        bcncNo : bcncNum,
+                        mapYnFlag : mapYnFlag
+                    }
+
+                    fetch("http://localhost:8010/admin/bcncMapYn", {
+                        method : "POST",
+                        headers : {
+                            "Content-Type" : "application/json; charset=UTF-8",
+                            "${_csrf.headerName}" : "${_csrf.token}"
+                        },
+                        body : JSON.stringify(data)
+                    }).then((res) => {
+                        return res.json();
+                    }).then((result) => {
+                        if(result.status == "OK"){
+                            alert("지도 출력여부 수정완료");
+                        }
+                    });
+                }, 500);
+
+            });
+ 
+        
+        /////////////////////////////////////////////////////////////
+
+
+document.querySelector(".search_btn").addEventListener("click", function(){
+
+    let bcncNumber = document.querySelector(".search_input input").value;
+
+    console.log("bcncNo : " + bcncNumber);
+
+    const data = {
+        bcncNo : bcncNumber
+    }
+
+    let param = new URLSearchParams(data);
+
+    fetch("http://localhost:8010/admin/bcncMapSearch?" + param.toString(), {
+        method : "GET"
+    }).then((res) => {
+        return res.json();
+    }).then((result) => {
+        bcncMapUi.style.display = "none";
+        if(navigator.geolocation){
+            navigator.geolocation.getCurrentPosition(function(position){
+                mainLatitude = position.coords.latitude;
+                mainLongitude = position.coords.longitude;
+                console.log("위도 : " + position.coords.latitude);
+                console.log("경도 : " + position.coords.longitude);
+
+                
+                if(result.bcncLa != null && result.bcncLa != ""){
+                    mainLatitude = result.bcncLa;
+                    mainLongitude = result.bcncLo;
+                    const old = document.getElementById('map');
+                    const fresh = old.cloneNode(false);
+                    old.parentNode.replaceChild(fresh, old);
+                }else{
+                    alert("검색된 약국이 없습니다.");
+                    return;
+                }
+
+                kakao.maps.load(function () {
+                    var mapContainer = document.getElementById('map');
+                    var mapOption = {
+                        center: new kakao.maps.LatLng(mainLatitude, mainLongitude),
+                        level: 3
+                    };
+                    // 지도를 표시할 div와  지도 옵션으로  지도를 생성합니다
+                    var map = new kakao.maps.Map(mapContainer, mapOption);
+
+                    function panTo() {
+
+                        // 이동할 위도 경도 위치를 생성합니다 
+                        var moveLatLon = new kakao.maps.LatLng(mainLatitude, mainLongitude);
+
+                        // 지도 중심을 부드럽게 이동시킵니다
+                        // 만약 이동할 거리가 지도 화면보다 크면 부드러운 효과 없이 이동합니다
+                        map.panTo(moveLatLon);            
+                    }
+
+                    $(".my_navi_btn").click(function(){
+                        panTo();
+                    });
+
+            
+                    let db = {
+                        bcncNo : bcncNumber
+                    }
+
+                    let params = new URLSearchParams(db);
+
+                    fetch("http://localhost:8010/admin/mapData?"+params.toString(),{
+                        method: "get"
+                    }).then(res => {
+                        return res.json();
+                    }).then(result => {
+                        console.log(result)
+
+                        ////////////////////////////
+                        // 검색된 약국의 위치를 가져오는 것 
+                        var imageSrc = '${pageContext.request.contextPath}/resources/admin/img/icon/marker-red.svg', // 마커이미지의 주소입니다    
+                            imageSize = new kakao.maps.Size(24, 35), // 마커이미지의 크기입니다
+                            imageOption = {offset: new kakao.maps.Point(12, 35)}; // 마커이미지의 옵션입니다. 마커의 좌표와 일치시킬 이미지 안에서의 좌표를 설정합니다.
+                        
+                        // 마커의 이미지정보를 가지고 있는 마커이미지를 생성합니다
+                        let markerImage = new kakao.maps.MarkerImage(imageSrc, imageSize, imageOption),
+                            markerPosition = new kakao.maps.LatLng(mainLatitude, mainLongitude); // 마커가 표시될 위치입니다    
+                    
+                        // 마커를 생성합니다
+                        let marker = new kakao.maps.Marker({
+                            position: markerPosition,
+                            image : markerImage // 마커이미지 설정 
+                        });
+
+                        // 마커가 지도 위에 표시되도록 설정합니다
+                        marker.setMap(map);
+
+                        // 메타데이터 연결
+                        meta.set(marker, { name: "검색된 약국", code: bcncNumber });
+
+                        /* // 클릭 시 메타 꺼내 쓰기
+                        kakao.maps.event.addListener(marker, "click", () => {
+                            const { name, code } = meta.get(marker);
+                            console.log("clicked:", name, code);
+                        }); */
+                        kakao.maps.event.addListener(marker, "click", clickHandler(marker));
+                        ////////////////////////////////////
+
+                        for(let i=0; i<result.length; i++){
+                            // 마커가 표시될 위치입니다 
+                            let markerPositions  = new kakao.maps.LatLng(result[i].bcncLa, result[i].bcncLo); 
+
+                            // 마커를 생성합니다
+                            let markers = new kakao.maps.Marker({
+                                position: markerPositions
+                            });
+
+                            // 마커가 지도 위에 표시되도록 설정합니다
+                            markers.setMap(map);
+
+                            // 메타데이터 연결
+                            meta.set(markers, { name: result[i].bcncNm, code: result[i].bcncNo });
+
+                            
+
+                            // 클릭 시 메타 꺼내 쓰기
+                            kakao.maps.event.addListener(markers, "click", clickHandler(markers));
+                            
+                        }
+                    });
+                });
+            },function(error){
+                console.log(error);
+            });
+        }
+    });
+});
+
+const clickHandler = m => () => {
+                                const { name, code } = meta.get(m);
+                                console.log("clicked:", name, code);
+                                // 여기서 panel 업데이트/요청 등 처리
+
+                                // 현재 날짜를 구하기 위해 만드는 date 객체
+                                let now = new Date();
+
+                                const data = {
+                                    bcncNm : name,
+                                    bcncNo : code
+                                }
+
+                                const params = new URLSearchParams(data);
+                                console.log("params =>", params.toString());         
+                                const url = "http://localhost:8010/admin/bcncDetailData?" + params.toString();
+                                console.log("GET URL =>", url);
+
+                                fetch(("http://localhost:8010/admin/bcncDetailData?" + params.toString()),{
+                                    method : "get",
+                                }).then(res => {
+                                    return res.json()
+                                }).then(result => {
+                                    console.log(result);
+                                    bcncMapUi.style.display = "block";
+                                    bcncNm.textContent = result.bcncNm;
+                                    bcncNo.textContent = "거래처 코드 " + result.bcncNo;
+                                    bcncMapYn.className = bcncMapYn.className.replace("toggle_btn_on","").trim();
+                                    bcncBeginSt.className = bcncBeginSt.className.replace("map_info_time_state_on", '').trim();
+                                    if(result.mapYn == "Y"){
+                                        bcncMapYn.className += " toggle_btn_on";
+                                    }else{
+                                        bcncMapYn.className = bcncMapYn.className.replace("toggle_btn_on","").trim();
+                                    }
+                                    bcncAd.textContent = result.bcncAdres + " " +result.bcncZipNo;
+                                    bcncAdDetail.textContent = result.bcncDetailAdres;
+                                    if(result.bcncTelnoYn == "Y"){
+                                        bcncTelno.textContent = result.bcncTelno;
+                                    }
+                                    
+                                    const dayName = days[now.getDay()];
+                                    const hours = now.getHours();
+                                    const minutes = now.getMinutes();
+                                    console.log(dayName + " " + hours + " " + minutes);
+                                    
+                                    let time = "";
+                                    let holiday = "";
+                                    if(result.bcncBsnTimeVOList == null || !(result.bcncBsnTimeVOList.length > 0)){
+                                        bcncBeginSt.textContent = "정보없음";
+                                    }
+
+                                    for(let i=0; i<result.bcncBsnTimeVOList.length; i++){
+                                        if(result.bcncBsnTimeVOList[i].beginTime == null || result.bcncBsnTimeVOList[i].beginTime == ""){
+                                            holiday += result.bcncBsnTimeVOList[i].day + " ";
+                                        }
+                                        if(result.bcncBsnTimeVOList[i].day == dayName){
+                                            let begin = "";
+                                            let close = "";
+                                            if(result.bcncBsnTimeVOList[i].beginTime != null && result.bcncBsnTimeVOList[i].beginTime != ""){
+                                                const [h1, m1] = result.bcncBsnTimeVOList[i].beginTime.split(":").map(Number);
+                                                begin = h1 * 60 + m1;
+                                                console.log(begin);
+                                                const [h2, m2] = result.bcncBsnTimeVOList[i].closTime.split(":").map(Number);
+                                                close = h2 * 60 + m2;
+                                            }
+                                            
+                                            const now = hours * 60 + minutes;
+                                            console.log(now);
+
+                                            
+
+                                            if(begin != null && begin != "" && begin <= now && now <= close){
+                                                bcncBeginSt.className += " map_info_time_state_on";
+                                                bcncBeginSt.textContent = "영업중";
+                                                time = result.bcncBsnTimeVOList[i].beginTime + " " + "~" + " " + result.bcncBsnTimeVOList[i].closTime; 
+                                            }else if(begin != null && begin != ""){
+                                                bcncBeginSt.textContent = "영업종료";
+                                                time = result.bcncBsnTimeVOList[i].beginTime + " " + "~" + " " + result.bcncBsnTimeVOList[i].closTime; 
+                                            }else{
+                                                bcncBeginSt.textContent = "휴무";
+                                                time = ""; 
+                                            }
+                                            
+                                            
+                                        }
+                                    }
+                                    if(holiday == null || holiday == ""){
+                                        bcncTime.textContent = time;
+                                    }else{
+                                        bcncTime.textContent = time + " (매주 " + holiday + "요일 휴무)";
+                                    }
+                                    
+                                    let html = ``;
+                                    for(let i=0; i<result.bcncCtgryVOList.length; i++){
+                                        html += `
+                                                <tr>
+                                                    <td class="td_id" style="width:90px;">`+ result.bcncCtgryVOList[i].ctgryNo +`</td>
+                                                    <td class="td_name">`+ result.bcncCtgryVOList[i].ctgryNm +`</td>
+                                                </tr>    
+                                        `;
+                                    }
+                                    bcncCtgry.innerHTML = html;
+                                }); 
+                            };              
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,370 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
+<!DOCTYPE html>
+<html>
+
+	 <!-- head태그 -->
+	<%@include file="/WEB-INF/views/adminModule/head.jsp" %>
+<body>
+
+    <span class="wrap">
+              <!-- menu(header) -->
+        <%@include file="/WEB-INF/views/adminModule/header.jsp" %>
+        
+        <!-- section -->
+        <span class="section_wrap">
+            <span class="section_title_wrap">
+                <span class="section_title">고객센터</span>     
+            </span>
+            
+            <span class="chat_wrap">
+                <span class="chat_top">
+                    <span class="chat_emp_wrap">
+                        <span class="chat_emp chat_emp_on">접속 : 3</span>
+                        <span class="chat_emp chat_emp_off">미접속 : 7</span>
+                    </span>
+                </span>
+
+                <span class="chat_section_wrap">
+                    <span class="chat_container_wrap chat_container_wrap1">
+                        <span class="chat_title">채팅인원 (4)</span>
+                        <span class="chat_mem_container">
+                            <span class="chat_mem_con new_chat chat_mem_con_on">
+                                <span class="chat_mem_name">추승완</span>
+                                <span class="chat_new"><span>NEW</span></span>
+                                <span class="chat_mem_num">채팅방 수 : 13</span>
+                            </span>
+                            <span class="chat_mem_con new_chat">
+                                <span class="chat_mem_name">안주영</span>
+                                <span class="chat_new"><span>NEW</span></span>
+                                <span class="chat_mem_num">채팅방 수 : 9</span>
+                            </span>
+                            <span class="chat_mem_con">
+                                <span class="chat_mem_name">김예빈</span>
+                                <span class="chat_mem_num">채팅방 수 : 5</span>
+                            </span>
+                            <span class="chat_mem_con">
+                                <span class="chat_mem_name">오형진</span>
+                                <span class="chat_mem_num">채팅방 수 : 3</span>
+                            </span>
+                        </span>
+                    </span>
+                    <span class="chat_container_wrap chat_container_wrap1_1 end_chat_wrap">
+                        <span class="chat_title">'추승완'님과의 채팅 (13)</span>
+                        <span class="chat_container">
+                            <span class="chat_con new_chat">
+                                <span class="chat_con_top">
+                                    <span class="chat_con_name">추승완</span>
+                                    <span class="chat_con_date">2025.08.21</span>
+                                </span>
+                                <span class="chat_con_bottom">
+                                    <span class="chat_con_sub">수고하세요</span>
+                                    <span class="chat_con_new_num">1</span>
+                                </span>
+                            </span>
+                            <span class="chat_con">
+                                <span class="chat_con_top">
+                                    <span class="chat_con_name">추승완</span>
+                                    <span class="chat_con_date">2025.08.21</span>
+                                </span>
+                                <span class="chat_con_bottom">
+                                    <span class="chat_con_sub">수고하세요</span>
+                                </span>
+                            </span>
+                            <span class="chat_con">
+                                <span class="chat_con_top">
+                                    <span class="chat_con_name">추승완</span>
+                                    <span class="chat_con_date">2025.08.21</span>
+                                </span>
+                                <span class="chat_con_bottom">
+                                    <span class="chat_con_sub">수고하세요</span>
+                                </span>
+                            </span>
+                            <span class="chat_con">
+                                <span class="chat_con_top">
+                                    <span class="chat_con_name">추승완</span>
+                                    <span class="chat_con_date">2025.08.21</span>
+                                </span>
+                                <span class="chat_con_bottom">
+                                    <span class="chat_con_sub">수고하세요</span>
+                                </span>
+                            </span>
+                            <span class="chat_con">
+                                <span class="chat_con_top">
+                                    <span class="chat_con_name">추승완</span>
+                                    <span class="chat_con_date">2025.08.21</span>
+                                </span>
+                                <span class="chat_con_bottom">
+                                    <span class="chat_con_sub">수고하세요</span>
+                                </span>
+                            </span>
+                            <span class="chat_con">
+                                <span class="chat_con_top">
+                                    <span class="chat_con_name">추승완</span>
+                                    <span class="chat_con_date">2025.08.21</span>
+                                </span>
+                                <span class="chat_con_bottom">
+                                    <span class="chat_con_sub">수고하세요</span>
+                                </span>
+                            </span>
+                            <span class="chat_con">
+                                <span class="chat_con_top">
+                                    <span class="chat_con_name">추승완</span>
+                                    <span class="chat_con_date">2025.08.21</span>
+                                </span>
+                                <span class="chat_con_bottom">
+                                    <span class="chat_con_sub">수고하세요</span>
+                                </span>
+                            </span>
+                            <span class="chat_con">
+                                <span class="chat_con_top">
+                                    <span class="chat_con_name">추승완</span>
+                                    <span class="chat_con_date">2025.08.21</span>
+                                </span>
+                                <span class="chat_con_bottom">
+                                    <span class="chat_con_sub">수고하세요</span>
+                                </span>
+                            </span>
+                        </span>                        
+                        <!-- pagingnation -->
+                        <span class="section_page_wrap">
+                            <span class="section_page_inner">
+                                <span class="section_page page_off page_prev">이전</span>
+                                <span class="section_page page_on">1</span>
+                                <span class="section_page">2</span>
+                                <span class="section_page">3</span>
+                                <span class="section_page">4</span>
+                                <span class="section_page">5</span>
+                                <span class="section_page page_next">다음</span>
+                            </span>
+                        </span>
+                    </span>
+                    <span class="chat_container_wrap chat_container_wrap2">
+                        <span class="chat_title">진행중인 채팅 (3)</span>
+                        <span class="chat_container">
+                            <span class="chat_con">
+                                <span class="chat_con_top">
+                                    <span class="chat_con_name">추승완</span>
+                                    <span class="chat_con_date">2025.08.21</span>
+                                </span>
+                                <span class="chat_con_bottom">
+                                    <span class="chat_con_sub">수고하세요</span>
+                                    <span class="chat_con_new_num">1</span>
+                                </span>
+                            </span>
+                            <span class="chat_con">
+                                <span class="chat_con_top">
+                                    <span class="chat_con_name">안주영</span>
+                                    <span class="chat_con_date">2025.08.21</span>
+                                </span>
+                                <span class="chat_con_bottom">
+                                    <span class="chat_con_sub">감사합니다</span>
+                                    <span class="chat_con_new_num">7</span>
+                                </span>
+                            </span>
+                            <span class="chat_con">
+                                <span class="chat_con_top">
+                                    <span class="chat_con_name">오형진</span>
+                                    <span class="chat_con_date">2025.08.21</span>
+                                </span>
+                                <span class="chat_con_bottom">
+                                    <span class="chat_con_sub">네, 알겠습니다</span>
+                                </span>
+                            </span>
+                        </span>
+                    </span>
+                    <span class="chat_container_wrap chat_container_wrap3 end_chat_wrap">
+                        <span class="chat_title">종료된 채팅 (27)</span>
+                        <span class="chat_container">
+                            <span class="chat_con">
+                                <span class="chat_con_top">
+                                    <span class="chat_con_name">추승완</span>
+                                    <span class="chat_con_date">2025.08.18</span>
+                                </span>
+                                <span class="chat_con_bottom">
+                                    <span class="chat_con_sub">수고하세요</span>
+                                </span>
+                            </span>
+                            <span class="chat_con">
+                                <span class="chat_con_top">
+                                    <span class="chat_con_name">안주영</span>
+                                    <span class="chat_con_date">2025.08.17</span>
+                                </span>
+                                <span class="chat_con_bottom">
+                                    <span class="chat_con_sub">감사합니다</span>
+                                </span>
+                            </span>
+                            <span class="chat_con">
+                                <span class="chat_con_top">
+                                    <span class="chat_con_name">오형진</span>
+                                    <span class="chat_con_date">2025.08.05</span>
+                                </span>
+                                <span class="chat_con_bottom">
+                                    <span class="chat_con_sub">네, 알겠습니다</span>
+                                </span>
+                            </span>
+                            <span class="chat_con">
+                                <span class="chat_con_top">
+                                    <span class="chat_con_name">김예빈</span>
+                                    <span class="chat_con_date">2025.08.05</span>
+                                </span>
+                                <span class="chat_con_bottom">
+                                    <span class="chat_con_sub">네, 알겠습니다</span>
+                                </span>
+                            </span>
+                            <span class="chat_con">
+                                <span class="chat_con_top">
+                                    <span class="chat_con_name">오형진</span>
+                                    <span class="chat_con_date">2025.08.01</span>
+                                </span>
+                                <span class="chat_con_bottom">
+                                    <span class="chat_con_sub">네, 알겠습니다</span>
+                                </span>
+                            </span>
+                            <span class="chat_con">
+                                <span class="chat_con_top">
+                                    <span class="chat_con_name">오형진</span>
+                                    <span class="chat_con_date">2025.07.25</span>
+                                </span>
+                                <span class="chat_con_bottom">
+                                    <span class="chat_con_sub">네, 알겠습니다</span>
+                                </span>
+                            </span>
+                            <span class="chat_con">
+                                <span class="chat_con_top">
+                                    <span class="chat_con_name">안주영</span>
+                                    <span class="chat_con_date">2025.07.21</span>
+                                </span>
+                                <span class="chat_con_bottom">
+                                    <span class="chat_con_sub">감사합니다</span>
+                                </span>
+                            </span>
+                            <span class="chat_con">
+                                <span class="chat_con_top">
+                                    <span class="chat_con_name">추승완</span>
+                                    <span class="chat_con_date">2025.07.15</span>
+                                </span>
+                                <span class="chat_con_bottom">
+                                    <span class="chat_con_sub">수고하세요</span>
+                                </span>
+                            </span>
+                        </span>                
+                        <!-- pagingnation -->
+                        <span class="section_page_wrap">
+                            <span class="section_page_inner">
+                                <span class="section_page page_off page_prev">이전</span>
+                                <span class="section_page page_on">1</span>
+                                <span class="section_page">2</span>
+                                <span class="section_page">3</span>
+                                <span class="section_page">4</span>
+                                <span class="section_page">5</span>
+                                <span class="section_page page_next">다음</span>
+                            </span>
+                        </span>
+                    </span>
+                </span>
+            </span>
+        </span>
+    </span>
+
+    <span class="chat_box_popup chat_box_popup_end">
+        <span class="chat_box_title_wrap">
+            <span class="chat_box_title">추승완님과의 채팅</span>            
+            <span class="chat_on"><span></span></span>
+            <span class="chat_end">채팅방 나가기</span>
+        </span>
+        <span class="chat_box_wrap">
+            <span class="chat_date"><span>2025년 8월 7일 목요일</span></span>
+            <span class="chat_box chat_box_left">
+                <span class="chat_wrap">
+                    <span class="chat_box_name">추승완</span>
+                    <span class="chat_box_container">
+                        <span class="chat_box_con"><span>안녕하세요</span></span>
+                        <span class="chat_box_con"><span>도착한 약품에 문제가 있어 연락드립니다</span></span>
+                    </span>
+                    <span class="chat_tiem">오후 3:20</span>
+                </span>
+            </span>
+            <span class="chat_box chat_box_right">
+                <span class="chat_box_name">박영하 담당자</span>
+                <span class="chat_box_container">
+                    <span class="chat_box_con"><span>네! 안녕하세요.</span></span>
+                    <span class="chat_box_con"><span>어떤 문제가 있으신거죠?</span></span>
+                </span>
+                <span class="chat_tiem">오후 3:23</span>
+            </span>
+            <span class="chat_box chat_box_left">
+                <span class="chat_wrap">
+                    <span class="chat_box_name">추승완</span>
+                    <span class="chat_box_container">
+                        <span class="chat_box_con"><span>발주한 약품에서 누락된게 있습니다</span></span>
+                        <span class="chat_box_con"><span>타이레놀 50정이 빠지고 온거 같네요</span></span>
+                        <span class="chat_box_con"><span>확인부탁드립니다</span></span>
+                    </span>
+                <span class="chat_tiem">오후 3:25</span>
+                </span>
+            </span>
+            <span class="chat_box chat_box_right">
+                <span class="chat_box_name">박영하 담당자</span>
+                <span class="chat_box_container">
+                    <span class="chat_box_con"><span>죄송합니다. 고객님</span></span>
+                    <span class="chat_box_con"><span>해당 내용 확인 후 최대한 빠르게 처리해드리겠습니다.</span></span>
+                </span>
+                <span class="chat_tiem">오후 3:26</span>
+            </span>
+            <span class="chat_box chat_box_left">
+                <span class="chat_wrap">
+                    <span class="chat_box_name">추승완</span>
+                    <span class="chat_box_container">
+                        <span class="chat_box_con"><span>네 감사합니다</span></span>
+                    </span>
+                </span>
+                <span class="chat_tiem">오후 3:28</span>
+            </span>
+        </span>
+        <span class="chat_box_send_wrap">
+            <span class="chat_box_send_input"><textarea placeholder="메시지 입력"></textarea></span>
+            <span class="chat_box_send_btn_wrap">
+                <span class="chat_box_send_btn chat_box_send_btn1"><span>전송</span></span>
+                <span class="chat_box_send_btn chat_box_send_btn_end"><span>채팅종료</span></span>
+            </span>
+        </span>
+    </span>
+
+    
+    <span class="text_popup text_popup_cancle" style="top: 55%; left: 88.4%;">
+        <span class="text_popup_sub">채팅을 종료하시겠습니까?</span>
+        <span class="text_popup_btn_wrap">
+            <span class="text_popup_btn text_popup_btn_cancle">취소</span>
+            <span class="text_popup_btn text_popup_btn_result">확인</span>
+        </span>
+    </span>
+
+</body>
+<script>
+    // 채팅 목록 클릭 시 팝업 열기 + 스크롤 하단으로 이동
+    $(".chat_con").click(function(){
+        $(".chat_box_popup").show();
+
+        // 스크롤을 마지막으로
+        var chatWrap = $(".chat_box_wrap");
+        chatWrap.scrollTop(chatWrap[0].scrollHeight);
+    });
+
+    // 채팅방 닫기
+    $(".chat_end").click(function(){
+        $(".chat_box_popup").hide();
+    });
+
+    $(".chat_box_send_btn_end").click(function(){
+        $(".text_popup_cancle").show();
+    });
+    $(".text_popup_btn").click(function(){
+        $(".text_popup_cancle").hide();
+        $(".chat_box_popup_end").hide();
+    });
+
+</script>
+
+
+</html>

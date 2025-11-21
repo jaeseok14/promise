@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.or.ddit.user.userReview.mapper.UserReviewMapper">
+
+  <!-- 본인 주문 + 미리뷰 아이템인지 검사 -->
+  <select id="assertWritable" resultType="int">
+    SELECT COUNT(1)
+    FROM USER_ORDER o
+    JOIN USER_ORDER_ITEM i ON i.USER_ORDER_NO = o.USER_ORDER_NO
+    WHERE o.USER_NO = #{userNo}
+      AND o.USER_ORDER_NO = #{orderNo}
+      AND i.USER_ORDER_ITEM_NO = #{userOrderItemNo}
+      AND NVL(i.REVIEW_YN, 0) = 0
+  </select>
+
+  <!-- REVIEW INSERT: REVIEW.USER_NO 컬럼 없음!
+       => USER_ORDER_NO / USER_ORDER_ITEM_NO를 기록하고 노출여부(EXPSR_YN)는 1로 저장 -->
+  <insert id="insertReview">
+    INSERT INTO REVIEW (
+      REVIEW_NO,
+      USER_ORDER_NO,
+      REVIEW_SCORE,
+      REVIEW_CN,
+      EXPSR_YN,
+      REVIEW_DT,
+      USER_ORDER_ITEM_NO
+    ) VALUES (
+      SEQ_REVIEW.NEXTVAL,
+      #{orderNo},
+      #{rating},
+      #{content},
+      1,
+      SYSDATE,
+      #{userOrderItemNo}
+    )
+  </insert>
+
+  <!-- 해당 라인아이템 리뷰 완료 플래그 -->
+  <update id="markOrderItemReviewed">
+    UPDATE USER_ORDER_ITEM
+       SET REVIEW_YN = 1
+     WHERE USER_ORDER_ITEM_NO = #{userOrderItemNo}
+  </update>
+
+  <!-- 내 리뷰 목록: REVIEW -> USER_ORDER -> USER_ORDER_ITEM -> PRDUCT -->
+  <select id="selectMyReviews" resultType="kr.or.ddit.user.userReview.vo.UserReviewListRowVO">
+    SELECT
+      r.REVIEW_NO     AS reviewNo,
+      p.PRDUCT_NO     AS productNo,
+      p.PRDUCT_NM     AS productNm,
+      r.REVIEW_SCORE  AS rating,
+      r.REVIEW_CN     AS content,
+      r.REVIEW_DT     AS reviewDt
+    FROM REVIEW r
+    JOIN USER_ORDER o       ON o.USER_ORDER_NO       = r.USER_ORDER_NO
+    JOIN USER_ORDER_ITEM i  ON i.USER_ORDER_ITEM_NO  = r.USER_ORDER_ITEM_NO
+    JOIN PRDUCT p           ON p.PRDUCT_NO           = i.PRDUCT_NO
+    WHERE o.USER_NO = #{userNo}
+    ORDER BY r.REVIEW_DT DESC
+  </select>
+
+  <!-- 내 리뷰 삭제: REVIEW.USER_NO 없음 ⇒ 주문 소유자 검증으로 삭제 -->
+  <delete id="deleteReview">
+    DELETE FROM REVIEW r
+     WHERE r.REVIEW_NO = #{reviewNo}
+       AND EXISTS (
+           SELECT 1
+             FROM USER_ORDER o
+            WHERE o.USER_ORDER_NO = r.USER_ORDER_NO
+              AND o.USER_NO       = #{userNo}
+       )
+  </delete>
+</mapper>

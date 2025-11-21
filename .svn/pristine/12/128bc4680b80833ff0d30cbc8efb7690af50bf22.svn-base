@@ -1,0 +1,503 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
+<!DOCTYPE html>
+<html>
+
+	 <!-- head태그 -->
+	<%@include file="/WEB-INF/views/adminModule/head.jsp" %>
+
+<body>
+
+    <span class="wrap">
+                          		<!-- menu(header) -->
+        <%@include file="/WEB-INF/views/adminModule/header.jsp" %>
+
+
+        <!-- section -->
+        <span class="section_wrap">
+            <span class="section_title_wrap">
+                <span class="section_title">매출관리</span>
+                <span class="section_btn_wrap">
+                    <button type="button" class="export_btn">
+                        <span class="export_img"><img src="${pageContext.request.contextPath}/resources/admin/img/icon/download.svg" alt="Excel 다운로드"></span>
+                        <span class="export_name">Excel 다운로드</span>
+                    </button>
+                </span>
+            </span>
+
+            <!-- filter -->
+            <span class="section_filter_wrap">
+                <span class="section_filter_top">
+                    <span class="main_tab_wrap">
+                        <span class="main_tab day_tab main_tab_on">
+                            <span class="tab_name">일별 매출</span>
+                        </span>
+                        <span class="main_tab month_tab">
+                            <span class="tab_name">월별 매출</span>
+                        </span>
+                        <span class="main_tab year_tab">
+                            <span class="tab_name">년별 매출</span>
+                        </span>
+                    </span>
+                </span>
+                <span class="filter_input_wrap">
+                    <span class="filter_input_container day_filter">
+                        <span class="filter_input_con"><input type="text" id="datepicker1" placeholder="시작일"></span>
+                        <span class="filter_input_con">
+                            <span class="date_line">-</span>
+                        </span>
+                        <span class="filter_input_con"><input type="text" id="datepicker2" placeholder="종료일"></span>
+                        <span class="filter_input_con">
+                            <span class="date_search_btn">조회</span>
+                        </span>
+                    </span>     
+                    <span class="filter_input_container month_filter">
+                        <span class="filter_input_con filter_month">1월</span>
+                        <span class="filter_input_con filter_month">2월</span>
+                        <span class="filter_input_con filter_month">3월</span>
+                        <span class="filter_input_con filter_month">4월</span>
+                        <span class="filter_input_con filter_month">5월</span>
+                        <span class="filter_input_con filter_month">6월</span>
+                        <span class="filter_input_con filter_month">7월</span>
+                        <span class="filter_input_con filter_month">8월</span>
+                        <span class="filter_input_con filter_month">9월</span>
+                        <span class="filter_input_con filter_month">10월</span>
+                        <span class="filter_input_con filter_month">11월</span>
+                        <span class="filter_input_con filter_month">12월</span>
+                    </span>     
+                    <span class="filter_input_container year_filter">
+                        <span class="filter_input_con"><input type="text" placeholder="시작년도"></span>
+                        <span class="filter_input_con">
+                            <span class="date_line">-</span>
+                        </span>
+                        <span class="filter_input_con"><input type="text" placeholder="종료년도"></span>
+                        <span class="filter_input_con">
+                            <span class="date_search_btn">조회</span>
+                        </span>
+                    </span>             
+                </span>
+            </span>
+                 
+            <span class="section_table_wrap day_table">
+                <!-- content -->
+                <table class="section_table" cellspacing="0" cellpadding="0">
+                    <colgroup>
+                        <col style="width:150px">
+                        <col>
+                        <col style="width:150px">
+                        <col style="width:150px">
+                        <col style="width:150px">
+                        <col style="width:150px">
+                        <col style="width:150px">
+                        <col style="width:150px">
+                        <col style="width:80px">
+                    </colgroup>
+                    <thead>
+                        <tr>
+                            <td>주문일</td>
+                            <td>주문수</td> 
+                            <td>주문합계</td>
+                            <td>카카오페이</td> 
+                            <td>토스</td> 
+                            <td>포인트입금</td>
+                            <td>기타</td>
+                            <td>주문취소</td>
+                            <td class="td_view">일일매출</td>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>2025.08.11</td>
+                            <td>3</td> 
+                            <td>60,000</td>
+                            <td>0</td> 
+                            <td>20,000</td> 
+                            <td>20,000</td>
+                            <td>0</td>
+                            <td class="td_notpay">0</td>
+                            <td class="td_view"><button type="button" onclick="saleDetail()"><img src="${pageContext.request.contextPath}/resources/admin/img/icon/search.svg" alt="상세보기"></button></td>
+                        </tr>
+                        <tr>
+                            <td>2025.08.07</td>
+                            <td>3</td> 
+                            <td>60,000</td>
+                            <td>0</td> 
+                            <td>20,000</td> 
+                            <td>20,000</td>
+                            <td>0</td>
+                            <td class="td_notpay">0</td>
+                            <td class="td_view"><button type="button" onclick="saleDetail()"><img src="${pageContext.request.contextPath}/resources/admin/img/icon/search.svg" alt="상세보기"></button></td>
+                        </tr>
+                        <tr>
+                            <td>2025.08.03</td>
+                            <td>3</td> 
+                            <td>60,000</td>
+                            <td>0</td> 
+                            <td>20,000</td> 
+                            <td>20,000</td>
+                            <td>0</td>
+                            <td class="td_notpay">0</td>
+                            <td class="td_view"><button type="button" onclick="saleDetail()"><img src="${pageContext.request.contextPath}/resources/admin/img/icon/search.svg" alt="상세보기"></button></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <span class="sale_total_wrap">
+                    <table class="section_table" cellspacing="0" cellpadding="0">
+                        <colgroup>
+                            <col style="width:150px">
+                            <col >
+                            <col style="width:150px">
+                            <col style="width:150px">
+                            <col style="width:150px">
+                            <col style="width:150px">
+                            <col style="width:150px">
+                            <col style="width:150px">
+                            <col style="width:80px">
+                        </colgroup>
+                        <tbody>
+                            <tr>
+                                <td>합계</td>
+                                <td>9</td> 
+                                <td>180,000</td>
+                                <td>0</td> 
+                                <td>60,000</td> 
+                                <td>60,000</td>
+                                <td>0</td>
+                                <td class="td_notpay">0</td>
+                                <td>-</td>
+                            </tr>
+                        </tbody>
+                    </table>                    
+                </span>
+            </span>
+                 
+            <span class="section_table_wrap month_table">
+                <!-- content -->
+                <table class="section_table" cellspacing="0" cellpadding="0">
+                    <colgroup>
+                        <col style="width:150px">
+                        <col >
+                        <col style="width:150px">
+                        <col style="width:150px">
+                        <col style="width:150px">
+                        <col style="width:150px">
+                        <col style="width:150px">
+                        <col style="width:150px">
+                    </colgroup>
+                    <thead>
+                        <tr>
+                            <td>주문월</td>
+                            <td>주문수</td> 
+                            <td>주문합계</td>
+                            <td>카카오페이</td> 
+                            <td>토스</td> 
+                            <td>포인트입금</td>
+                            <td>기타</td>
+                            <td>주문취소</td>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>2025.08</td>
+                            <td>3</td> 
+                            <td>60,000</td>
+                            <td>0</td> 
+                            <td>20,000</td> 
+                            <td>20,000</td>
+                            <td>0</td>
+                            <td class="td_notpay">0</td>
+                        </tr>
+                        <tr>
+                            <td>2025.07</td>
+                            <td>3</td> 
+                            <td>60,000</td>
+                            <td>0</td> 
+                            <td>20,000</td> 
+                            <td>20,000</td>
+                            <td>0</td>
+                            <td class="td_notpay">0</td>
+                        </tr>
+                        <tr>
+                            <td>2025.06</td>
+                            <td>3</td> 
+                            <td>60,000</td>
+                            <td>0</td> 
+                            <td>20,000</td> 
+                            <td>20,000</td>
+                            <td>0</td>
+                            <td class="td_notpay">0</td>
+                        </tr>
+                        <tr>
+                            <td>2025.05</td>
+                            <td>3</td> 
+                            <td>60,000</td>
+                            <td>0</td> 
+                            <td>20,000</td> 
+                            <td>20,000</td>
+                            <td>0</td>
+                            <td class="td_notpay">0</td>
+                        </tr>
+                        <tr>
+                            <td>2025.04</td>
+                            <td>3</td> 
+                            <td>60,000</td>
+                            <td>0</td> 
+                            <td>20,000</td> 
+                            <td>20,000</td>
+                            <td>0</td>
+                            <td class="td_notpay">0</td>
+                        </tr>
+                        <tr>
+                            <td>2025.03</td>
+                            <td>3</td> 
+                            <td>60,000</td>
+                            <td>0</td> 
+                            <td>20,000</td> 
+                            <td>20,000</td>
+                            <td>0</td>
+                            <td class="td_notpay">0</td>
+                        </tr>
+                        <tr>
+                            <td>2025.02</td>
+                            <td>3</td> 
+                            <td>60,000</td>
+                            <td>0</td> 
+                            <td>20,000</td> 
+                            <td>20,000</td>
+                            <td>0</td>
+                            <td class="td_notpay">0</td>
+                        </tr>
+                        <tr>
+                            <td>2025.01</td>
+                            <td>3</td> 
+                            <td>60,000</td>
+                            <td>0</td> 
+                            <td>20,000</td> 
+                            <td>20,000</td>
+                            <td>0</td>
+                            <td class="td_notpay">0</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <span class="sale_total_wrap">
+                    <table class="section_table" cellspacing="0" cellpadding="0">
+                        <colgroup>
+                            <col style="width:150px">
+                            <col >
+                            <col style="width:150px">
+                            <col style="width:150px">
+                            <col style="width:150px">
+                            <col style="width:150px">
+                            <col style="width:150px">
+                            <col style="width:150px">
+                        </colgroup>
+                        <tbody>
+                            <tr>
+                                <td>합계</td>
+                                <td>24</td> 
+                                <td>480,000</td>
+                                <td>0</td> 
+                                <td>160,000</td> 
+                                <td>160,000</td>
+                                <td>0</td>
+                                <td class="td_notpay">0</td>
+                            </tr>
+                        </tbody>
+                    </table>                    
+                </span>
+            </span>
+                 
+            <span class="section_table_wrap year_table">
+                <!-- content -->
+                <table class="section_table" cellspacing="0" cellpadding="0">
+                    <colgroup>
+                        <col style="width:150px">
+                        <col >
+                        <col style="width:150px">
+                        <col style="width:150px">
+                        <col style="width:150px">
+                        <col style="width:150px">
+                        <col style="width:150px">
+                        <col style="width:150px">
+                    </colgroup>
+                    <thead>
+                        <tr>
+                            <td>주문년도</td>
+                            <td>주문수</td> 
+                            <td>주문합계</td>
+                            <td>카카오페이</td> 
+                            <td>토스</td> 
+                            <td>포인트입금</td>
+                            <td>기타</td>
+                            <td>주문취소</td>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>2025</td>
+                            <td>3</td> 
+                            <td>60,000</td>
+                            <td>0</td> 
+                            <td>20,000</td> 
+                            <td>20,000</td>
+                            <td>0</td>
+                            <td class="td_notpay">0</td>
+                        </tr>
+                        <tr>
+                            <td class="td_search_date">2024</td>
+                            <td>3</td> 
+                            <td>60,000</td>
+                            <td>0</td> 
+                            <td>20,000</td> 
+                            <td>20,000</td>
+                            <td>0</td>
+                            <td class="td_notpay">0</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <span class="sale_total_wrap">
+                    <table class="section_table" cellspacing="0" cellpadding="0">
+                        <colgroup>
+                            <col style="width:150px">
+                            <col >
+                            <col style="width:150px">
+                            <col style="width:150px">
+                            <col style="width:150px">
+                            <col style="width:150px">
+                            <col style="width:150px">
+                            <col style="width:150px">
+                        </colgroup>
+                        <tbody>
+                            <tr>
+                                <td>합계</td>
+                                <td>6</td> 
+                                <td>120,000</td>
+                                <td>0</td> 
+                                <td>40,000</td> 
+                                <td>40,000</td>
+                                <td>0</td>
+                                <td class="td_notpay">0</td>
+                            </tr>
+                        </tbody>
+                    </table>                    
+                </span>
+            </span>
+        </span>
+    </span>
+
+
+</body>
+<script>
+$(".day_tab").addClass("main_tab_on");
+$(".filter_input_container").hide();
+$(".section_table_wrap").hide();
+$(".day_filter").show();
+$(".day_table").show();
+
+$(".day_tab").click(function(){
+    $(".main_tab").removeClass("main_tab_on");    
+    $(this).addClass("main_tab_on");
+    $(".filter_input_container").hide();
+    $(".section_table_wrap").hide();
+    $(".day_filter").show();
+    $(".day_table").show();
+});
+
+$(".month_tab").click(function(){
+    $(".main_tab").removeClass("main_tab_on");    
+    $(this).addClass("main_tab_on");
+    $(".filter_input_container").hide();
+    $(".section_table_wrap").hide();
+    $(".month_filter").show();
+    $(".month_table").show();
+});
+
+$(".year_tab").click(function(){
+    $(".main_tab").removeClass("main_tab_on");    
+    $(this).addClass("main_tab_on");
+    $(".filter_input_container").hide();
+    $(".section_table_wrap").hide();
+    $(".year_filter").show();
+    $(".year_table").show();
+});
+
+
+$(function() {
+    var today = new Date();
+    var firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+
+    function formatDate(date) {
+        var y = date.getFullYear();
+        var m = ('0' + (date.getMonth() + 1)).slice(-2);
+        var d = ('0' + date.getDate()).slice(-2);
+        return y + '-' + m + '-' + d;
+    }
+
+    // 기본값 세팅
+    $("#datepicker1").val(formatDate(firstDay));
+    $("#datepicker2").val(formatDate(today));
+
+    // 시작일
+    $("#datepicker1").datepicker({
+        dateFormat: "yy-mm-dd",
+        defaultDate: $("#datepicker1").val(),
+        onSelect: function(selectedDate) {
+            $("#datepicker2").datepicker("refresh");
+        }
+    });
+
+    // 종료일
+    $("#datepicker2").datepicker({
+        dateFormat: "yy-mm-dd",
+        defaultDate: $("#datepicker2").val(),
+        beforeShowDay: function(date) {
+            var startDate = $("#datepicker1").datepicker("getDate");
+            if (!startDate) return [true, ""]; // 시작일 없으면 모두 선택 가능
+            return [date >= startDate, ""]; // 시작일 이전은 비활성화
+        }
+    });
+});
+
+$(function(){
+    var currentYear = new Date().getFullYear();
+
+    // year_filter 안의 첫 번째 input = 시작년도
+    $(".year_filter input").eq(0).val(currentYear - 1);
+
+    // year_filter 안의 두 번째 input = 종료년도
+    $(".year_filter input").eq(1).val(currentYear);
+});
+
+
+$(function(){
+    var now = new Date();
+    var currentMonth = now.getMonth() + 1; // 1~12
+
+    $(".filter_month").each(function(index){
+        var monthNum = index + 1; // 1월~12월
+
+        // 현재월 이후는 비활성화
+        if(monthNum > currentMonth){
+            $(this).addClass("disabled");
+        }
+
+        // 현재월은 선택 표시
+        if(monthNum === currentMonth){
+            $(this).addClass("filter_month_on");
+        }
+    });
+
+    // 클릭 시 선택 클래스 변경 (비활성화 제외)
+    $(".filter_month").not(".disabled").on("click", function(){
+        $(".filter_month").removeClass("filter_month_on");
+        $(this).addClass("filter_month_on");
+    });
+});
+    function saleDetail() {
+        location.href = "/admin/saleDayList";
+    }
+</script>
+
+
+</html>

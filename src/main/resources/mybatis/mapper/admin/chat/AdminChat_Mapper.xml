@@ -1,0 +1,266 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.or.ddit.admin.adminChat.mapper.AdminChatMapper">
+
+  <!-- 좌측: 메시지가 1건 이상 존재하는 사용자 + 보유 방 수 (약사만) -->
+  <select id="selectUsersWithRooms"
+          resultType="kr.or.ddit.pharmacist.pharmChat.vo.AdminRoomItemVO">
+    SELECT
+      u.USER_LOGIN_ID                                    AS pharmLoginId,
+      NVL(NULLIF(u.USER_NM,''), u.USER_LOGIN_ID)         AS pharmName,
+      COUNT(DISTINCT r.CHTT_ROOM_NO)                     AS count
+    FROM MBER u
+    JOIN CHAT_ROOM_USER ru ON ru.USER_NO = u.USER_NO
+    JOIN CHTT_ROOM r       ON r.CHTT_ROOM_NO = ru.CHTT_ROOM_NO
+   WHERE EXISTS (SELECT 1 FROM CHTT_MSSAGE m WHERE m.CHTT_ROOM_NO = r.CHTT_ROOM_NO)
+     AND EXISTS (                                           -- ★ 약사만
+       SELECT 1 FROM AUTHOR a
+        WHERE a.USER_NO = u.USER_NO AND a.AUTHOR = 'ROLE_PHARM'
+     )
+   GROUP BY u.USER_LOGIN_ID, u.USER_NM
+   ORDER BY MAX(r.CHTT_ROOM_NO) DESC
+  </select>
+
+  <!-- 우측: 진행중/종료 글로벌 목록 (약사만) -->
+  <select id="selectAdminRoomsByStatus" parameterType="map"
+          resultType="kr.or.ddit.pharmacist.pharmChat.vo.AdminRoomItemVO">
+    SELECT
+      r.CHTT_ROOM_NO                                         AS roomId,
+      u.USER_LOGIN_ID                                        AS pharmLoginId,
+      NVL(NULLIF(u.USER_NM,''), u.USER_LOGIN_ID)             AS pharmName,
+      r.CHTT_ROOM_YN                                         AS roomYn,
+      CASE
+        WHEN LENGTH(r.CHTT_ROOM_CREAT_DE) = 8
+          THEN TO_CHAR(TO_DATE(r.CHTT_ROOM_CREAT_DE,'YYYYMMDD'),'YYYY-MM-DD')
+        ELSE r.CHTT_ROOM_CREAT_DE
+      END                                                     AS createdAt,
+      lm.CHTT_MSSAGE_CN                                      AS lastContent,
+      TO_CHAR(lm.CHTT_MSSAGE_DT,'YYYY-MM-DD HH24:MI')        AS lastTime
+    FROM CHTT_ROOM r
+    JOIN CHAT_ROOM_USER ru ON ru.CHTT_ROOM_NO = r.CHTT_ROOM_NO
+    JOIN MBER u            ON u.USER_NO       = ru.USER_NO
+    LEFT JOIN (
+      SELECT t.CHTT_ROOM_NO, t.CHTT_MSSAGE_CN, t.CHTT_MSSAGE_DT
+        FROM (
+          SELECT m.*,
+                 ROW_NUMBER() OVER (PARTITION BY m.CHTT_ROOM_NO ORDER BY m.CHTT_MSSAGE_NO DESC) rn
+            FROM CHTT_MSSAGE m
+        ) t
+       WHERE t.rn = 1
+    ) lm ON lm.CHTT_ROOM_NO = r.CHTT_ROOM_NO
+   WHERE r.CHTT_ROOM_YN = #{roomYn}
+     AND EXISTS (                                           -- ★ 약사만
+       SELECT 1 FROM AUTHOR a
+        WHERE a.USER_NO = u.USER_NO AND a.AUTHOR = 'ROLE_PHARM'
+     )
+   GROUP BY r.CHTT_ROOM_NO, u.USER_LOGIN_ID, u.USER_NM, r.CHTT_ROOM_YN,
+            r.CHTT_ROOM_CREAT_DE, lm.CHTT_MSSAGE_CN, lm.CHTT_MSSAGE_DT
+   ORDER BY r.CHTT_ROOM_NO DESC
+  </select>
+
+  <!-- 가운데-왼쪽: 특정 사용자 방 목록 (안전하게 약사 조건 추가) -->
+  <select id="selectRoomsByLoginIdAndStatus" parameterType="map"
+          resultType="kr.or.ddit.pharmacist.pharmChat.vo.AdminRoomItemVO">
+    SELECT
+      r.CHTT_ROOM_NO                                         AS roomId,
+      fu.USER_LOGIN_ID                                       AS pharmLoginId,
+      NVL(NULLIF(fu.USER_NM,''), fu.USER_LOGIN_ID)           AS pharmName,
+      r.CHTT_ROOM_YN                                         AS roomYn,
+      CASE
+        WHEN LENGTH(r.CHTT_ROOM_CREAT_DE) = 8
+          THEN TO_CHAR(TO_DATE(r.CHTT_ROOM_CREAT_DE,'YYYYMMDD'),'YYYY-MM-DD')
+        ELSE r.CHTT_ROOM_CREAT_DE
+      END                                                     AS createdAt,
+      lm.CHTT_MSSAGE_CN                                      AS lastContent,
+      TO_CHAR(lm.CHTT_MSSAGE_DT,'YYYY-MM-DD HH24:MI')        AS lastTime
+    FROM MBER fu
+    JOIN CHAT_ROOM_USER fru ON fru.USER_NO = fu.USER_NO
+    JOIN CHTT_ROOM r        ON r.CHTT_ROOM_NO = fru.CHTT_ROOM_NO
+    LEFT JOIN (
+      SELECT t.CHTT_ROOM_NO, t.CHTT_MSSAGE_CN, t.CHTT_MSSAGE_DT
+        FROM (
+          SELECT m.*,
+                 ROW_NUMBER() OVER (PARTITION BY m.CHTT_ROOM_NO ORDER BY m.CHTT_MSSAGE_NO DESC) rn
+            FROM CHTT_MSSAGE m
+        ) t
+       WHERE t.rn = 1
+    ) lm ON lm.CHTT_ROOM_NO = r.CHTT_ROOM_NO
+   WHERE fu.USER_LOGIN_ID = #{loginId}
+     AND EXISTS (                                           -- ★ 약사만
+       SELECT 1 FROM AUTHOR a
+        WHERE a.USER_NO = fu.USER_NO AND a.AUTHOR = 'ROLE_PHARM'
+     )
+     <if test="roomYn != null">
+       AND r.CHTT_ROOM_YN = #{roomYn}
+     </if>
+   ORDER BY r.CHTT_ROOM_NO DESC
+  </select>
+
+  <!-- 메시지 페이징 -->
+  <select id="countMessages" parameterType="long" resultType="long">
+    SELECT COUNT(1)
+      FROM CHTT_MSSAGE
+     WHERE CHTT_ROOM_NO = #{roomNo}
+  </select>
+
+  <select id="selectMessagesPage" parameterType="map"
+          resultType="kr.or.ddit.pharmacist.pharmChat.vo.MessageListItemVO">
+    SELECT * FROM (
+      SELECT
+        ROW_NUMBER() OVER (ORDER BY m.CHTT_MSSAGE_NO DESC) AS RN,
+        m.CHTT_MSSAGE_NO AS messageNo,
+        m.CHTT_ROOM_NO   AS roomNo,
+        NVL(NULLIF(u.USER_NM,''), u.USER_LOGIN_ID) AS senderName,
+        m.CHTT_MSSAGE_CN AS content,
+        m.CHTT_MSSAGE_DT AS sentAt,
+        TO_CHAR(m.CHTT_MSSAGE_DT,'YYYY-MM-DD HH24:MI') AS ymd
+      FROM CHTT_MSSAGE m
+      JOIN MBER u ON u.USER_NO = m.USER_NO
+     WHERE m.CHTT_ROOM_NO = #{roomNo}
+    )
+   WHERE RN BETWEEN #{startRow} AND #{endRow}
+   ORDER BY RN
+  </select>
+
+  <!-- 종료 -->
+  <update id="updateRoomEnd" parameterType="long">
+    UPDATE CHTT_ROOM
+       SET CHTT_ROOM_YN = 'N'
+     WHERE CHTT_ROOM_NO = #{roomNo}
+  </update>
+
+  <!-- 약사 로그인ID 한 명만 -->
+  <select id="selectLoginIdByRoomNo"
+          parameterType="long"
+          resultType="string">
+    SELECT m.USER_LOGIN_ID
+      FROM CHAT_ROOM_USER r
+      JOIN MBER m ON m.USER_NO = r.USER_NO
+     WHERE r.CHTT_ROOM_NO = #{roomNo}
+       AND EXISTS (
+         SELECT 1
+           FROM AUTHOR a
+          WHERE a.USER_NO = m.USER_NO
+            AND a.AUTHOR = 'ROLE_PHARM'
+       )
+  </select>
+
+<!-- AdminChatMapper.xml 끝쪽에 추가 -->
+
+<!-- 좌측: 사용자 목록 (페이징) -->
+<select id="countUsersWithRooms" resultType="long">
+  SELECT COUNT(*) FROM (
+    SELECT u.USER_LOGIN_ID
+    FROM MBER u
+    JOIN CHAT_ROOM_USER ru ON ru.USER_NO = u.USER_NO
+    JOIN CHTT_ROOM r       ON r.CHTT_ROOM_NO = ru.CHTT_ROOM_NO
+    WHERE EXISTS (SELECT 1 FROM CHTT_MSSAGE m WHERE m.CHTT_ROOM_NO = r.CHTT_ROOM_NO)
+    GROUP BY u.USER_LOGIN_ID
+  )
+</select>
+
+<select id="selectUsersWithRoomsPage"
+        parameterType="map"
+        resultType="kr.or.ddit.pharmacist.pharmChat.vo.AdminRoomItemVO">
+  SELECT * FROM (
+    SELECT
+      ROW_NUMBER() OVER (ORDER BY MAX(r.CHTT_ROOM_NO) DESC) RN,
+      u.USER_LOGIN_ID                                    AS pharmLoginId,
+      NVL(NULLIF(u.USER_NM,''), u.USER_LOGIN_ID)         AS pharmName,
+      COUNT(DISTINCT r.CHTT_ROOM_NO)                     AS count
+    FROM MBER u
+    JOIN CHAT_ROOM_USER ru ON ru.USER_NO = u.USER_NO
+    JOIN CHTT_ROOM r       ON r.CHTT_ROOM_NO = ru.CHTT_ROOM_NO
+    WHERE EXISTS (SELECT 1 FROM CHTT_MSSAGE m WHERE m.CHTT_ROOM_NO = r.CHTT_ROOM_NO)
+    GROUP BY u.USER_LOGIN_ID, u.USER_NM
+  )
+  WHERE RN BETWEEN #{startRow} AND #{endRow}
+  ORDER BY RN
+</select>
+
+<!-- 우측: 글로벌(진행/종료) 목록 (페이징) -->
+<select id="countAdminRoomsByStatus" parameterType="map" resultType="long">
+  SELECT COUNT(*) FROM (
+    SELECT r.CHTT_ROOM_NO
+    FROM CHTT_ROOM r
+    WHERE r.CHTT_ROOM_YN = #{roomYn}
+  )
+</select>
+
+<select id="selectAdminRoomsByStatusPage"
+        parameterType="map"
+        resultType="kr.or.ddit.pharmacist.pharmChat.vo.AdminRoomItemVO">
+  SELECT * FROM (
+    SELECT
+      ROW_NUMBER() OVER (ORDER BY r.CHTT_ROOM_NO DESC) RN,
+      r.CHTT_ROOM_NO                                         AS roomId,
+      u.USER_LOGIN_ID                                        AS pharmLoginId,
+      NVL(NULLIF(u.USER_NM,''), u.USER_LOGIN_ID)             AS pharmName,
+      r.CHTT_ROOM_YN                                         AS roomYn,
+      CASE WHEN LENGTH(r.CHTT_ROOM_CREAT_DE) = 8
+           THEN TO_CHAR(TO_DATE(r.CHTT_ROOM_CREAT_DE,'YYYYMMDD'),'YYYY-MM-DD')
+           ELSE r.CHTT_ROOM_CREAT_DE END                     AS createdAt,
+      lm.CHTT_MSSAGE_CN                                      AS lastContent,
+      TO_CHAR(lm.CHTT_MSSAGE_DT,'YYYY-MM-DD HH24:MI')        AS lastTime
+    FROM CHTT_ROOM r
+    JOIN CHAT_ROOM_USER ru ON ru.CHTT_ROOM_NO = r.CHTT_ROOM_NO
+    JOIN MBER u            ON u.USER_NO       = ru.USER_NO
+    LEFT JOIN (
+      SELECT t.CHTT_ROOM_NO, t.CHTT_MSSAGE_CN, t.CHTT_MSSAGE_DT
+      FROM ( SELECT m.*, ROW_NUMBER() OVER (PARTITION BY m.CHTT_ROOM_NO ORDER BY m.CHTT_MSSAGE_NO DESC) rn
+             FROM CHTT_MSSAGE m ) t
+      WHERE t.rn = 1
+    ) lm ON lm.CHTT_ROOM_NO = r.CHTT_ROOM_NO
+    WHERE r.CHTT_ROOM_YN = #{roomYn}
+    GROUP BY r.CHTT_ROOM_NO, u.USER_LOGIN_ID, u.USER_NM, r.CHTT_ROOM_YN,
+             r.CHTT_ROOM_CREAT_DE, lm.CHTT_MSSAGE_CN, lm.CHTT_MSSAGE_DT
+  )
+  WHERE RN BETWEEN #{startRow} AND #{endRow}
+  ORDER BY RN
+</select>
+
+<!-- 가운데-왼쪽: 특정 사용자 종료 목록 (페이징) -->
+<select id="countRoomsByLoginIdAndStatus" parameterType="map" resultType="long">
+  SELECT COUNT(*) FROM (
+    SELECT r.CHTT_ROOM_NO
+    FROM MBER fu
+    JOIN CHAT_ROOM_USER fru ON fru.USER_NO = fu.USER_NO
+    JOIN CHTT_ROOM r        ON r.CHTT_ROOM_NO = fru.CHTT_ROOM_NO
+    WHERE fu.USER_LOGIN_ID = #{loginId}
+      <if test="roomYn != null"> AND r.CHTT_ROOM_YN = #{roomYn} </if>
+  )
+</select>
+
+<select id="selectRoomsByLoginIdAndStatusPage"
+        parameterType="map"
+        resultType="kr.or.ddit.pharmacist.pharmChat.vo.AdminRoomItemVO">
+  SELECT * FROM (
+    SELECT
+      ROW_NUMBER() OVER (ORDER BY r.CHTT_ROOM_NO DESC) RN,
+      r.CHTT_ROOM_NO                                         AS roomId,
+      fu.USER_LOGIN_ID                                       AS pharmLoginId,
+      NVL(NULLIF(fu.USER_NM,''), fu.USER_LOGIN_ID)           AS pharmName,
+      r.CHTT_ROOM_YN                                         AS roomYn,
+      CASE WHEN LENGTH(r.CHTT_ROOM_CREAT_DE) = 8
+           THEN TO_CHAR(TO_DATE(r.CHTT_ROOM_CREAT_DE,'YYYYMMDD'),'YYYY-MM-DD')
+           ELSE r.CHTT_ROOM_CREAT_DE END                     AS createdAt,
+      lm.CHTT_MSSAGE_CN                                      AS lastContent,
+      TO_CHAR(lm.CHTT_MSSAGE_DT,'YYYY-MM-DD HH24:MI')        AS lastTime
+    FROM MBER fu
+    JOIN CHAT_ROOM_USER fru ON fru.USER_NO = fu.USER_NO
+    JOIN CHTT_ROOM r        ON r.CHTT_ROOM_NO = fru.CHTT_ROOM_NO
+    LEFT JOIN (
+      SELECT t.CHTT_ROOM_NO, t.CHTT_MSSAGE_CN, t.CHTT_MSSAGE_DT
+      FROM ( SELECT m.*, ROW_NUMBER() OVER (PARTITION BY m.CHTT_ROOM_NO ORDER BY m.CHTT_MSSAGE_NO DESC) rn
+             FROM CHTT_MSSAGE m ) t
+      WHERE t.rn = 1
+    ) lm ON lm.CHTT_ROOM_NO = r.CHTT_ROOM_NO
+    WHERE fu.USER_LOGIN_ID = #{loginId}
+      <if test="roomYn != null"> AND r.CHTT_ROOM_YN = #{roomYn} </if>
+  )
+  WHERE RN BETWEEN #{startRow} AND #{endRow}
+  ORDER BY RN
+</select>
+
+</mapper>

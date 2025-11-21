@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.or.ddit.admin.adminOrdering.mapper.IAdminOrderingMapper">
+<!-- 	<resultMap type="kr.or.ddit.vo.BcncOrderVO" id="baseBcncOrderMap"> -->
+		
+<!-- 	</resultMap> -->
+	<resultMap type="kr.or.ddit.vo.BcncOrderVO" id="bcncOrderMap">
+		<id property="bcncOrderNo" column="bcnc_order_no"/>
+		<result property="bcncOrderDt" column="bcnc_order_dt" />
+		<result property="bcncOrderSttus" column="bcnc_order_sttus" />
+		<result property="setleTotamt" column="setle_totamt" />
+		<result property="bcncNo" column="bcnc_no" />
+		<result property="atmcOrderNo" column="atmc_order_no" />
+		<association property="businessConnectionVO" javaType="kr.or.ddit.vo.BusinessConnectionVO" >
+			<id property="bcncNo" column="bcnc_no"/>
+			<result property="bcncNm" column="bcnc_nm"/>
+			<result property="bcncParmacstNm" column="bcnc_parmacst_nm"/>
+		</association>
+		<association property="bcncSetleVO" javaType="kr.or.ddit.vo.BcncSetleVO" >
+			<id property="bcncSetleNo" column="bcnc_setle_no"/>
+			<collection property="bcncSetleDetailList" resultMap="bcncSetleDetailMap"/>
+		</association>
+		<association property="bcncOrderCanclDtlsVO" javaType="kr.or.ddit.vo.BcncOrderCanclDtlsVO" >
+			<result property="canclDt" column="cancl_dt"/>
+		</association>
+		<collection property="bcncOrderDetailList" resultMap="bcncOrderDetailVOMap"/>
+	</resultMap>
+		<resultMap type="kr.or.ddit.vo.BcncSetleDetailVO" id="bcncSetleDetailMap">
+			<id property="bcncSetleDetailNo" column="bcnc_setle_detail_no"/>
+			<result property="bcncOrderQy" column="bcnc_order_qy"/>
+			<result property="prdlstSlePc" column="prdlst_sle_pc"/>
+		</resultMap>
+		<resultMap type="kr.or.ddit.vo.BcncOrderDetailVO" id="bcncOrderDetailVOMap">
+			<id property="bcncOrderDetailNo" column="bcncOrderDetailNo" />
+			<result property="bcncOrderQy" column="bcncOrderQy" />
+			<result property="prdlstSlePc" column="prdlstSlePc" />
+			<association property="prductVO" javaType="kr.or.ddit.vo.PrductVO" >
+				<id property="prductNo" column="prduct_no"/>
+				<result property="prductNm" column="prduct_nm"/>
+			</association>
+		</resultMap>
+<!-- 	<resultMap type="kr.or.ddit.vo.BcncOrderVO" extends="baseBcncOrderMap" id="bcncOrderDetailMap"> -->
+<!-- 		<result property="bcncOrderRequstCn" column="bcnc_order_requst_cn" />	 -->
+<!-- 	</resultMap> -->
+	
+	<select id="getTotalCount" parameterType="kr.or.ddit.vo.PaginationInfoVO">
+		SELECT /* kr.or.ddit.admin.adminOrdering.mapper.IAdminOrderingMapper.getTotalCount */
+			COUNT(o.bcnc_order_no)
+		FROM bcnc_order o
+		INNER JOIN bcnc b on(b.bcnc_no = o.bcnc_no)
+		WHERE 1=1
+		<if test='tabName != "전체"'>AND bcnc_order_sttus = #{tabName}</if>
+		<if	test='searchType == "발주번호"  and searchWord != null and searchWord != 0'>
+			AND o.bcnc_order_no LIKE '%'||#{searchWord}||'%'</if>
+		<if test='searchType == "거래처명"  and searchWord != null and searchWord != ""'>
+			AND b.bcncNm LIKE '%'||#{searchWord}||'%'</if>
+	</select>
+	
+	<select id="getBcncOrderList" parameterType="kr.or.ddit.vo.PaginationInfoVO" resultMap="bcncOrderMap">
+		<include refid="CommonMapper.pagingHeader"/>
+		SELECT /* kr.or.ddit.admin.adminOrdering.mapper.IAdminOrderingMapper.getBcncOrderList */
+			bo.bcnc_order_no
+			, bcnc_order_dt
+			, bcnc_order_sttus
+			, bcnc_setle_mthd
+			, setle_pc
+			, bcnc_order_qy
+			, prdlst_sle_pc
+			, prduct_nm
+			, bcnc_nm
+			, bcnc_parmacst_nm
+		FROM bcnc_order bo
+		LEFT JOIN bcnc bc on (bo.bcnc_no = bc.bcnc_no)
+		LEFT JOIN bcnc_setle bs on (bo.bcnc_order_no = bs.bcnc_order_no)
+		LEFT JOIN bcnc_setle_detail bsd on (bs.bcnc_setle_no = bsd.bcnc_setle_no)
+		LEFT JOIN bcnc_order_detail bod on (bod.bcnc_order_no = bo.bcnc_order_no)
+		LEFT JOIN prduct p on (p.prduct_no = bod.prduct_no)
+		ORDER BY bcnc_order_dt
+		<include refid="CommonMapper.pagingFooter"/>
+	</select>
+</mapper>

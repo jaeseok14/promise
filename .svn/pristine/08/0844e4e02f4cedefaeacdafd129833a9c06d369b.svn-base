@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.or.ddit.admin.adminClManagement.mapper.IAdminClManagementMapper">
+	
+	<!-- 중분류에 해당하는 소분류 이름 리스트 가져오기 -->
+	<select id="selectHtfsSList" parameterType="kr.or.ddit.vo.ClManagementVO" resultType="String">
+		/*kr.or.ddit.admin.adminClManagement.mapper.IAdminClManagementMapper.selectHtfsSList*/
+		SELECT
+  			   sl.sclas_nm
+		  FROM lclas lc
+		 INNER JOIN mlsfc ml ON ( lc.lclas_no = ml.lclas_no )
+		 INNER JOIN sclas sl ON ( sl.mlsfc_no = ml.mlsfc_no )
+		 WHERE lc.LCLAS_NM = #{lclasNm}	
+		 ORDER BY ml.MLSFC_NO
+	</select>
+	
+	<!-- 중분류에 해당하는 중분류 이름 리스트 가져오기 -->
+	<select id="selectHtfsMList" parameterType="kr.or.ddit.vo.ClManagementVO" resultType="String">
+		/*kr.or.ddit.admin.adminClManagement.mapper.IAdminClManagementMapper.selectHtfsMList*/
+		SELECT
+    			ml.mlsfc_nm
+		  FROM lclas lc
+		 INNER JOIN mlsfc ml ON ( lc.lclas_no = ml.lclas_no )
+		 INNER JOIN sclas sl ON ( sl.mlsfc_no = ml.mlsfc_no )
+		 WHERE lc.LCLAS_NM = #{lclasNm}	
+		 ORDER BY ml.MLSFC_NO
+	</select>
+	
+	<!-- 중분류에 해당하는 소분류 번호 리스트 가져오기 -->
+	<select id="selectSclasNoList" parameterType="kr.or.ddit.vo.ClManagementVO" resultType="String">
+		/*kr.or.ddit.admin.adminClManagement.mapper.IAdminClManagementMapper.selectSclasNoList*/
+		SELECT
+    			sl.SCLAS_NO	
+		  FROM lclas lc
+		 INNER JOIN mlsfc ml ON ( lc.lclas_no = ml.lclas_no )
+		 INNER JOIN sclas sl ON ( sl.mlsfc_no = ml.mlsfc_no )
+		 WHERE lc.LCLAS_NM = #{lclasNm}	
+		 ORDER BY ml.MLSFC_NO
+	</select>
+	
+	<!-- 자식 테이블에서 사용을 안하고 있는 소분류만 소분류 번호로 삭제하는 메서드 -->
+	<delete id="deleteSclasDel" parameterType="String">
+		/*kr.or.ddit.admin.adminClManagement.mapper.IAdminClManagementMapper.deleteSclasDel*/
+		DELETE FROM sclas sl
+ 		 WHERE sl.sclas_no = #{sclasNo}
+ 		   AND NOT EXISTS (
+    			  		   SELECT 1
+     				         FROM HTFS ht
+     						WHERE ht.sclas_no = sl.sclas_no 
+ 						   )
+	</delete>
+	
+	<insert id="insertSclasAdd" parameterType="kr.or.ddit.vo.ClManagementVO">
+		/*kr.or.ddit.admin.adminClManagement.mapper.IAdminClManagementMapper.insertSclasAdd*/
+		<selectKey keyProperty="addMlsfcNo" order="BEFORE" resultType="String">
+			select MLSFC_NO
+			  from MLSFC
+			 where MLSFC_NM = #{addMlsfcNm}
+		</selectKey>
+		INSERT INTO SCLAS(SCLAS_NO, SCLAS_NM, MLSFC_NO)
+		VALUES(SEQ_SCLAS.NEXTVAL, #{sclasAddNm}, #{addMlsfcNo})
+	</insert>
+	
+</mapper>

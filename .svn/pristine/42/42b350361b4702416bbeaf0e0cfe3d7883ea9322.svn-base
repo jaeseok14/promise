@@ -1,0 +1,80 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
+<span class="top_wrap">
+            <span class="logo_wrap">
+                <span class="logo_inner">
+                    <span class="logo_img"><img src="${pageContext.request.contextPath}/resources/pharmacist/img/logo/pharm_logo.svg" alt="로고"></span>
+                    <span class="logo_name">Promise</span>
+                </span>
+            </span>
+            <span class="my_info_wrap">
+                <span class="my_info_inner">
+                    <span class="my_info_box">
+                        <span class="my_info_name">약팔이네<span>(추승완)</span></span>
+                        <span class="my_info_point">
+                            <span class="my_info_point_img"><img src="${pageContext.request.contextPath}/resources/pharmacist/img/icon/point.png" alt="포인트"></span>
+                            <span class="my_info_point_num">50,000,000 pt</span>
+                        </span>
+                    </span>
+                </span>
+            </span>
+            <span class="menu_wrap">
+                <a href="${pageContext.request.contextPath}/pharmacist/home" class="menu ${activeMenu eq 'home' ? 'menu_on' : ''}">메인으로</a>
+                <a href="${pageContext.request.contextPath}/pharmacist/store" class="menu ${activeMenu eq 'store' ? 'menu_on' : ''}">내 약국</a>
+                <a href="${pageContext.request.contextPath}/pharmacist/pickup" class="menu ${activeMenu eq 'pickup' ? 'menu_on' : ''}">오늘픽업</a>
+                <a href="${pageContext.request.contextPath}/pharmacist/ordering/management" class="menu ${activeMenu eq 'ordering' ? 'menu_on' : ''}">발주관리</a>
+                <a href="${pageContext.request.contextPath}/pharmacist/chart	" class="menu ${activeMenu eq 'chart' ? 'menu_on' : ''}">다빈도통계</a>
+                <a href="${pageContext.request.contextPath}/pharmacist/notice" class="menu ${activeMenu eq 'notice' ? 'menu_on' : ''}">공지사항</a>
+            </span>
+            <span class="mo_menu_wrap">
+                <span class="mo_menu_inner">
+                    <a href="${pageContext.request.contextPath}/pharmacist/home" class="mo_menu ${activeMenu eq 'home' ? 'mo_menu_on' : ''}">메인으로</a>
+                    <a href="${pageContext.request.contextPath}/pharmacist/store" class="mo_menu ${activeMenu eq 'store' ? 'mo_menu_on' : ''}">내 약국</a>
+                    <a href="${pageContext.request.contextPath}/pharmacist/pickup" class="mo_menu ${activeMenu eq 'pickup' ? 'mo_menu_on' : ''}">오늘픽업</a>
+                    <a href="${pageContext.request.contextPath}/pharmacist/ordering/management" class="mo_menu ${activeMenu eq 'ordering' ? 'mo_menu_on' : ''}">발주관리</a>
+                    <a href="${pageContext.request.contextPath}/pharmacist/chart" class="mo_menu ${activeMenu eq 'chart' ? 'mo_menu_on' : ''}">다빈도통계</a>
+                    <a href="${pageContext.request.contextPath}/pharmacist/notice" class="mo_menu ${activeMenu eq 'notice' ? 'mo_menu_on' : ''}">공지사항</a>
+                </span>
+            </span>
+            <span class="top_menu_wrap">
+                <span class="hamb_btn_wrap">
+                    <span class="top_menu hamb_btn" role="button" aria-label="전체메뉴" aria-expanded="false" tabindex="0">
+                        <span class="hamb_line l1"></span>
+                        <span class="hamb_line l2"></span>
+                        <span class="hamb_line l3"></span>
+                    </span>
+                </span>
+                <span class="top_menu alarm"><img src="${pageContext.request.contextPath}/resources/pharmacist/img/icon/alarm.svg" alt="알림"></span>
+                <span class="top_menu logout"><img src="${pageContext.request.contextPath}/resources/pharmacist/img/icon/logout.svg" alt="로그아웃"></span>
+
+                <span class="alarm_popup">
+                    <span class="alarm_popup_contaienr">
+                        <span class="alarm_popup_con">
+                            <span class="alarm_popup_info">
+                                <span class="alarm_popup_name">오늘픽업 준비가 완료되었습니다</span>
+                                <span class="alarm_popup_date">2025.08.14 15:36</span>
+                            </span>
+                            <span class="alarm_popup_btn"><img src="${pageContext.request.contextPath}/resources/pharmacist/img/icon/trash.svg" alt="알림 삭제"></span>
+                        </span>
+                        <span class="alarm_popup_con">
+                            <span class="alarm_popup_info">
+                                <span class="alarm_popup_name">주문하신 상품 배송이 완료되었습니다</span>
+                                <span class="alarm_popup_date">2025.08.13 16:12</span>
+                            </span>
+                            <span class="alarm_popup_btn"><img src="${pageContext.request.contextPath}/resources/pharmacist/img/icon/trash.svg" alt="알림 삭제"></span>
+                        </span>
+                        <span class="alarm_popup_con">
+                            <span class="alarm_popup_info">
+                                <span class="alarm_popup_name">문의하신 내용에 답변이 왔습니다</span>
+                                <span class="alarm_popup_date">2025.08.13 13:23</span>
+                            </span>
+                            <span class="alarm_popup_btn"><img src="${pageContext.request.contextPath}/resources/pharmacist/img/icon/trash.svg" alt="알림 삭제"></span>
+                        </span>
+                    </span>
+                    <span class="alarm_popup_bottom">
+                        <span class="alarm_popup_notice">알림은 24시간 유지됩니다</span>
+                        <span class="alarm_popup_delete">모두삭제</span>
+                    </span>
+                </span>
+            </span>
+        </span>

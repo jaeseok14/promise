@@ -1,0 +1,44 @@
+package kr.or.ddit.pharmacist.pharmPoint.controller;
+
+import kr.or.ddit.pharmacist.pharmPoint.service.IPharmPointService;
+import kr.or.ddit.security.vo.CustomUser;
+import kr.or.ddit.vo.MemberVO; // 예: principal.getMember() 타입
+import kr.or.ddit.vo.PharmPointVO;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
+import java.util.Map;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+
+@Slf4j
+@Controller
+@RequestMapping("/pharmacist/pharmpoint")
+public class PharmPointController {
+	
+    @Autowired
+    private IPharmPointService service;
+
+
+    @GetMapping({"/point", "/point/success", "/point/fail"})
+    public String pharmPoint(Model model,
+    		@AuthenticationPrincipal CustomUser authentication) {
+    	
+    	log.info("-----------------------"+authentication.getMember());
+    	int userNo = authentication.getMember().getUserNo();
+        int point = service.getCurrentPoint(userNo);
+    	
+        model.addAttribute("activeMenu","ordering");
+        model.addAttribute("point", point); 
+        return "pharmacist/point/point";
+    }
+    
+    
+    
+
+}

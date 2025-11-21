@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.or.ddit.admin.adminBcncMap.mapper.IAdminBcncMapMapper">
+	
+	<!-- <resultMap type="kr.or.ddit.vo.BusinessConnectionVO" id="bcntMap">
+		<id property="bcncNo" column="BCNC_NO"/>
+		<result property="bcncNo" column="BCNC_NO"/>
+		<result property="bcncNm"/>
+		<result property="mapYn"/>
+		<result property="bcncAdres"/>
+		<result property="bcncDetailAdres"/>
+		<result property="bcncZipNo"/>
+		<result property="bcncTelno"/>
+		<result property="bcncTelnoYn"/>
+	</resultMap>
+	 -->
+	<!-- 약국 위도 경도와 거래처 번호 가져오기 -->
+	<select id="selectBcncMapData" resultType="kr.or.ddit.vo.BcncVO">
+		SELECT /*kr.or.ddit.admin.adminBcncMap.mapper.IAdminBcncMapMapper.selectBcncMapData*/
+			   BCNC_NO
+      		  ,BCNC_LA
+      		  ,BCNC_LO
+      		  ,BCNC_NM
+  		  FROM BCNC
+  		 WHERE BCNC_PROCESS = '승인'
+  		   AND BCNC_STTUS = '운영중' 
+  		   <if test="bcncNo != null and bcncNo != ''">
+  		   AND BCNC_NO != #{bcncNo}
+  		   </if>
+	</select>
+	
+	<select id="selectBcncData" parameterType="kr.or.ddit.vo.BcncVO" resultType="kr.or.ddit.vo.BcncVO">
+		SELECT /*kr.or.ddit.admin.adminBcncMap.mapper.IAdminBcncMapMapper."selectBcncData"*/
+			   BCNC_NO
+      		  ,BCNC_NM
+      		  ,BCNC_ADRES
+      		  ,BCNC_DETAIL_ADRES
+      		  ,BCNC_ZIP_NO
+      		  ,BCNC_TELNO
+      		  ,BCNC_TELNO_YN
+      		  ,MAP_YN
+      		  ,HLDY_YN
+  		  FROM BCNC
+ 		 WHERE BCNC_NO = #{bcncNo} 
+	</select>
+	
+	<select id="selectBcncBsnTimeData" parameterType="kr.or.ddit.vo.BcncVO" resultType="kr.or.ddit.vo.BcncBsnTimeVO">
+		SELECT /*kr.or.ddit.admin.adminBcncMap.mapper.IAdminBcncMapMapper."selectBcncBsnTimeData"*/
+			   DAY
+			  ,BEGIN_TIME
+      		  ,CLOS_TIME
+      		  ,CECK_YN
+      		  ,BSN_TIME_RM
+  		  FROM BSN_TIME
+ 		 WHERE BCNC_NO = #{bcncNo} 
+ 		 ORDER BY CASE DAY
+            		WHEN '월' THEN 1
+           			WHEN '화' THEN 2
+            		WHEN '수' THEN 3
+            		WHEN '목' THEN 4
+            		WHEN '금' THEN 5
+            		WHEN '토' THEN 6
+            		WHEN '일' THEN 7
+          		  END 
+	</select>
+	
+	<select id="selectBcncCtgryData" parameterType="kr.or.ddit.vo.BcncVO" resultType="kr.or.ddit.vo.BcncCtgryVO">
+	 	SELECT /*kr.or.ddit.admin.adminBcncMap.mapper.IAdminBcncMapMapper."selectBcncCtgryData"*/
+		       ct.CTGRY_NO,
+		       ct.CTGRY_NM
+  		  FROM CTGRY ct
+ 		 INNER JOIN CTGRY_SETUP cs ON(ct.CTGRY_NO = cs.CTGRY_NO)
+ 		 WHERE BCNC_NO = #{bcncNo}
+ 		 ORDER BY BCNC_NO
+	</select>
+	
+	<update id="updateBcncMapYn" parameterType="map">
+		UPDATE /*kr.or.ddit.admin.adminBcncMap.mapper.IAdminBcncMapMapper."selectBcncCtgryData"*/
+		       BCNC
+		   SET MAP_YN = #{mapYn}   
+		 WHERE BCNC_NO = #{bcncNo}   
+	</update>
+	
+	<select id="bcncMapSearch" parameterType="kr.or.ddit.vo.BcncVO" resultType="kr.or.ddit.vo.BcncVO">
+		SELECT /*kr.or.ddit.admin.adminBcncMap.mapper.IAdminBcncMapMapper."bcncMapSearch"*/
+		 	   BCNC_LA
+		 	  ,BCNC_LO
+		  FROM BCNC 
+		 WHERE BCNC_NO = #{bcncNo}
+	</select>
+	
+</mapper>

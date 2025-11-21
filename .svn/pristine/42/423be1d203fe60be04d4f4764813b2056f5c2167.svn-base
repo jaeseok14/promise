@@ -1,0 +1,134 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
+<!DOCTYPE html>
+<html>
+
+	 <!-- head태그 -->
+	<%@include file="/WEB-INF/views/adminModule/head.jsp" %>
+
+<body>
+
+    <span class="wrap">
+                                 		<!-- menu(header) -->
+        <%@include file="/WEB-INF/views/adminModule/header.jsp" %>
+
+        <!-- section -->
+        <span class="section_wrap">
+            <span class="section_title_wrap">
+                <span class="section_title">리뷰관리</span>
+                <span class="section_btn_wrap">
+                    <button type="button" class="del_btn">삭제하기</button>
+                </span>
+            </span>
+
+            <!-- filter -->
+            <span class="section_filter_wrap">
+                <span class="section_filter_top">
+                    <span class="main_tab_wrap">
+                        <span class="main_tab main_tab_on">
+                            <span class="tab_name">전체</span>
+                            <span class="tab_num"><span>2</span></span>
+                        </span>
+                    </span>
+                    <span class="section_search_wrap">
+                        <span class="search_select_wrap">
+                            <span class="search_select">전체</span>
+                            <span class="search_option_wrap">
+                                <span class="search_option">전체</span>
+                                <span class="search_option">작성자</span>
+                                <span class="search_option">내용</span>
+                            </span>
+                        </span>
+                        <span class="search_input"><input type="text" placeholder="검색어를 입력해주세요"></span>
+                        <button type="button" class="search_btn"><img src="${pageContext.request.contextPath}/resources/admin/img/icon/search.svg" alt="검색"></button>
+                    </span>
+                </span>
+            </span>
+            <span class="section_table_wrap">
+                <!-- content -->
+                <table class="section_table" cellspacing="0" cellpadding="0">
+                    <thead>
+                        <tr>
+                            <td class="td_check td_check_all"><input type="checkbox"></td>
+                            <td class="td_num">No.</td>
+                            <td class="td_name">제품명</td>
+                            <td class="td_name">리뷰내용</td>
+                            <td class="td_id">작성자</td>
+                            <td class="td_date">작성일</td>
+                            <td class="td_view">노출여부</td>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="td_check"><input type="checkbox"></td>
+                            <td class="td_num">1</td>
+                            <td class="td_name">
+                                <span class="review_item">
+                                    <span class="review_item_img"><img src="${pageContext.request.contextPath}/resources/admin/img/img/drug_img1.jpg" alt="제품"></span>
+                                    <span class="review_item_name_wrap">
+                                        <span class="review_item_name_inner">                                            
+                                            <span class="review_item_name">텐텐맛 멀티비타민 츄정 5개입</span>                                        
+                                            <span class="review_item_star"><img src="${pageContext.request.contextPath}/resources/admin/img/icon/star4.svg" alt="별점"></span>
+                                        </span>
+                                    </span>
+                                </span>
+                            </td>
+                            <td class="td_name td_whitespace">아이가 딸기맛이라고 너무 좋아해요.
+                                비타민 챙기는 게 이렇게 쉬울 줄이야! 간식처럼 먹다 보니 어느새 비타민 습관까지 잡혔네요.</td>
+                            <td class="td_id">홍길동</td>
+                            <td class="td_date">2025.07.25</td>
+                            <td class="td_view"><input type="checkbox"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </span>
+
+            <style>
+            </style>
+
+            <!-- pagingnation -->
+            <span class="section_page_wrap">
+                <span class="section_page_inner">
+                    <span class="section_page page_off page_prev">이전</span>
+                    <span class="section_page page_on">1</span>
+                    <span class="section_page">2</span>
+                    <span class="section_page">3</span>
+                    <span class="section_page">4</span>
+                    <span class="section_page">5</span>
+                    <span class="section_page page_next">다음</span>
+                </span>
+            </span>
+        </span>
+    </span>
+
+</body>
+<script> 
+
+    // 옵션 목록 열기/닫기
+    $(".search_select").click(function() {
+        $(".search_option_wrap").slideToggle();
+    });
+
+    // 옵션 클릭 시 텍스트 반영 + 목록 닫기
+    $(".search_option").click(function() {
+        var selectedText = $(this).text(); // 클릭한 옵션의 텍스트
+        $(".search_select").text(selectedText); // 선택된 텍스트로 변경
+        $(".search_option_wrap").slideUp(); // 옵션 목록 닫기
+    });
+
+    // 전체 체크박스 클릭 시 하위 체크박스 모두 체크/해제
+    $(document).on("change", ".td_check_all input[type='checkbox']", function() {
+        var isChecked = $(this).is(":checked");
+        $(".td_check input[type='checkbox']").prop("checked", isChecked);
+    });
+
+    // 개별 체크박스 상태 변경 시 전체 체크박스 상태 반영
+    $(document).on("change", ".td_check input[type='checkbox']", function() {
+        var total = $(".td_check input[type='checkbox']").length;
+        var checked = $(".td_check input[type='checkbox']:checked").length;
+        $(".td_check_all input[type='checkbox']").prop("checked", total === checked);
+    });
+
+</script>
+
+</html>

@@ -1,0 +1,82 @@
+package kr.or.ddit.user.userPickup.service;
+
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
+
+import kr.or.ddit.user.userPickup.mapper.PickupMapper;
+import kr.or.ddit.vo.PickupVO;
+
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+public class PickupServiceImpl implements PickupService {
+
+    private final PickupMapper pickupMapper;
+
+    @Override
+    public List<Map<String, Object>> findPharmacies(double lat, double lng, double radiusKm, List<String> productNos) {
+        if (CollectionUtils.isEmpty(productNos)) return List.of();
+        return pickupMapper.findPharmaciesHavingAllProducts(lat, lng, radiusKm, productNos);
+    }
+
+    @Transactional
+    @Override
+    public Long createPickup(Long userNo, Long bcncNo, String planTime, List<PickupVO.Item> items) {
+        if (userNo == null) throw new IllegalArgumentException("userNo null");
+        if (bcncNo == null) throw new IllegalArgumentException("bcncNo null");
+        if (CollectionUtils.isEmpty(items)) throw new IllegalArgumentException("items empty");
+
+        PickupVO vo = new PickupVO();
+        vo.setUserNo(userNo);
+        vo.setBcncNo(bcncNo);
+        vo.setPickupSttus("REQUESTED");
+        vo.setPickupTime(parseDateTime(planTime)); // 문자열 → LocalDateTime
+
+        pickupMapper.insertPickup(vo); // selectKey로 PK 주입
+        Long pickupNo = vo.getPickupNo();
+
+        List<PickupVO.Item> valid = new ArrayList<>();
+        for (PickupVO.Item i : items) {
+            if (i != null && i.getQty() != null && i.getQty() > 0) {
+                i.setPickupNo(pickupNo);
+                valid.add(i);
+            }
+        }
+        if (!valid.isEmpty()) pickupMapper.insertPickupItems(valid);
+        return pickupNo;
+    }
+
+    @Override
+    public List<PickupVO> myPickups(Long userNo) {
+        return pickupMapper.selectMyPickups(userNo);
+    }
+
+    @Transactional
+    @Override
+    public void cancelPickup(Long userNo, Long pickupNo, String reason) {
+        int upd = pickupMapper.updatePickupStatus(pickupNo, "REQUESTED", "CANCELED");
+        if (upd == 0) upd = pickupMapper.updatePickupStatus(pickupNo, "READY", "CANCELED");
+        if (upd == 0) throw new IllegalStateException("취소 불가 상태이거나 존재하지 않는 픽업");
+        pickupMapper.insertCancelDetails(userNo, pickupNo, reason);
+    }
+
+    private LocalDateTime parseDateTime(String s) {
+        if (s == null || s.isBlank()) return null;
+        try {
+            // "yyyy-MM-dd HH:mm" or "yyyy-MM-dd'T'HH:mm[:ss]"
+            if (s.contains("T")) return LocalDateTime.parse(s);
+            DateTimeFormatter f1 = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+            return LocalDateTime.parse(s, f1);
+        } catch (Exception e) {
+            return LocalDateTime.now();
+        }
+    }
+}

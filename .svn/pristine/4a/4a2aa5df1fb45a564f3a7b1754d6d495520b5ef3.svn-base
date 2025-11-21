@@ -1,0 +1,63 @@
+const mainTabs = document.querySelectorAll(".main_tab");
+
+mainTabs.forEach(tab => {
+    tab.addEventListener("click", function () {
+        mainTabs.forEach(t => t.classList.remove('main_tab_on'));
+        this.classList.add('main_tab_on');
+    });
+});
+
+// 요소 선택
+const searchSelect = document.querySelector('.search_select');
+const searchOptionWrap = document.querySelector('.search_option_wrap');
+const searchOptions = document.querySelectorAll('.search_option');
+
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    // searchSelect.addEventListener("click", () => {
+    // 	console.log("토글 왜 안댜")
+    //     if (searchOptionWrap.style.maxHeight && searchOptionWrap.style.maxHeight !== "0px") {
+    //         // 닫기
+    //         searchOptionWrap.style.maxHeight = "0";
+    //     } else {
+    //         // 열기
+    //         searchOptionWrap.style.maxHeight = searchOptionWrap.scrollHeight + "px";
+    //     }
+    // });
+
+    // 옵션 목록 열기/닫기 클릭 이벤트
+    searchSelect.addEventListener('click', () => {
+        slideToggle(searchOptionWrap);
+    });
+
+    // 옵션 클릭 시 텍스트 반영 및 목록 닫기
+    searchOptions.forEach(option => {
+        option.addEventListener('click', () => {
+            searchSelect.textContent = option.textContent;
+            // 목록 닫기
+            searchOptionWrap.style.maxHeight = null;
+            searchOptionWrap.style.overflow = null;
+        });
+    });
+
+    // 전체 체크박스 클릭 시 하위 체크박스 모두 체크/해제
+    document.querySelector(".td_check_all input[type='checkbox']").addEventListener("change", function () {
+        var isChecked = this.checked;
+        document.querySelectorAll(".td_check input[type='checkbox']").forEach(function (checkbox) {
+            checkbox.checked = isChecked;
+        });
+    });
+
+    // 개별 체크박스 상태 변경 시 전체 체크박스 상태 반영
+    document.querySelectorAll(".td_check input[type='checkbox']").forEach(function (checkbox) {
+        checkbox.addEventListener("change", function () {
+            var total = document.querySelectorAll(".td_check input[type='checkbox']").length;
+            var checked = document.querySelectorAll(".td_check input[type='checkbox']:checked").length;
+            document.querySelector(".td_check_all input[type='checkbox']").checked = (total === checked);
+        });
+    });
+});
+function orderingDetail() {
+    location.href = "/admin/orderingDetail";
+}

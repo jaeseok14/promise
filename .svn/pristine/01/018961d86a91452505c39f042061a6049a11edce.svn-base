@@ -1,0 +1,322 @@
+package kr.or.ddit.config;
+
+import javax.sql.DataSource;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.security.servlet.PathRequest;
+import org.springframework.boot.web.server.WebServerFactoryCustomizer;
+import org.springframework.boot.web.servlet.ServletContextInitializer;
+import org.springframework.boot.web.servlet.server.ConfigurableServletWebServerFactory;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
+import org.springframework.jdbc.BadSqlGrammarException;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.ProviderManager;
+import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
+import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.authentication.rememberme.JdbcTokenRepositoryImpl;
+import org.springframework.security.web.authentication.rememberme.PersistentTokenRepository;
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.csrf.HttpSessionCsrfTokenRepository;
+import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
+
+import jakarta.servlet.DispatcherType;
+import kr.or.ddit.security.filter.TokenAuthenticationFilter;
+import kr.or.ddit.security.handler.CustomAccessDeniedHandler;
+import kr.or.ddit.security.handler.CustomLoginFailHandler;
+import kr.or.ddit.security.handler.CustomLoginSuccessHandler;
+import kr.or.ddit.security.service.CustomUserDetailService;
+import kr.or.ddit.security.util.TokenProvider;
+import lombok.extern.slf4j.Slf4j;
+
+// @Configuration 어노테이션 스프링 설정 클래스, 해당 클래스를 싱글톤을 적용하여 하나의 인스턴스로 관리하면서 bean 등록을
+// 위해 설정한다.
+// @EnalbeWebSecurity 어노테이션은 스프링 시큐리티를 활성화하고 보안 설정을 구성하는데 사용하며, 시큐리티 필터 체인을
+// 생성하여 시큐리티 구성을 돕니다.
+// @EnableMethodSecurity 어노테이션은 요청을 처리하기 위한 타겟(메소드)에 권한을 서정하기 위해 설정한다.
+// (@PreAuthorize,@PostAuthorize 사용)
+@Slf4j
+@Configuration
+@EnableWebSecurity
+@EnableMethodSecurity
+public class SecurityConfig {
+	
+	private static final String[] ADMIN_SESSION_PASS_URL= {
+			// SESSION URL
+			"/admin/login",
+			"/admin/logout",
+			"/imageUpload.do",
+			"/ws/**",
+			"/sub/**"
+	};
+	
+	private static final String[] PHARM_SESSION_PASS_URL= {
+			// SESSION URL
+			"/pharmacist/login",
+			"/pharmacist/logout",
+			"/imageUpload.do",
+			"/ws/**",
+			"/sub/**"
+	};
+	
+	
+	
+	private static final String[] JWT_PASS_URL= {
+			
+			// JWT URL
+			"/api/react/map/**",
+			"/api/react/cart/**",
+		    "/api/react/payment/**",
+			"/api/react/signin",		// 로그인
+			"/api/react/signup",		// 회원가입
+			"/api/react/checkId",		// 아이디 체크
+			"/api/react/sms/**",
+			"/api/react/AmILogin",
+			"/api/react/findId",
+			"/api/react/findPassword",
+			"/api/react/updateUserInfo", // 회원정보 수정
+			"/.well-known/**",
+			
+			
+			"/api/react/drugs/search",  // 증상/약 검색
+		    "/api/react/drugs/upload",  // 사진 업로드 분석
+		    "/api/react/translate",     // 번역 
+		    "/api/react/tts/speak",		//tss
+		    "/api/react/**", 	// 공지사항
+		    
+		    "/api/react/drugCheckList",	   // 의약품 검색 리스트
+		    "/api/react/drugCheckCompare", // 의약품 상호작용 검사
+		    "/api/react/drugCheckHist",	   // 의약품 상호작용 검사 이력 저장
+		    
+		    "/api/react/displayFile",	// 이미지 파일 썸네일 뿌리기
+		    
+	};
+	
+	@Autowired
+	private TokenProvider tokenProvider;
+	
+	@Autowired
+	private CustomUserDetailService customUserDetailService;
+	
+	// 데이터 베이스 접속 정보 
+	@Autowired
+	private DataSource dataSource;
+	
+	
+	//비밀번호 암호화를 위한 passwordEncoder 재정의
+	@Bean
+	protected PasswordEncoder passwordEncoder() {
+		return new BCryptPasswordEncoder();
+	}
+	
+	// 스프링 시큐리티 기능 비활성화
+	@Bean
+	public WebSecurityCustomizer configure() {
+		return (web) -> web.ignoring().requestMatchers("/resources/**", "/upload/**");
+	}
+	
+	// JWT 토큰 방식의 필터체인 구성
+	@Bean
+	@Order(1)
+	protected SecurityFilterChain filterchain(HttpSecurity http) throws Exception {
+		http.csrf((csrf)-> csrf.disable());
+		http.cors(Customizer.withDefaults());
+		http.formLogin((login) -> login.disable());
+		http.httpBasic((basic)-> basic.disable());
+		http.headers((config) -> config.frameOptions((fopt) -> fopt.sameOrigin()));
+		http.sessionManagement(
+				(management) -> management.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+		);
+		
+		http.addFilterBefore(new TokenAuthenticationFilter(tokenProvider), UsernamePasswordAuthenticationFilter.class);
+		
+		http.securityMatcher("/api/react/**")
+			.authorizeHttpRequests(
+			(authorize) ->
+			// forward는 모두 접근가능
+				authorize
+					.requestMatchers(JWT_PASS_URL).permitAll()
+					.anyRequest().authenticated()
+		);
+		
+		return http.build();
+	}
+	
+	@Bean
+	@Order(2) // SESSION 방식 
+	protected SecurityFilterChain filterChanPharm(HttpSecurity http) throws Exception{
+		http.csrf(csrf -> csrf.ignoringRequestMatchers("/ws/**"));
+		http.securityMatcher("/admin/**","/")
+			.authorizeHttpRequests(
+				(authorize) ->
+					// forward는 모두 접근 가능
+					authorize.dispatcherTypeMatchers(DispatcherType.FORWARD, DispatcherType.ASYNC).permitAll()
+							// 서버쪽에서 정적 자원을 관리한다면 static 하위 정적 파일들을 permitAll로 설정한다.
+							.requestMatchers(PathRequest.toStaticResources().atCommonLocations()).permitAll()
+							.requestMatchers("/upload/**").permitAll()
+							.requestMatchers(ADMIN_SESSION_PASS_URL).permitAll()
+							.requestMatchers("/admin/**").hasRole("ADMIN")
+							.anyRequest().authenticated()
+			);
+
+		// 접근 거부 처리(기본 오류 핸들러 오류나면 어디로 이동해라)
+		// 해당 타겟에 접근 가능한 권한을 가진 사용자가 아닌 경우 접근 거부 처리 발동!
+//		 http.exceptionHandling((exception) -> exception.accessDeniedPage("/accessError"));
+
+		// 내가 정의한 접근 거부 처리자
+		http.exceptionHandling((exception) ->
+		    exception.accessDeniedHandler(new CustomAccessDeniedHandler())
+		);
+
+		// 기본 HTML 로그인 페이지에서 아이디/비번 입력해서 로그인하는 방식이 활성화됩니다.
+		// http.httpBasic(Customizer.withDefaults());
+		
+		// 폼 기반 로그인 방식을 쓰겠다 + 로그인 관련 페이지는 누구나 접근할 수 있게 열어주겠다
+//		 http.formLogin(login -> login.permitAll());
+		
+		// BASIC(기본 로그인 폼) 안할거야 내가 정의한 로그인 페이지 할거야
+		http.httpBasic((basic)->basic.disable());
+		
+		// 로그인 처리
+		http.formLogin(login->login.loginPage("/admin/login")
+				.permitAll()
+				.successHandler(new CustomLoginSuccessHandler())	// 로그인 성공 처리자
+				.failureHandler(new CustomLoginFailHandler()));	// 로그인 실패 처리자
+		
+		// 로그아웃 처리
+		http.logout(
+				(logout) ->  logout.logoutRequestMatcher(new AntPathRequestMatcher("/admin/logout","GET"))	//로그 아웃 처리 url
+							.logoutSuccessUrl("/admin/logoutForm")
+							.invalidateHttpSession(true)	// 로그 아웃 처리시,session 삭제
+							.deleteCookies("JSESSIONID","remember-me")		// 로그아웃시 ,쿠키 삭제
+		);
+		
+		// 자동 로그인 처리
+		http.rememberMe(
+				(config)->  config.tokenRepository(persistentTokenRepository())		// 자동 로그인 처리 핸들러 들록
+							.key("kr.or.ddit")
+							.tokenValiditySeconds(60*60*24*30) // 쿠키 유효 시간 설정	
+						    .authenticationSuccessHandler(new CustomLoginSuccessHandler())
+		);
+		
+		return http.build();
+	}
+	
+	
+	@Bean
+	@Order(3) // SESSION 방식 
+	protected SecurityFilterChain filterChanAdmin(HttpSecurity http) throws Exception{
+		
+		http.csrf(csrf -> csrf.ignoringRequestMatchers("/ws/**"));
+		http.securityMatcher("/pharmacist/**");
+		http.authorizeHttpRequests(
+				(authorize) ->
+				// forward는 모두 접근 가능
+				authorize.dispatcherTypeMatchers(DispatcherType.FORWARD, DispatcherType.ASYNC).permitAll()
+				// 서버쪽에서 정적 자원을 관리한다면 static 하위 정적 파일들을 permitAll로 설정한다.
+				.requestMatchers(PathRequest.toStaticResources().atCommonLocations()).permitAll()
+				.requestMatchers("/upload/**").permitAll()
+				.requestMatchers(PHARM_SESSION_PASS_URL).permitAll()
+				.requestMatchers("/pharmacist/**").hasAnyRole("PHARM")
+				.anyRequest().authenticated()
+				);
+		
+		// 접근 거부 처리(기본 오류 핸들러 오류나면 어디로 이동해라)
+		// 해당 타겟에 접근 가능한 권한을 가진 사용자가 아닌 경우 접근 거부 처리 발동!
+//		 http.exceptionHandling((exception) -> exception.accessDeniedPage("/accessError"));
+		
+		// 내가 정의한 접근 거부 처리자
+		http.exceptionHandling((exception) ->
+		exception.accessDeniedHandler(new CustomAccessDeniedHandler())
+				);
+		
+		// 기본 HTML 로그인 페이지에서 아이디/비번 입력해서 로그인하는 방식이 활성화됩니다.
+		// http.httpBasic(Customizer.withDefaults());
+		
+		// 폼 기반 로그인 방식을 쓰겠다 + 로그인 관련 페이지는 누구나 접근할 수 있게 열어주겠다
+//		 http.formLogin(login -> login.permitAll());
+		
+		// BASIC(기본 로그인 폼) 안할거야 내가 정의한 로그인 페이지 할거야
+		http.httpBasic((basic)->basic.disable());
+		
+		// 로그인 처리
+		http.formLogin(login->login.loginPage("/pharmacist/login")
+				.permitAll()
+				.successHandler(new CustomLoginSuccessHandler())	// 로그인 성공 처리자
+				.failureHandler(new CustomLoginFailHandler()));	// 로그인 실패 처리자
+		
+		
+		
+		
+		// 로그아웃 처리
+		http.logout(
+				(logout) -> logout.logoutRequestMatcher(new AntPathRequestMatcher("/pharmacist/logout","GET"))	//로그 아웃 처리 url
+				.logoutSuccessUrl("/pharmacist/logoutForm")
+				.invalidateHttpSession(true)	// 로그 아웃 처리시,session 삭제
+				.deleteCookies("JSESSIONID","remember-me")		// 로그아웃시 ,쿠키 삭제
+				);
+		
+		// 자동 로그인 처리
+		http.rememberMe(
+				(config)->  config.tokenRepository(persistentTokenRepository())		// 자동 로그인 처리 핸들러 들록
+				.key("kr.or.ddit")
+				.tokenValiditySeconds(60*60*24*30) // 쿠키 유효 시간 설정	
+				.authenticationSuccessHandler(new CustomLoginSuccessHandler())
+				);
+		
+		return http.build();
+	}
+	
+	
+	
+	
+	// UserDetailsService 재정의
+	// 인증 관리자 관련 설정
+	// 사용자 정보를 가져올 서비스를 재정의하거나, 인증방법, LDAP/JDBC 기반 인증 등을 설정할 때 사용한다.
+	@Bean
+	protected AuthenticationManager authenticationManager(
+			HttpSecurity http,PasswordEncoder passwordEncoder,
+			UserDetailsService detailsService) {
+		// 인증 제공자 인증 처리
+		DaoAuthenticationProvider authProvider=new DaoAuthenticationProvider();
+		// # userDetailsService()
+		// - 사용자 정보를 가져올 서비스를 설정한다. 이때, 설정하는 클래스는 UserDetailsService를 상속 받는 클래스여야한다.
+		// # passwordEncoder()
+		// - 비밀번호 암호화하기 위한 인코더를 설정한다.
+		authProvider.setUserDetailsService(customUserDetailService);
+		authProvider.setPasswordEncoder(passwordEncoder);
+		return new ProviderManager(authProvider);
+	}
+	
+	// 자동 로그인 설정
+	// remeber-me 데이터베이스 연결
+	@Bean
+	protected PersistentTokenRepository persistentTokenRepository() {
+		JdbcTokenRepositoryImpl tokenRepository= new JdbcTokenRepositoryImpl();
+		tokenRepository.setDataSource(dataSource);
+		
+		try {
+			tokenRepository.getJdbcTemplate().execute(JdbcTokenRepositoryImpl.CREATE_TABLE_SQL);
+		} catch (BadSqlGrammarException e) {
+			log.error("persistent_logins 테이블이 이미 존재합니다.");
+		}catch (Exception e) {
+			log.error("자동 로그인 테이블 생성 중, 에러 발생");
+		}
+		
+		return tokenRepository;
+	}
+	
+}
+
+

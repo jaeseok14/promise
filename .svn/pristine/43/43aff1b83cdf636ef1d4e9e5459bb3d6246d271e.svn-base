@@ -1,0 +1,69 @@
+package kr.or.ddit.admin.adminOrdering.service;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import kr.or.ddit.admin.adminOrdering.mapper.IAdminOrderingMapper;
+import kr.or.ddit.exception.NoDataFoundException;
+import kr.or.ddit.exception.PartialContentException;
+import kr.or.ddit.util.ParamMap;
+import kr.or.ddit.vo.BcncOrderDetailVO;
+import kr.or.ddit.vo.BcncOrderVO;
+import kr.or.ddit.vo.BcncSetleDetailVO;
+import kr.or.ddit.vo.BcncSetleVO;
+import kr.or.ddit.vo.PaginationInfoVO;
+
+@Transactional(rollbackFor = RuntimeException.class)
+@Service
+public class AdminServiceImpl implements IAdminOrderingService {
+
+	@Autowired
+	private IAdminOrderingMapper iAdminOrderingMapper;
+	
+	@Override
+	public List<BcncOrderVO> getBcncOrderList(ParamMap param) {
+		String noDataExMsg = "조회 조건에 해당하는 발주 요청건이 존재하지 않습니다.";
+		String patialConExMsg = "조회 중 일부 목록에 데이터 누락이 존재합니다.";
+		// 파라미터 조회
+		PaginationInfoVO<BcncOrderVO> pagingVO = new PaginationInfoVO<>();
+		int totalRecord = iAdminOrderingMapper.getTotalCount(param);
+		if(totalRecord == 0) {
+			throw new NoDataFoundException(noDataExMsg);
+		}
+		pagingVO.setTabName(param.getString("tabName"));
+		pagingVO.setCurrentPage(param.getInteger("page"));
+		pagingVO.setSearchType(param.getString("stype"));
+		pagingVO.setSearchWord(param.getString("sword"));
+		pagingVO.setTotalRecord(totalRecord);
+		// 로직 처리
+		// 예외 처리
+		List<BcncOrderVO> dataList = iAdminOrderingMapper.getBcncOrderList(pagingVO);
+		if(dataList == null || dataList.size() == 0) {
+			throw new NoDataFoundException(noDataExMsg);
+		}
+		for(BcncOrderVO bcncOrderVO : dataList) {
+			int bcncOrderNo = bcncOrderVO.getBcncOrderNo();
+			List<BcncOrderDetailVO> bcncOrderDetailList = iAdminOrderingMapper.getBcncOrderDetailList(bcncOrderNo);
+			if(bcncOrderDetailList == null || bcncOrderDetailList.size() == 0) {
+				throw new NoDataFoundException(noDataExMsg);
+			}
+			bcncOrderVO.setBcncOrderDetailList(bcncOrderDetailList);
+			BcncSetleVO bcncSetleVO = bcncOrderVO.getBcncSetleVO();
+			Integer integerBcncSetleNo = bcncSetleVO.getBcncSetleNo();
+			if(integerBcncSetleNo == null || integerBcncSetleNo == 0) {
+				throw new PartialContentException(patialConExMsg);
+			}
+			int bcncSetleNo = integerBcncSetleNo.intValue();
+			List<BcncSetleDetailVO> bcncSetleDetailList = iAdminOrderingMapper.getBcncSetleDetailList(bcncSetleNo);
+			// 전체 후불결제인 경우 bcncSetleDetailList 내용물이 비어있을 수 있음.
+			bcncSetleVO.setBcncSetleDetailList(bcncSetleDetailList);
+		}
+		String pagingHtml = pagingVO.getPagingHTML();
+		param.put("pagingHtml", pagingHtml);
+		// 결과 반환
+		return dataList;
+	}
+}

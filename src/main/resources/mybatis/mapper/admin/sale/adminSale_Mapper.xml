@@ -1,0 +1,335 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.or.ddit.admin.adminSale.mapper.IAdminSaleMapper">
+
+  <!-- 화면 칼럼 -->
+  <resultMap id="AdminSaleMap" type="kr.or.ddit.vo.AdminSaleVO">
+    <result property="dateKey"   column="DATE_KEY"/>
+    <result property="orderCnt"  column="ORDER_CNT"/>
+    <result property="payMethod" column="PAY_METHOD"/> <!-- 카드결제 | 포인트결제 | 전체합계 | - -->
+    <result property="payAmt"    column="PAY_AMT"/>    <!-- 총 결제액(모든 수단 합) -->
+    <result property="pointAmt"  column="POINT_AMT"/>  <!-- 포인트 사용액 합 -->
+    <result property="cancelAmt" column="CANCEL_AMT"/>
+  </resultMap>
+<!-- ====================== 일별 ====================== -->
+<select id="selectSalesByDay" parameterType="map" resultMap="AdminSaleMap">
+  <choose>
+    <!-- 약사 -->
+    <when test="userType == '약사'">
+      WITH S AS (
+        SELECT
+          TO_CHAR(h.BCNC_REGIST_SETLE_DT,'YYYY-MM-DD') AS DATE_KEY,
+          COUNT(DISTINCT h.BCNC_ORDER_NO)              AS ORDER_CNT,
+          SUM(d.SETLE_PC)                               AS PAY_AMT,
+          SUM(CASE WHEN d.BCNC_SETLE_MTHD LIKE '%포인트%' THEN d.SETLE_PC ELSE 0 END) AS POINT_AMT,
+          MAX(CASE WHEN d.BCNC_SETLE_MTHD NOT LIKE '%포인트%' THEN 1 ELSE 0 END)     AS HAS_NON_POINT
+        FROM BCNC_SETLE h
+        JOIN BCNC_SETLE_DETAIL d ON d.BCNC_SETLE_NO = h.BCNC_SETLE_NO
+        WHERE TRUNC(h.BCNC_REGIST_SETLE_DT)
+              BETWEEN NVL(TO_DATE(#{start},'YYYY-MM-DD'), DATE '1970-01-01')
+                  AND NVL(TO_DATE(#{end},  'YYYY-MM-DD'), DATE '2999-12-31')
+          AND h.BCNC_SETLE_STTUS = '결제완료'
+        GROUP BY TO_CHAR(h.BCNC_REGIST_SETLE_DT,'YYYY-MM-DD')
+      )
+      SELECT DATE_KEY, ORDER_CNT,
+             CASE WHEN HAS_NON_POINT = 1 THEN '카드결제'
+                  WHEN POINT_AMT > 0     THEN '포인트결제'
+                  ELSE '-' END           AS PAY_METHOD,
+             PAY_AMT, POINT_AMT, 0 AS CANCEL_AMT, 0 AS SORT_KEY
+      FROM S
+      UNION ALL
+      SELECT '전체',
+             NVL((SELECT SUM(ORDER_CNT) FROM S), 0),
+             '전체합계',
+             NVL((SELECT SUM(PAY_AMT)   FROM S), 0),
+             NVL((SELECT SUM(POINT_AMT) FROM S), 0),
+             0, 1
+      FROM DUAL
+      ORDER BY SORT_KEY, DATE_KEY DESC
+    </when>
+
+    <!-- 일반 사용자 -->
+   <otherwise>
+  WITH S AS (
+    SELECT
+      TO_CHAR(u.USER_SETLE_DT,'YYYY-MM-DD') AS DATE_KEY,
+      COUNT(DISTINCT u.USER_ORDER_NO)       AS ORDER_CNT,
+      SUM(u.USER_SETLE_TOTAMT)              AS PAY_AMT,
+      SUM(CASE WHEN u.USER_SETLE_MTHD LIKE '%포인트%' THEN u.USER_SETLE_TOTAMT ELSE 0 END) AS POINT_AMT,
+      MAX(CASE WHEN u.USER_SETLE_MTHD NOT LIKE '%포인트%' THEN 1 ELSE 0 END)               AS HAS_NON_POINT
+    FROM USER_SETLE u
+    JOIN USER_ORDER o ON o.USER_ORDER_NO = u.USER_ORDER_NO
+    WHERE TRUNC(u.USER_SETLE_DT)
+          BETWEEN NVL(TO_DATE(#{start},'YYYY-MM-DD'), DATE '1970-01-01')
+              AND NVL(TO_DATE(#{end},  'YYYY-MM-DD'), DATE '2999-12-31')
+      AND o.USER_ORDER_STTUS = '배송완료' 
+    GROUP BY TO_CHAR(u.USER_SETLE_DT,'YYYY-MM-DD')
+  )
+      SELECT DATE_KEY, ORDER_CNT,
+             CASE WHEN HAS_NON_POINT = 1 THEN '카드결제'
+                  WHEN POINT_AMT > 0     THEN '포인트결제'
+                  ELSE '-' END           AS PAY_METHOD,
+             PAY_AMT, POINT_AMT, 0 AS CANCEL_AMT, 0 AS SORT_KEY
+      FROM S
+      UNION ALL
+      SELECT '전체',
+             NVL((SELECT SUM(ORDER_CNT) FROM S), 0),
+             '전체합계',
+             NVL((SELECT SUM(PAY_AMT)   FROM S), 0),
+             NVL((SELECT SUM(POINT_AMT) FROM S), 0),
+             0, 1
+      FROM DUAL
+      ORDER BY SORT_KEY, DATE_KEY DESC
+    </otherwise>
+  </choose>
+</select>
+
+<!-- ====================== 월별 ====================== -->
+<select id="selectSalesByMonth" parameterType="map" resultMap="AdminSaleMap">
+  <choose>
+    <when test="userType == '약사'">
+      WITH S AS (
+        SELECT
+          TO_CHAR(h.BCNC_REGIST_SETLE_DT,'YYYY-MM') AS DATE_KEY,
+          COUNT(DISTINCT h.BCNC_ORDER_NO)           AS ORDER_CNT,
+          SUM(d.SETLE_PC)                            AS PAY_AMT,
+          SUM(CASE WHEN d.BCNC_SETLE_MTHD LIKE '%포인트%' THEN d.SETLE_PC ELSE 0 END) AS POINT_AMT,
+          MAX(CASE WHEN d.BCNC_SETLE_MTHD NOT LIKE '%포인트%' THEN 1 ELSE 0 END)     AS HAS_NON_POINT
+        FROM BCNC_SETLE h
+        JOIN BCNC_SETLE_DETAIL d ON d.BCNC_SETLE_NO = h.BCNC_SETLE_NO
+        WHERE TRUNC(h.BCNC_REGIST_SETLE_DT)
+              BETWEEN NVL(TO_DATE(#{start},'YYYY-MM-DD'), DATE '1970-01-01')
+                  AND NVL(TO_DATE(#{end},  'YYYY-MM-DD'), DATE '2999-12-31')
+          AND h.BCNC_SETLE_STTUS = '결제완료'
+        GROUP BY TO_CHAR(h.BCNC_REGIST_SETLE_DT,'YYYY-MM')
+      )
+      SELECT DATE_KEY, ORDER_CNT,
+             CASE WHEN HAS_NON_POINT = 1 THEN '카드결제'
+                  WHEN POINT_AMT > 0     THEN '포인트결제'
+                  ELSE '-' END           AS PAY_METHOD,
+             PAY_AMT, POINT_AMT, 0 AS CANCEL_AMT, 0 AS SORT_KEY
+      FROM S
+      UNION ALL
+      SELECT '전체',
+             NVL((SELECT SUM(ORDER_CNT) FROM S), 0),
+             '전체합계',
+             NVL((SELECT SUM(PAY_AMT)   FROM S), 0),
+             NVL((SELECT SUM(POINT_AMT) FROM S), 0),
+             0, 1
+      FROM DUAL
+      ORDER BY SORT_KEY, DATE_KEY DESC
+    </when>
+    <otherwise>
+        WITH S AS (
+    SELECT
+      TO_CHAR(u.USER_SETLE_DT,'YYYY-MM') AS DATE_KEY,
+      COUNT(DISTINCT u.USER_ORDER_NO)    AS ORDER_CNT,
+      SUM(u.USER_SETLE_TOTAMT)           AS PAY_AMT,
+      SUM(CASE WHEN u.USER_SETLE_MTHD LIKE '%포인트%' THEN u.USER_SETLE_TOTAMT ELSE 0 END) AS POINT_AMT,
+      MAX(CASE WHEN u.USER_SETLE_MTHD NOT LIKE '%포인트%' THEN 1 ELSE 0 END)               AS HAS_NON_POINT
+    FROM USER_SETLE u
+    JOIN USER_ORDER o ON o.USER_ORDER_NO = u.USER_ORDER_NO
+    WHERE TRUNC(u.USER_SETLE_DT)
+          BETWEEN NVL(TO_DATE(#{start},'YYYY-MM-DD'), DATE '1970-01-01')
+              AND NVL(TO_DATE(#{end},  'YYYY-MM-DD'), DATE '2999-12-31')
+      AND o.USER_ORDER_STTUS = '배송완료' 
+    GROUP BY TO_CHAR(u.USER_SETLE_DT,'YYYY-MM')
+  )
+      SELECT DATE_KEY, ORDER_CNT,
+             CASE WHEN HAS_NON_POINT = 1 THEN '카드결제'
+                  WHEN POINT_AMT > 0     THEN '포인트결제'
+                  ELSE '-' END           AS PAY_METHOD,
+             PAY_AMT, POINT_AMT, 0 AS CANCEL_AMT, 0 AS SORT_KEY
+      FROM S
+      UNION ALL
+      SELECT '전체',
+             NVL((SELECT SUM(ORDER_CNT) FROM S), 0),
+             '전체합계',
+             NVL((SELECT SUM(PAY_AMT)   FROM S), 0),
+             NVL((SELECT SUM(POINT_AMT) FROM S), 0),
+             0, 1
+      FROM DUAL
+      ORDER BY SORT_KEY, DATE_KEY DESC
+    </otherwise>
+  </choose>
+</select>
+
+<!-- ====================== 년별 ====================== -->
+<select id="selectSalesByYear" parameterType="map" resultMap="AdminSaleMap">
+  <choose>
+    <when test="userType == '약사'">
+      WITH S AS (
+        SELECT
+          TO_CHAR(h.BCNC_REGIST_SETLE_DT,'YYYY') AS DATE_KEY,
+          COUNT(DISTINCT h.BCNC_ORDER_NO)        AS ORDER_CNT,
+          SUM(d.SETLE_PC)                         AS PAY_AMT,
+          SUM(CASE WHEN d.BCNC_SETLE_MTHD LIKE '%포인트%' THEN d.SETLE_PC ELSE 0 END) AS POINT_AMT,
+          MAX(CASE WHEN d.BCNC_SETLE_MTHD NOT LIKE '%포인트%' THEN 1 ELSE 0 END)     AS HAS_NON_POINT
+        FROM BCNC_SETLE h
+        JOIN BCNC_SETLE_DETAIL d ON d.BCNC_SETLE_NO = h.BCNC_SETLE_NO
+        WHERE TRUNC(h.BCNC_REGIST_SETLE_DT)
+              BETWEEN NVL(TO_DATE(#{start},'YYYY-MM-DD'), DATE '1970-01-01')
+                  AND NVL(TO_DATE(#{end},  'YYYY-MM-DD'), DATE '2999-12-31')
+          AND h.BCNC_SETLE_STTUS = '결제완료'
+        GROUP BY TO_CHAR(h.BCNC_REGIST_SETLE_DT,'YYYY')
+      )
+      SELECT DATE_KEY, ORDER_CNT,
+             CASE WHEN HAS_NON_POINT = 1 THEN '카드결제'
+                  WHEN POINT_AMT > 0     THEN '포인트결제'
+                  ELSE '-' END           AS PAY_METHOD,
+             PAY_AMT, POINT_AMT, 0 AS CANCEL_AMT, 0 AS SORT_KEY
+      FROM S
+      UNION ALL
+      SELECT '전체',
+             NVL((SELECT SUM(ORDER_CNT) FROM S), 0),
+             '전체합계',
+             NVL((SELECT SUM(PAY_AMT)   FROM S), 0),
+             NVL((SELECT SUM(POINT_AMT) FROM S), 0),
+             0, 1
+      FROM DUAL
+      ORDER BY SORT_KEY, DATE_KEY DESC
+    </when>
+    <otherwise>
+      WITH S AS (
+    SELECT
+      TO_CHAR(u.USER_SETLE_DT,'YYYY') AS DATE_KEY,
+      COUNT(DISTINCT u.USER_ORDER_NO) AS ORDER_CNT,
+      SUM(u.USER_SETLE_TOTAMT)        AS PAY_AMT,
+      SUM(CASE WHEN u.USER_SETLE_MTHD LIKE '%포인트%' THEN u.USER_SETLE_TOTAMT ELSE 0 END) AS POINT_AMT,
+      MAX(CASE WHEN u.USER_SETLE_MTHD NOT LIKE '%포인트%' THEN 1 ELSE 0 END)               AS HAS_NON_POINT
+    FROM USER_SETLE u
+    JOIN USER_ORDER o ON o.USER_ORDER_NO = u.USER_ORDER_NO
+    WHERE TRUNC(u.USER_SETLE_DT)
+          BETWEEN NVL(TO_DATE(#{start},'YYYY-MM-DD'), DATE '1970-01-01')
+              AND NVL(TO_DATE(#{end},  'YYYY-MM-DD'), DATE '2999-12-31')
+      AND o.USER_ORDER_STTUS = '배송완료'  
+    GROUP BY TO_CHAR(u.USER_SETLE_DT,'YYYY')
+  )
+      SELECT DATE_KEY, ORDER_CNT,
+             CASE WHEN HAS_NON_POINT = 1 THEN '카드결제'
+                  WHEN POINT_AMT > 0     THEN '포인트결제'
+                  ELSE '-' END           AS PAY_METHOD,
+             PAY_AMT, POINT_AMT, 0 AS CANCEL_AMT, 0 AS SORT_KEY
+      FROM S
+      UNION ALL
+      SELECT '전체',
+             NVL((SELECT SUM(ORDER_CNT) FROM S), 0),
+             '전체합계',
+             NVL((SELECT SUM(PAY_AMT)   FROM S), 0),
+             NVL((SELECT SUM(POINT_AMT) FROM S), 0),
+             0, 1
+      FROM DUAL
+      ORDER BY SORT_KEY, DATE_KEY DESC
+    </otherwise>
+  </choose>
+</select>
+
+  
+  
+  
+  <!-- 결과 매핑 -->
+<resultMap id="AdminSaleDetailMap" type="kr.or.ddit.vo.AdminSaleDetailVO">
+  <result property="orderNo"      column="ORDER_NO"/>
+  <result property="buyerNm"      column="BUYER_NM"/>
+  <result property="orderSum"     column="ORDER_SUM"/>
+  <result property="payAmt"       column="PAY_AMT"/>
+  <result property="pointAmt"     column="POINT_AMT"/>
+  <result property="nonPointAmt"  column="NONPOINT_AMT"/>
+    <result property="kakaoAmt"   column="KAKAO_AMT"/>  
+  <result property="tossAmt"      column="TOSS_AMT"/>    
+  <result property="etcAmt"       column="ETC_AMT"/>
+  <result property="cancelAmt"    column="CANCEL_AMT"/>
+  <result property="payBreakdown" column="PAY_BREAKDOWN"/>
+</resultMap>
+<select id="selectOrderDetailsByDay" resultMap="AdminSaleDetailMap" parameterType="map">
+  <choose>
+    <!-- 약사(기존 그대로) -->
+    <when test="userType == '약사'">
+      WITH DT AS (
+        SELECT h.BCNC_ORDER_NO AS ORDER_NO,
+               d.BCNC_SETLE_MTHD AS PAY_METHOD,
+               SUM(d.SETLE_PC) AS AMT
+        FROM BCNC_SETLE h
+        JOIN BCNC_SETLE_DETAIL d ON d.BCNC_SETLE_NO = h.BCNC_SETLE_NO
+        WHERE TRUNC(h.BCNC_REGIST_SETLE_DT) = TO_DATE(#{date},'YYYY-MM-DD')
+          AND h.BCNC_SETLE_STTUS = '결제완료'
+        GROUP BY h.BCNC_ORDER_NO, d.BCNC_SETLE_MTHD
+      ),
+      LST AS (
+        SELECT ORDER_NO,
+               LISTAGG(PAY_METHOD||':'||TO_CHAR(AMT,'FM999,999,999'),' | ')
+                 WITHIN GROUP (ORDER BY CASE WHEN INSTR(PAY_METHOD,'포인트')=0 THEN 0 ELSE 1 END, AMT DESC) AS PAY_BREAKDOWN,
+               SUM(AMT) AS PAY_AMT,
+               SUM(CASE WHEN INSTR(PAY_METHOD,'포인트')>0 THEN AMT ELSE 0 END) AS POINT_AMT,
+               SUM(CASE WHEN INSTR(PAY_METHOD,'포인트')=0 THEN AMT ELSE 0 END) AS NONPOINT_AMT
+        FROM DT GROUP BY ORDER_NO
+      )
+      SELECT h.BCNC_ORDER_NO AS ORDER_NO,
+             c.BCNC_NM       AS BUYER_NM,
+             h.BCNC_SETLE_TOTAMT AS ORDER_SUM,
+             l.PAY_AMT, l.POINT_AMT, l.NONPOINT_AMT,
+             0 AS CANCEL_AMT,
+             l.PAY_BREAKDOWN
+      FROM BCNC_SETLE h
+      LEFT JOIN BCNC_ORDER o ON o.BCNC_ORDER_NO = h.BCNC_ORDER_NO
+      LEFT JOIN BCNC c       ON c.BCNC_NO = o.BCNC_NO
+      JOIN LST l ON l.ORDER_NO = h.BCNC_ORDER_NO
+      WHERE TRUNC(h.BCNC_REGIST_SETLE_DT) = TO_DATE(#{date},'YYYY-MM-DD')
+        AND h.BCNC_SETLE_STTUS = '결제완료'
+      ORDER BY h.BCNC_ORDER_NO DESC
+    </when>
+
+<!-- 일반 사용자 -->
+<otherwise>
+  WITH ORDERS AS (
+    SELECT DISTINCT u.USER_ORDER_NO
+    FROM USER_SETLE u
+    JOIN USER_ORDER o ON o.USER_ORDER_NO = u.USER_ORDER_NO
+    WHERE TRUNC(u.USER_SETLE_DT) = TO_DATE(#{date},'YYYY-MM-DD')
+      AND o.USER_ORDER_STTUS = '배송완료'
+  ),
+  DT AS ( -- 주문별 결제수단 금액
+    SELECT u.USER_ORDER_NO AS ORDER_NO,
+           u.USER_SETLE_MTHD AS PAY_METHOD,
+           SUM(u.USER_SETLE_TOTAMT) AS AMT
+    FROM USER_SETLE u
+    JOIN ORDERS p ON p.USER_ORDER_NO = u.USER_ORDER_NO
+    GROUP BY u.USER_ORDER_NO, u.USER_SETLE_MTHD
+  ),
+  LST AS ( -- breakdown + 집계
+    SELECT ORDER_NO,
+           LISTAGG(PAY_METHOD||':'||TO_CHAR(AMT,'FM999,999,999'),' | ')
+             WITHIN GROUP (ORDER BY CASE WHEN INSTR(PAY_METHOD,'포인트')=0 THEN 0 ELSE 1 END, AMT DESC) AS PAY_BREAKDOWN,
+           SUM(AMT) AS PAY_AMT,
+           SUM(CASE WHEN INSTR(PAY_METHOD,'포인트')>0 THEN AMT ELSE 0 END) AS POINT_AMT,
+           SUM(CASE WHEN INSTR(PAY_METHOD,'포인트')=0 THEN AMT ELSE 0 END) AS NONPOINT_AMT,
+           SUM(CASE WHEN INSTR(PAY_METHOD,'카카오')>0 THEN AMT ELSE 0 END) AS KAKAO_AMT,
+           SUM(CASE WHEN INSTR(UPPER(PAY_METHOD),'TOSS')>0 OR INSTR(PAY_METHOD,'토스')>0 THEN AMT ELSE 0 END) AS TOSS_AMT
+    FROM DT
+    GROUP BY ORDER_NO
+  )
+  SELECT uo.USER_ORDER_NO AS ORDER_NO,
+         TO_CHAR(uo.USER_NO) AS BUYER_NM,                    
+         l.PAY_AMT        AS ORDER_SUM,                       
+         l.PAY_AMT,
+         l.POINT_AMT,
+         l.NONPOINT_AMT,
+         l.KAKAO_AMT,
+         l.TOSS_AMT,
+         GREATEST(NVL(l.NONPOINT_AMT,0)-NVL(l.KAKAO_AMT,0)-NVL(l.TOSS_AMT,0),0) AS ETC_AMT,
+         0 AS CANCEL_AMT,
+         l.PAY_BREAKDOWN
+  FROM ORDERS p
+  JOIN USER_ORDER uo ON uo.USER_ORDER_NO = p.USER_ORDER_NO
+  JOIN LST l         ON l.ORDER_NO = uo.USER_ORDER_NO
+  ORDER BY uo.USER_ORDER_NO DESC
+</otherwise>
+
+
+  </choose>
+</select>
+
+
+  
+
+</mapper>

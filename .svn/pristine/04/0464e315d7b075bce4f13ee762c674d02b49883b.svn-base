@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.or.ddit.pharmacist.pharmHomeChart.mapper.IPharmHomeChartMapper">
+
+	<select id="selectOrderChart" parameterType="int" resultType="kr.or.ddit.vo.PharmOrderChartVO">
+	
+		SELECT /*kr.or.ddit.pharmacist.pharmHomeChart.mapper.IPharmHomeChartMapper.selectOrderChart*/
+			   TO_CHAR(bo.BCNC_ORDER_DT, 'YYYY') AS year
+			  ,TO_CHAR(bo.BCNC_ORDER_DT, 'MM') AS month
+			  ,COUNT(DISTINCT bo.BCNC_ORDER_NO) AS count
+			  ,SUM(PRDLST_SLE_PC * BCNC_ORDER_QY) AS pay
+  		  FROM BCNC bc
+ 		 INNER JOIN BCNC_ORDER bo ON(bc.BCNC_NO = bo.BCNC_NO)
+ 		 INNER JOIN BCNC_ORDER_DETAIL bod ON(bo.BCNC_ORDER_NO = bod.BCNC_ORDER_NO)
+ 		 WHERE bc.USER_NO = #{userNo}
+ 		 GROUP BY TO_CHAR(bo.BCNC_ORDER_DT, 'YYYY'), TO_CHAR(bo.BCNC_ORDER_DT, 'MM')
+		 ORDER BY month
+	
+	</select>
+
+	<select id="selectSetleData" parameterType="int" resultType="kr.or.ddit.vo.PharmOrderChartVO">
+		SELECT /*kr.or.ddit.pharmacist.pharmHomeChart.mapper.IPharmHomeChartMapper.selectSetleData*/
+			   COUNT(bs.BCNC_SETLE_NO) AS payresultcnt
+			 , bo.SETLE_STTUS AS payresultstr
+  		  FROM BCNC_SETLE bs
+ 		 INNER JOIN BCNC bc ON(bs.BCNC_NO = bc.BCNC_NO)
+ 		 INNER JOIN BCNC_ORDER bo ON(bs.BCNC_ORDER_NO = bo.BCNC_ORDER_NO) 
+ 		 WHERE bc.BCNC_NO = (SELECT BCNC_NO
+                       		   FROM BCNC
+                      		  WHERE USER_NO = #{userNo})
+   		   AND bo.BCNC_ORDER_STTUS = '승인'
+ 		 GROUP BY bo.SETLE_STTUS
+	</select>
+
+	<select id="selectOrderData" parameterType="int" resultType="kr.or.ddit.pharmacist.pharmHomeChart.vo.PharmHomeChartVO">
+		SELECT /*kr.or.ddit.pharmacist.pharmHomeChart.mapper.IPharmHomeChartMapper.selectOrderData*/
+			   bod.BCNC_ORDER_NO
+      		  ,TO_CHAR(bo.BCNC_ORDER_DT, 'YYYY"년 "MM"월 "DD"일"') AS BCNC_ORDER_DT 
+      		  ,dlv.DLVY_STTUS
+      		  ,bo.SETLE_STTUS
+      		  ,bo.ATMC_ORDER_NO
+      		  ,bo.BCNC_ORDER_STTUS
+      		  ,SUM(PRDLST_SLE_PC * BCNC_ORDER_QY) AS TOTAL_PRICE
+      		  ,uh.UNCLAMT_CHANGE_AMOUNT
+      		  ,MAX(pr.PRDUCT_NM) KEEP (DENSE_RANK FIRST ORDER BY bod.BCNC_ORDER_DETAIL_NO) 
+         					        || CASE 
+          		  			   		 	WHEN COUNT(DISTINCT bod.PRDUCT_NO) > 1 
+               				   			THEN ' 외 ' || (COUNT(DISTINCT bod.PRDUCT_NO) - 1) || '건'
+           	   							ELSE ''
+        	    					   END AS PRDUCT_NM
+  		  FROM BCNC bc
+ 		 INNER JOIN BCNC_ORDER bo ON(bc.BCNC_NO = bo.BCNC_NO)
+ 		  LEFT JOIN DLIVY dlv ON(bo.BCNC_ORDER_NO = dlv.DLIVY_REQUST_NO) AND dlv.DLVY_STTUS != '배송완료'
+ 		 INNER JOIN BCNC_ORDER_DETAIL bod ON(bo.BCNC_ORDER_NO = bod.BCNC_ORDER_NO)
+ 		 INNER JOIN PRDUCT pr ON(bod.PRDUCT_NO = pr.PRDUCT_NO) 
+ 		  LEFT JOIN UNCLAMT_HIST uh ON(bo.BCNC_ORDER_NO = uh.BCNC_ORDER_NO)
+ 		 WHERE bc.BCNC_NO = (SELECT BCNC_NO
+                    		   FROM BCNC
+                   		      WHERE USER_NO = #{userNo})
+   	  	 GROUP BY bod.BCNC_ORDER_NO, bo.BCNC_ORDER_DT, dlv.DLVY_STTUS, bo.SETLE_STTUS, bo.ATMC_ORDER_NO, uh.UNCLAMT_CHANGE_AMOUNT,bo.BCNC_ORDER_STTUS  
+		 ORDER BY bo.BCNC_ORDER_DT DESC
+	</select>
+
+	<select id="selectNoticeData" resultType="kr.or.ddit.vo.BoardVO">
+		SELECT /*kr.or.ddit.pharmacist.pharmHomeChart.mapper.IPharmHomeChartMapper.selectNoticeData*/
+       		   BBS_SJ
+      		  ,TO_CHAR(BBS_WRITNG_DT, 'YYYY-MM-DD') AS BBS_WRITNG_DT
+  		  FROM BBS
+ 		 WHERE BBS_TY = '거래처공지'
+	</select>
+	
+	<select id="selectSubDataUnclamt" parameterType="int" resultType="Integer">
+		SELECT /*kr.or.ddit.pharmacist.pharmHomeChart.mapper.IPharmHomeChartMapper.selectSubDataUnclamt*/
+			   SUM(UNCLAMT_CHANGE_AMOUNT)
+  		  FROM UNCLAMT_HIST
+ 		 WHERE BCNC_NO = (SELECT BCNC_NO
+                    FROM BCNC
+                   WHERE USER_NO = #{userNo})
+	</select>
+	
+	<select id="selectSubDataBcncOrder" parameterType="int" resultType="Integer">
+		SELECT COUNT(BCNC_ORDER_NO)
+  		  FROM BCNC_ORDER bo
+ 		  LEFT JOIN DLIVY dl ON(bo.BCNC_ORDER_NO = dl.DLIVY_REQUST_NO) AND dl.DLIVY_STTUS != '출고취소' AND dl.DLVY_STTUS != '배송완료'
+ 		 WHERE BCNC_NO = (SELECT BCNC_NO
+                   		    FROM BCNC
+                   		   WHERE USER_NO = #{userNo})
+  		   AND bo.BCNC_ORDER_STTUS != '반려'
+   		   AND bo.BCNC_ORDER_STTUS != '취소'
+	</select>
+	
+	<select id="selectSubDataDlivy" parameterType="int" resultType="Integer">
+		SELECT COUNT(BCNC_ORDER_NO)
+ 		  FROM BCNC_ORDER bo
+ 		 INNER JOIN DLIVY dl ON(bo.BCNC_ORDER_NO = dl.DLIVY_REQUST_NO)
+ 		 WHERE BCNC_NO = (SELECT BCNC_NO
+                    		FROM BCNC
+                 		   WHERE USER_NO = #{userNo})
+   		   AND dl.DLVY_STTUS = '배송중'
+	</select>
+	
+	<select id="selectSubDataPickup" parameterType="int" resultType="Integer">
+		SELECT COUNT(PICKUP_NO)
+  		  FROM PICKUP bo
+ 		 WHERE BCNC_NO = (SELECT BCNC_NO
+                    		FROM BCNC
+                 		   WHERE USER_NO = #{userNo})
+   		   AND PICKUP_STTUS != '픽업취소'
+  		   AND PICKUP_STTUS != '픽업완료'
+	</select>
+
+</mapper>

@@ -1,0 +1,196 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
+<!DOCTYPE html>
+<html>
+
+	 <!-- head태그 -->
+	<%@include file="/WEB-INF/views/adminModule/head.jsp" %>
+
+<body>
+
+    <span class="wrap">
+                                 		<!-- menu(header) -->
+        <%@include file="/WEB-INF/views/adminModule/header.jsp" %>
+
+
+
+        <!-- section -->
+        <span class="section_wrap">
+            <span class="section_title_wrap">
+                <span class="section_title">신고관리</span>
+                <span class="section_btn_wrap">
+                    <button type="button" class="del_btn">삭제하기</button>
+                </span>
+            </span>
+
+            <!-- filter -->
+            <span class="section_filter_wrap">
+                <span class="section_filter_top">
+                    <span class="main_tab_wrap">
+                        <span class="main_tab main_tab1 main_tab_on">
+                            <span class="tab_name">전체</span>
+                            <span class="tab_num"><span>4</span></span>
+                        </span>
+                        <span class="main_tab main_tab2">
+                            <span class="tab_name">리뷰</span>
+                            <span class="tab_num"><span>2</span></span>
+                        </span>
+                        <span class="main_tab main_tab3">
+                            <span class="tab_name">약국</span>
+                            <span class="tab_num"><span>2</span></span>
+                        </span>
+                    </span>
+                    <span class="section_search_wrap">
+                        <span class="search_select_wrap">
+                            <span class="search_select">전체</span>
+                            <span class="search_option_wrap">
+                                <span class="search_option">전체</span>
+                                <span class="search_option">신고자</span>
+                                <span class="search_option">신고대상</span>
+                                <span class="search_option">신고내용</span>
+                            </span>
+                        </span>
+                        <span class="search_input"><input type="text" placeholder="검색어를 입력해주세요"></span>
+                        <button type="button" class="search_btn"><img src="./img/icon/search.svg" alt="검색"></button>
+                    </span>
+                </span>
+                <span class="section_filter_bottom">
+                    <span class="sub_tab_wrap sub_tab_wrap2">
+                        <span class="sub_tab">전체</span>
+                        <span class="sub_tab">신고사유1</span>
+                        <span class="sub_tab">신고사유2</span>
+                    </span>
+                    <span class="sub_tab_wrap sub_tab_wrap3">
+                        <span class="sub_tab">전체</span>
+                        <span class="sub_tab">신고사유1</span>
+                        <span class="sub_tab">신고사유2</span>
+                    </span>
+                </span>
+            </span>
+            <span class="section_table_wrap">
+                <!-- content -->
+                <table class="section_table" cellspacing="0" cellpadding="0">
+                    <thead>
+                        <tr>
+                            <td class="td_check td_check_all"><input type="checkbox"></td>
+                            <td class="td_num">No.</td>
+                            <td class="td_type">분류</td>
+                            <td class="td_id">신고자</td>
+                            <td class="td_id">신고대상</td>
+                            <td class="td_type">타입</td>
+                            <td class="td_name">신고내용</td>
+                            <td class="td_date">신고일</td>
+                            <td class="td_view">확인여부</td>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="td_check"><input type="checkbox"></td>
+                            <td class="td_num">1</td>
+                            <td class="td_type">리뷰</td>
+                            <td class="td_id">홍길동</td>
+                            <td class="td_id">이재석</td>
+                            <td class="td_type">신고사유1</td>
+                            <td class="td_name td_whitespace">이사람 리뷰에 욕설 적었어요!</td>
+                            <td class="td_date">2025.07.25</td>
+                            <td class="td_view"><input type="checkbox"></td>
+                        </tr>
+                        <tr>
+                            <td class="td_check"><input type="checkbox"></td>
+                            <td class="td_num">1</td>
+                            <td class="td_type">약국</td>
+                            <td class="td_id">홍길동</td>
+                            <td class="td_id">대덕약국</td>
+                            <td class="td_type">신고사유2</td>
+                            <td class="td_name td_whitespace">영업시간이랑 맞지 않고 늘 가면 문닫아 있네요
+                                영업하고 있는지 의심스럽습니다</td>
+                            <td class="td_date">2025.07.25</td>
+                            <td class="td_view"><input type="checkbox"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </span>
+
+            <style>
+            </style>
+
+            <!-- pagingnation -->
+            <span class="section_page_wrap">
+                <span class="section_page_inner">
+                    <span class="section_page page_off page_prev">이전</span>
+                    <span class="section_page page_on">1</span>
+                    <span class="section_page">2</span>
+                    <span class="section_page">3</span>
+                    <span class="section_page">4</span>
+                    <span class="section_page">5</span>
+                    <span class="section_page page_next">다음</span>
+                </span>
+            </span>
+        </span>
+    </span>
+
+</body>
+<script> 
+
+
+    
+    $(".main_tab1").click(function() {
+        $(".main_tab").removeClass("main_tab_on");
+        $(this).addClass("main_tab_on");
+        $(".sub_tab_wrap").hide();
+        $(".board_popup").hide();
+    });
+    $(".main_tab2").click(function() {
+        $(".sub_tab_wrap").hide();
+        $(".main_tab").removeClass("main_tab_on");
+        $(this).addClass("main_tab_on");
+        $(".sub_tab_wrap").hide();
+        $(".sub_tab_wrap2").show();
+        $(".sub_tab").removeClass("sub_tab_on");
+        $(".sub_tab_wrap2").children(".sub_tab").eq(0).addClass("sub_tab_on");
+        $(".board_popup").hide();
+    });
+    $(".main_tab3").click(function() {
+        $(".sub_tab_wrap").hide();
+        $(".main_tab").removeClass("main_tab_on");
+        $(this).addClass("main_tab_on");
+        $(".sub_tab_wrap").hide();
+        $(".sub_tab_wrap3").show();
+        $(".sub_tab").removeClass("sub_tab_on");
+        $(".sub_tab_wrap3").children(".sub_tab").eq(0).addClass("sub_tab_on");
+        $(".board_popup").hide();
+    });
+
+    $(".sub_tab").click(function() {
+        $(".sub_tab").removeClass("sub_tab_on");
+        $(this).addClass("sub_tab_on");
+    });
+
+    // 옵션 목록 열기/닫기
+    $(".search_select").click(function() {
+        $(".search_option_wrap").slideToggle();
+    });
+
+    // 옵션 클릭 시 텍스트 반영 + 목록 닫기
+    $(".search_option").click(function() {
+        var selectedText = $(this).text(); // 클릭한 옵션의 텍스트
+        $(".search_select").text(selectedText); // 선택된 텍스트로 변경
+        $(".search_option_wrap").slideUp(); // 옵션 목록 닫기
+    });
+
+    // 전체 체크박스 클릭 시 하위 체크박스 모두 체크/해제
+    $(document).on("change", ".td_check_all input[type='checkbox']", function() {
+        var isChecked = $(this).is(":checked");
+        $(".td_check input[type='checkbox']").prop("checked", isChecked);
+    });
+
+    // 개별 체크박스 상태 변경 시 전체 체크박스 상태 반영
+    $(document).on("change", ".td_check input[type='checkbox']", function() {
+        var total = $(".td_check input[type='checkbox']").length;
+        var checked = $(".td_check input[type='checkbox']:checked").length;
+        $(".td_check_all input[type='checkbox']").prop("checked", total === checked);
+    });
+
+</script>
+
+</html>

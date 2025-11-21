@@ -1,0 +1,60 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
+<!DOCTYPE html>
+<html>
+
+				 <!-- head태그 -->
+				<%@include file="/WEB-INF/views/pharmModule/head.jsp" %>
+
+<body>
+
+    <span class="wrap">
+                         <!-- header -->
+                <%@include file="/WEB-INF/views/pharmModule/header.jsp" %>
+
+        <span class="bottom_wrap">
+            <span class="point_wrap">
+                <span class="point_inner">
+                    <span class="point_top">
+                        <span class="sub_title">1:1 문의</span>
+                    </span>
+                    <span class="inquiry_section">
+                        <span class="inquiry_view_wrap">
+                            <span class="inquiry_view_title">구매한 제품안에 이물질이 있어요...</span>
+                            <span class="inquiry_view_sub">이물질이 있는데 환불 가능한가요?</span>
+                            <span class="inquiry_view_img"><img src="./img/icon/file.svg" alt="이미지">제품 이물질.png</span>
+                            <span class="inquiry_view_answer">
+                                <span class="inquiry_view_answer_top">
+                                    <span class="inquiry_view_answer_name">박영하 담당자</span>
+                                    <span class="inquiry_view_answer_date">2025년 8월 23일</span>
+                                </span>
+                                <span class="inquiry_view_answer_sub">안녕하세요.
+담당자 박영하입니다.
+
+고객님께서 문의 주신 이물질은 인체에 무해하므로
+걱정하지마시고 섭취 가능하십니다.
+
+저희 Promise를 이용해주셔서 감사합니다.</span>
+                            </span>
+                        </span>
+                        <a href="./inquiry.html" class="inquiry_list_btn">목록으로</a>  
+                    </span>
+                </span>
+            </span>
+        </span>
+    </span>
+
+    
+</body>
+
+<script src="./js/index.js"></script>
+
+<script>
+    
+    $(".sub_page").click(function(){
+        $(".sub_page").removeClass("sub_page_on");
+        $(this).addClass("sub_page_on");
+    });
+</script>
+
+</html>

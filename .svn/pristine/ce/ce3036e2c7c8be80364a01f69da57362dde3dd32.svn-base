@@ -1,0 +1,64 @@
+package kr.or.ddit.aop;
+
+import org.aspectj.lang.JoinPoint;
+import org.aspectj.lang.annotation.AfterReturning;
+import org.aspectj.lang.annotation.Aspect;
+import org.aspectj.lang.annotation.Before;
+import org.aspectj.lang.reflect.CodeSignature;
+import org.springframework.stereotype.Component;
+
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+@Aspect
+@Component
+public class ServiceLoggingAspect {
+	
+	@Before("execution(* kr.or.ddit..service..*(..))")
+	public void logServiceMethodParams(JoinPoint joinPoint) {
+		try {
+			// 컨트롤러명
+			String className = joinPoint.getTarget().getClass().getSimpleName();
+			// 메서드명
+			String methodName = joinPoint.getSignature().getName();
+			// 파라미터명 배열
+			String[] paramNames = ((CodeSignature) joinPoint.getSignature()).getParameterNames();
+			// 파라미터 값 배열
+			Object[] paramValues = joinPoint.getArgs();
+			
+			StringBuilder sb = new StringBuilder("Parameters: ");
+			
+			for(int i = 0;i<paramNames.length;i++) {
+				sb.append(paramNames[i]).append("=").append(paramValues[i]);
+				if(i<paramNames.length -1) {
+					sb.append(", ");
+				}
+			}
+			if(sb.length() == 1) {
+				sb.append("Null");
+			}
+			log.debug("===========================================================");
+			log.debug("Service Aspect [Input] - "+ className +"."+ methodName +"()");
+			log.debug(sb.toString());
+			log.debug("===========================================================");
+		} catch(Exception e) {
+			log.error("Exception during logging service params",e);
+		}
+	}
+	@AfterReturning(pointcut = "execution(* kr.or.ddit..service..*(..))", returning="returnValue")
+	public void logServiceMethodReturnValue(JoinPoint joinPoint,Object returnValue) {
+		try {
+			// 컨트롤러명
+			String className = joinPoint.getTarget().getClass().getSimpleName();
+			// 메서드명
+			String methodName = joinPoint.getSignature().getName();
+
+			log.debug("===========================================================");
+			log.debug("Service Aspect [Output] - "+ className +"."+ methodName +"()");
+			log.debug("Return Value: "+returnValue.toString());
+			log.debug("===========================================================");
+		} catch(Exception e) {
+			log.error("Exception during logging service return value",e);
+		}
+	}
+}

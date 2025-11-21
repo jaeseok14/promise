@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.or.ddit.user.userMap.mapper.MapReportMapper">
+
+<insert id="insertReport" parameterType="kr.or.ddit.vo.SingoVO">
+  INSERT INTO STTEMNT_BBS (
+    STTEMNT_BBS_NO,
+    USER_NO,
+    STTEMNT_TY,
+    STTEMNT_RESN,
+    STTEMNT_CN,
+    STTEMNT_TRGET_NO,
+    CNFIRM_YN,
+    STTEMNT_DE
+  ) VALUES (
+    BBS_SINGO_SEQ.NEXTVAL,
+    #{userNo},
+    #{sttemntTy},
+    #{sttemntResn},
+    #{sttemntCn},
+    #{sttemntTrgetNo},
+    NVL(#{cnfirmYn,jdbcType=NUMERIC},0),
+    TO_CHAR(SYSDATE,'YYYYMMDD')
+  )
+</insert>
+
+
+</mapper>

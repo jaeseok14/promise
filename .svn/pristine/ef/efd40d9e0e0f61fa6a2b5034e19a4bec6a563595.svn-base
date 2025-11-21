@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.or.ddit.pharmacist.pharmacistinquiry.mapper.IPharmacistinquiryMapper">
+
+  <!-- 총 건수: 필요한 최소 조건만 사용 (예: 약사 문의만 본다면 bbs_ty='PHARM_INQ') -->
+	<select id="selectTotalRecord"
+	        parameterType="kr.or.ddit.vo.PaginationInfoVO"
+	        resultType="int">
+	  SELECT COUNT(*)
+	  FROM BBS 
+	  WHERE bbs_ty = '거래처문의'
+	  and bbs_wrter = #{userNo}  
+	</select>
+
+	<select id="detail" parameterType="int" resultType="kr.or.ddit.pharmacist.pharmacistinquiry.vo.PharmacistinquiryVO">
+		SELECT
+		     a.bbs_no        
+		    ,a.bbs_ty        
+		    ,a.bbs_sj        
+		    ,a.bbs_cn        
+		    ,a.bbs_wrter     
+		    ,TO_CHAR(a.bbs_writng_dt,'YYYY"년" MM"월" DD"일"') AS bbsWritngDt 
+		    ,a.bbs_rdcnt    
+		    ,a.bbs_sttus    
+		    ,a.bbs_yn
+			,SUBSTR(b.file_save_path, INSTR(file_save_path, '_', -1) + 1) AS fileSavePath
+			,c.ANSWER_WRTER
+		    ,c.ANSWER_WRITNG_DT
+		    ,c.ANSWER_CN
+            ,d.user_nm
+		FROM BBS a 
+		LEFT OUTER JOIN ATTACHFILE b 
+		    ON a.file_group_no = b.file_group_no
+		LEFT OUTER JOIN answer c 
+		    ON a.bbs_no = c.bbs_no
+        LEFT OUTER JOIN mber d
+            on c.ANSWER_WRTER=d.user_no
+		WHERE a.bbs_no = #{bbsNo}
+	</select>
+
+
+
+  <!-- 목록: 검색 없이 페이징 전용 -->
+  <select id="selectInquiryList"
+          parameterType="kr.or.ddit.vo.PaginationInfoVO"
+          resultType="kr.or.ddit.pharmacist.pharmacistinquiry.vo.PharmacistinquiryVO">
+    <include refid="CommonMapper.pagingHeader"/>
+      SELECT
+           bbs_no        
+          ,bbs_ty        
+          ,bbs_sj        
+          ,bbs_cn        
+          ,bbs_wrter     
+          ,TO_CHAR(bbs_writng_dt,'YYYY"년" MM"월" DD"일"') AS bbsWritngDt 
+          ,bbs_rdcnt    
+          ,bbs_sttus    
+          ,file_group_no
+          ,bbs_yn       
+      FROM BBS
+      WHERE bbs_ty = '거래처문의'
+	  and bbs_wrter = #{userNo}  
+      ORDER BY bbs_no DESC
+    <include refid="CommonMapper.pagingFooter"/>
+  </select>
+	
+	<insert id="insertBoard" parameterType="kr.or.ddit.pharmacist.pharmacistinquiry.vo.PharmacistinquiryVO" useGeneratedKeys="true">
+	<selectKey keyProperty="fileGroupNo" order="BEFORE" resultType="int">
+		select SEQ_FILE_GROUP_NO.nextval from dual
+	</selectKey>
+		insert into BBS
+		(
+		  bbs_no
+		 ,bbs_ty
+		 ,bbs_sj
+		 ,bbs_cn
+		 ,bbs_wrter
+		 ,file_group_no
+		)
+		VALUES
+		(
+		 SEQ_BBS.nextval
+		,'거래처문의'
+		,#{bbsSj}
+		,#{bbsCn}
+		,#{bbsWrter}
+		,#{fileGroupNo}
+		)
+	</insert>
+	
+	<insert id="insertFileBoard" parameterType="kr.or.ddit.pharmacist.pharmacistinquiry.vo.PharmacistinquiryVO">
+		INSERT INTO attachfile (
+		     file_group_no
+		    ,file_no
+		    ,file_nm
+		    ,file_save_path
+		) VALUES (
+		     #{fileGroupNo}
+		    ,SEQ_FILE_NO.nextval
+		    ,#{fileNm}
+		    ,#{fileSavePath}		
+		)
+	</insert>	
+	
+	
+	
+</mapper>

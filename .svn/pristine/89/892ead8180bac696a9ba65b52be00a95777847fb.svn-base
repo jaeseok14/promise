@@ -1,0 +1,18 @@
+package kr.or.ddit.pharmacist.pharmHomeChart.mapper;
+
+import java.util.List;
+
+import org.apache.ibatis.annotations.Mapper;
+
+import kr.or.ddit.vo.PharmOrderChartVO;
+
+@Mapper
+public interface IPharmHomeChartMapper {
+
+	// 사용자 번호를 이용하여 발주에 대한 데이터 가져오기
+	public List<PharmOrderChartVO> selectOrderChart(int userNo);
+
+	// 사용자 번호를 이용하여 결제 상태에 대한 데이터 가져오기
+	public List<PharmOrderChartVO> selectSetleData(int userNo);
+
+}

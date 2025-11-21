@@ -1,0 +1,22 @@
+package kr.or.ddit.pharmacist.pharmOrdering.controller;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+@Controller
+@RequestMapping("/pharmacist/ordering")
+public class PharmOrderingViewController {
+
+	@GetMapping("/management")
+	public String pharmOrderingManagement(Model model) {
+		model.addAttribute("activeMenu","ordering");
+		return "pharmacist/ordering/ordering_management";
+	}
+	@GetMapping("/write")
+	public String pharmOrderingWrite(Model model) {
+		model.addAttribute("activeMenu","ordering");
+		return "pharmacist/ordering/ordering_write";
+	}
+}

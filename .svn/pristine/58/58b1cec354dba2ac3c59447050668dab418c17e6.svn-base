@@ -1,0 +1,103 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
+<!DOCTYPE html>
+<html>
+
+	 <!-- head태그 -->
+	<%@include file="/WEB-INF/views/adminModule/head.jsp" %>
+
+<body>
+
+    <span class="wrap">
+               		<!-- menu(header) -->
+        <%@include file="/WEB-INF/views/adminModule/header.jsp" %>
+
+
+
+
+
+
+        <!-- section -->
+        <span class="section_wrap">
+            <span class="section_title_wrap">
+                <span class="section_title">관리자회원 추가</span> 
+                <span class="section_btn_wrap">
+                    <button type="button" class="retire_btn">퇴사</button>
+                    <button type="button" class="del_btn">삭제</button>
+                    <button type="button" class="add_btn">저장</button>
+                </span>
+            </span>
+            
+            <span class="section_info_wrap">
+                <span class="drug_info_wrap">
+                    <span class="drug_info_top">
+                        <span class="drug_info_code">관리자코드 : 123123</span>
+                        <span class="drug_info_date_wrap">
+                            <span class="drug_info_date info_date_start">입사일 : 2023년 7월 25일</span>
+                            <span class="drug_info_date info_date_end">퇴사일 : 2025년 7월 25일</span>
+                        </span>
+                    </span>
+
+                    <span class="input_container adm_mem_container">
+                        <span class="input_con">
+                            <span class="input_con_name">아이디</span>
+                            <span class="input_con_sub"><input type="text" placeholder="아이디" value="p123i"></span>
+                        </span>
+                        <span class="input_con">
+                            <span class="input_con_name">비밀번호</span>
+                            <span class="input_con_sub"><input type="password" placeholder="비밀번호" value="adm1234"></span>
+                        </span>
+                        <span class="input_con">
+                            <span class="input_con_name">이름</span>
+                            <span class="input_con_sub"><input type="text" placeholder="이름" value="박나나"></span>
+                        </span>
+                        <span class="input_con">
+                            <span class="input_con_name">연락처</span>
+                            <span class="input_con_sub"><input type="text" placeholder="연락처" value="010-1454-5645"></span>
+                        </span>
+                        <span class="input_con">
+                            <span class="input_con_name">이메일</span>
+                            <span class="input_con_sub"><input type="text" placeholder="이메일" value="nana@naver.com"></span>
+                        </span>                         
+                        <span class="input_con">
+                            <span class="input_con_name">소속</span>
+                            <span class="input_con_sub">
+                                <span class="input_con_select_wrap">
+                                    <span class="input_con_select">영업부 <img src="${pageContext.request.contextPath}/resources/admin/img/icon/toggle_arrow.svg" alt="선택하기"></span>
+                                    <span class="input_con_option_wrap">
+                                        <span class="input_con_option">영업부</span>
+                                        <span class="input_con_option">마케팅부</span>
+                                        <span class="input_con_option">관리부</span>
+                                    </span>
+                                </span>
+                            </span>
+                        </span>
+                        <!-- <span class="input_con">
+                            <span class="input_con_name">직급</span>
+                            <span class="input_con_sub"><input type="text" placeholder="직급"></span>
+                        </span> -->
+                    </span>
+                </span>
+            </span>
+        </span>
+    </span>
+
+</body>
+<script>
+
+    // 옵션 목록 열기/닫기
+    $(".input_con_select").click(function() {
+        $(".input_con_option_wrap").slideToggle();
+    });
+
+    // 옵션 클릭 시 텍스트 반영 + 목록 닫기
+    $(".input_con_option").click(function() {
+        var selectedText = $(this).text(); // 클릭한 옵션의 텍스트
+        $(".input_con_select").text(selectedText); // 선택된 텍스트로 변경
+        $(".input_con_option_wrap").slideUp(); // 옵션 목록 닫기
+    });
+
+</script>
+
+
+</html>

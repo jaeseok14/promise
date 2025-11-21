@@ -1,0 +1,23 @@
+package kr.or.ddit.admin.adminOrdering.mapper;
+
+import java.util.List;
+import java.util.Map;
+
+import org.apache.ibatis.annotations.Mapper;
+
+import kr.or.ddit.vo.BcncOrderDetailVO;
+import kr.or.ddit.vo.BcncOrderVO;
+import kr.or.ddit.vo.BcncSetleDetailVO;
+import kr.or.ddit.vo.PaginationInfoVO;
+@Mapper
+public interface IAdminOrderingMapper {
+
+	public int getTotalCount(Map param);
+
+	public List<BcncOrderVO> getBcncOrderList(PaginationInfoVO<BcncOrderVO> pagingVO);
+
+	public List<BcncOrderDetailVO> getBcncOrderDetailList(int bcncOrderNo);
+
+	public List<BcncSetleDetailVO> getBcncSetleDetailList(int bcncSetleNo);
+
+}

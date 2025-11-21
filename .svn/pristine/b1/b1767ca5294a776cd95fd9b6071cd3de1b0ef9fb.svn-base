@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.or.ddit.admin.adminHomeChart.mapper.IAdminHomeChartMapper">
+	
+	<select id="selectBcncCountChart" resultType="kr.or.ddit.admin.adminHomeChart.vo.AdminHomeChartVO">
+		SELECT BCNC_NM, COUNT(*) AS BCNC_COUNT
+  		  FROM (
+    			SELECT CASE
+            		   	WHEN REGEXP_LIKE(BCNC_ADRES, '^\s*(서울|서울특별시|서울시)')           THEN '서울'
+           				WHEN REGEXP_LIKE(BCNC_ADRES, '^\s*(부산|부산광역시|부산시)')            THEN '부산'
+           				WHEN REGEXP_LIKE(BCNC_ADRES, '^\s*(대구|대구광역시|대구시)')            THEN '대구'
+           				WHEN REGEXP_LIKE(BCNC_ADRES, '^\s*(인천|인천광역시|인천시)')            THEN '인천'
+           				WHEN REGEXP_LIKE(BCNC_ADRES, '^\s*(광주|광주광역시|광주시)')            THEN '광주'
+			           	WHEN REGEXP_LIKE(BCNC_ADRES, '^\s*(대전|대전광역시|대전시)')            THEN '대전'
+			           	WHEN REGEXP_LIKE(BCNC_ADRES, '^\s*(울산|울산광역시|울산시)')            THEN '울산'
+			           	WHEN REGEXP_LIKE(BCNC_ADRES, '^\s*(세종|세종특별자치시|세종시)')         THEN '세종'
+			           	WHEN REGEXP_LIKE(BCNC_ADRES, '^\s*(경기|경기도)')                      THEN '경기'
+			           	WHEN REGEXP_LIKE(BCNC_ADRES, '^\s*(강원|강원도|강원특별자치도)')         THEN '강원'
+			           	WHEN REGEXP_LIKE(BCNC_ADRES, '^\s*(충북|충청북도)')                    THEN '충북'
+			           	WHEN REGEXP_LIKE(BCNC_ADRES, '^\s*(충남|충청남도)')                    THEN '충남'
+			           	WHEN REGEXP_LIKE(BCNC_ADRES, '^\s*(전북|전라북도)')                    THEN '전북'
+			           	WHEN REGEXP_LIKE(BCNC_ADRES, '^\s*(전남|전라남도)')                    THEN '전남'
+			           	WHEN REGEXP_LIKE(BCNC_ADRES, '^\s*(경북|경상북도)')                    THEN '경북'
+			           	WHEN REGEXP_LIKE(BCNC_ADRES, '^\s*(경남|경상남도)')                    THEN '경남'
+			           	WHEN REGEXP_LIKE(BCNC_ADRES, '^\s*(제주|제주특별자치도|제주도)')         THEN '제주'
+           			   END AS BCNC_NM
+      		      FROM BCNC     
+  				)
+  		 GROUP BY BCNC_NM
+  		 ORDER BY CASE BCNC_NM
+           			WHEN '서울' THEN 1 WHEN '부산' THEN 2 WHEN '대구' THEN 3 WHEN '인천' THEN 4
+		           	WHEN '광주' THEN 5 WHEN '대전' THEN 6 WHEN '울산' THEN 7 WHEN '세종' THEN 8
+		           	WHEN '경기' THEN 9 WHEN '강원' THEN 10
+		           	WHEN '충북' THEN 11 WHEN '충남' THEN 12
+		           	WHEN '전북' THEN 13 WHEN '전남' THEN 14
+		           	WHEN '경북' THEN 15 WHEN '경남' THEN 16
+		           	WHEN '제주' THEN 17
+           			ELSE 99
+         		  END
+	</select>
+	
+	<select id="selectPriceChart" parameterType="int" resultType="kr.or.ddit.admin.adminHomeChart.vo.AdminHomeChartVO">
+		SELECT TO_CHAR(bsd.BCNC_SETLE_DT, 'YYYY') AS YEAR
+       		 , TO_NUMBER(TO_CHAR(bsd.BCNC_SETLE_DT, 'MM')) AS MONTH
+       		 , SUM(bsd.SETLE_PC) AS TOTAL_PRICE
+  		  FROM BCNC_ORDER bo
+ 		 INNER JOIN BCNC_SETLE bs ON(bo.BCNC_ORDER_NO = bs.BCNC_ORDER_NO)
+ 		 INNER JOIN BCNC_SETLE_DETAIL bsd ON(bs.BCNC_SETLE_NO = bsd.BCNC_SETLE_NO)
+ 		 WHERE BCNC_SETLE_MTHD != '후불결제'
+   		   AND BCNC_ORDER_STTUS NOT IN('요청','반려','취소')
+   		   AND TO_CHAR(bsd.BCNC_SETLE_DT, 'YYYY') = #{year}
+ 		 group by TO_CHAR(bsd.BCNC_SETLE_DT, 'YYYY'), TO_CHAR(bsd.BCNC_SETLE_DT, 'MM')
+ 		 ORDER BY MONTH
+	</select>
+	
+	<select id="selectPriceChartDay" parameterType="map" resultType="kr.or.ddit.admin.adminHomeChart.vo.AdminHomeChartVO">
+		SELECT TO_CHAR(bsd.BCNC_SETLE_DT, 'YYYY') AS YEAR
+       		 , TO_NUMBER(TO_CHAR(bsd.BCNC_SETLE_DT, 'MM')) AS MONTH
+       		 , TO_NUMBER(TO_CHAR(bsd.BCNC_SETLE_DT, 'DD')) AS DAY
+       		 , SUM(bsd.SETLE_PC) AS TOTAL_PRICE
+  		  FROM BCNC_ORDER bo
+ 		 INNER JOIN BCNC_SETLE bs ON(bo.BCNC_ORDER_NO = bs.BCNC_ORDER_NO)
+ 		 INNER JOIN BCNC_SETLE_DETAIL bsd ON(bs.BCNC_SETLE_NO = bsd.BCNC_SETLE_NO)
+ 		 WHERE BCNC_SETLE_MTHD != '후불결제'
+   		   AND BCNC_ORDER_STTUS NOT IN('요청','반려','취소')
+   		   AND TO_CHAR(bsd.BCNC_SETLE_DT, 'YYYY') = #{year}
+   		   <if test="month != 100">
+   		   AND TO_CHAR(bsd.BCNC_SETLE_DT, 'MM') = #{month}
+   		   </if>
+ 		 group by TO_CHAR(bsd.BCNC_SETLE_DT, 'YYYY'), TO_CHAR(bsd.BCNC_SETLE_DT, 'MM'), TO_NUMBER(TO_CHAR(bsd.BCNC_SETLE_DT, 'DD'))
+ 		 ORDER BY DAY
+	</select>
+	
+	<select id="selectDrugCountHtfsChart" resultType="int">
+		SELECT COUNT(HTFS_STTEMNT_NO)
+  FROM HTFS ht
+ INNER JOIN PRDUCT pr ON(ht.PRDUCT_NO = pr.PRDUCT_NO)
+ WHERE PRDUCT_DELETE_YN = 'N'
+	</select>
+	
+	<select id="selectDrugCountMdcinNomalChart">
+		SELECT COUNT(MDCIN_SN)
+ 		  FROM MDCIN md
+ 		 INNER JOIN PRDUCT pr ON(md.PRDUCT_NO = pr.PRDUCT_NO)
+ 		 INNER JOIN SCLAS sl ON(md.SCLAS_NO = sl.SCLAS_NO)
+ 		 WHERE PRDUCT_DELETE_YN = 'N'
+   		   AND MLSFC_NO = '1'
+	</select>
+	
+	<select id="selectDrugCountMdcinMajorChart">
+		SELECT COUNT(MDCIN_SN)
+  		  FROM MDCIN md
+ 		 INNER JOIN PRDUCT pr ON(md.PRDUCT_NO = pr.PRDUCT_NO)
+ 		 INNER JOIN SCLAS sl ON(md.SCLAS_NO = sl.SCLAS_NO)
+ 		 WHERE PRDUCT_DELETE_YN = 'N'
+   		  AND MLSFC_NO = '2'
+	</select>
+	
+	<select id="selectOrderList" resultType="kr.or.ddit.vo.AdminOrderVO">
+		SELECT mb.USER_NM
+			 
+     	     , MAX(pr.PRDUCT_NM) KEEP (DENSE_RANK FIRST ORDER BY uoi.USER_ORDER_ITEM_NO) 
+         					|| CASE 
+          		  			   WHEN COUNT(DISTINCT uoi.PRDUCT_NO) > 1 
+               				   THEN ' 외 ' || (COUNT(DISTINCT uoi.PRDUCT_NO) - 1) || '건'
+           	   				ELSE ''
+        	    			END AS PRDUCT_NM
+     		 , TO_CHAR(uo.USER_ORDER_DT, 'YYYY-MM-DD') AS USER_ORDER_DT                       
+  		  FROM USER_ORDER uo
+ 		 INNER JOIN USER_ORDER_ITEM uoi ON(uo.USER_ORDER_NO = uoi.USER_ORDER_NO)
+ 		 INNER JOIN MBER mb ON(mb.USER_NO = uo.USER_NO)
+ 		 INNER JOIN PRDUCT pr ON(pr.PRDUCT_NO = uoi.PRDUCT_NO) 
+ 		 WHERE USER_ORDER_STTUS = '주문완료'
+ 		 group by mb.USER_NM, TO_CHAR(uo.USER_ORDER_DT, 'YYYY-MM-DD') 
+ 		 ORDER BY USER_ORDER_DT desc
+	</select>
+	
+	<select id="selectOrderCnt" resultType="int">	
+		SELECT COUNT(T.PRDUCT_NM_CNT)
+  		  FROM (
+		        SELECT (MAX(pr.PRDUCT_NM) KEEP (DENSE_RANK FIRST ORDER BY uoi.USER_ORDER_ITEM_NO) 
+         					 			|| CASE 
+          		  			   				WHEN COUNT(DISTINCT uoi.PRDUCT_NO) > 1 
+               				   				THEN ' 외 ' || (COUNT(DISTINCT uoi.PRDUCT_NO) - 1) || '건'
+           	   							   	ELSE ''
+        	    						   END
+                        )AS PRDUCT_NM_CNT                  
+  		  		  FROM USER_ORDER uo
+ 		 		 INNER JOIN USER_ORDER_ITEM uoi ON(uo.USER_ORDER_NO = uoi.USER_ORDER_NO)
+ 		 		 INNER JOIN PRDUCT pr ON(pr.PRDUCT_NO = uoi.PRDUCT_NO) 
+ 		 		 WHERE uo.USER_ORDER_STTUS = '주문완료' ) T
+	</select>
+	
+	<select id="selectBcncOrderList" resultType="kr.or.ddit.vo.BcncOrderVO">
+		SELECT bc.BCNC_PARMACST_NM
+     		 , bc.BCNC_NM
+     		 , TO_CHAR(bo.BCNC_ORDER_DT, 'YYYY-MM-DD') AS BCNC_ORDER_DT_STR                       
+   		  FROM BCNC_ORDER bo
+ 		 INNER JOIN BCNC bc ON(bo.BCNC_NO = bc.BCNC_NO)
+  		 WHERE bo.BCNC_ORDER_STTUS = '요청'
+  		 ORDER BY bo.BCNC_ORDER_DT desc 
+	</select>
+	
+	<select id="selectBcncOrderCnt" resultType="int">
+		SELECT COUNT(bc.BCNC_PARMACST_NM)                  
+  		  FROM BCNC_ORDER bo
+ 		 INNER JOIN BCNC bc ON(bo.BCNC_NO = bc.BCNC_NO)
+ 		 WHERE bo.BCNC_ORDER_STTUS = '요청'
+	</select>
+	
+	<select id="selectBoardMajorList" resultType="kr.or.ddit.vo.BoardVO">
+		SELECT USER_NM AS BBS_WRITER_NM, TO_CHAR(BBS_WRITNG_DT, 'YYY-MM-DD') AS BBS_WRITNG_DT
+  		  FROM BBS bs
+ 		 INNER JOIN MBER mb ON(bs.BBS_WRTER = mb.USER_NO) 
+ 		 WHERE BBS_TY = '거래처문의'
+	</select>
+	
+	<select id="selectBoardMajorCnt" resultType="int">
+		SELECT COUNT(USER_NM) AS BBS_WRITER_CNT
+  		  FROM BBS bs
+ 		 INNER JOIN MBER mb ON(bs.BBS_WRTER = mb.USER_NO) 
+ 		 WHERE BBS_TY = '거래처문의'
+	</select>
+	
+	<select id="selectBoardNomalList" resultType="kr.or.ddit.vo.BoardVO">
+		SELECT USER_NM AS BBS_WRITER_NM, TO_CHAR(BBS_WRITNG_DT, 'YYY-MM-DD') AS BBS_WRITNG_DT
+  		  FROM BBS bs
+ 		 INNER JOIN MBER mb ON(bs.BBS_WRTER = mb.USER_NO) 
+ 		 WHERE BBS_TY = '일반문의'
+	</select>
+	
+	<select id="selectBoardNomalCnt" resultType="int">
+		SELECT COUNT(USER_NM) AS BBS_WRITER_CNT
+  		  FROM BBS bs
+ 		 INNER JOIN MBER mb ON(bs.BBS_WRTER = mb.USER_NO) 
+ 		 WHERE BBS_TY = '일반문의'
+	</select>
+	
+	<select id="selectStteList" resultType="kr.or.ddit.admin.adminHomeChart.vo.SttemntBbsVO">
+		SELECT mb.USER_NM, TO_CHAR(TO_DATE(sb.STTEMNT_DE), 'YYYY-MM-DD') AS STTEMNT_DE
+  		  FROM STTEMNT_BBS sb
+ 		 INNER JOIN MBER mb ON(sb.USER_NO = mb.USER_NO) 
+	</select>
+	
+	<select id="selectSttelCnt" resultType="int">
+		SELECT COUNT(mb.USER_NM) AS USER_NM_CNT
+  		  FROM STTEMNT_BBS sb
+ 		 INNER JOIN MBER mb ON(sb.USER_NO = mb.USER_NO)
+	</select>
+	
+</mapper>

@@ -1,0 +1,37 @@
+function slideToggle(element) {
+    function animation() {
+        const now = (performance.now() - startTime) / time,
+            progress = transition(now);
+
+        1 > now
+            ? (
+                window.requestAnimationFrame(animation),
+                element.style.height = `${from + (to - from) * progress}px`
+            )
+            : (
+                element.style.height = `${to}px`
+            )
+    }
+    const status = element.dataset.expand ? element.dataset.expand === "1" : element.offsetHeight;
+    const from = element.offsetHeight;
+    let to = 0;
+
+    status
+        ? (
+            element.dataset.expand = 0
+        )
+        : (
+            element.dataset.expand = 1,
+            element.style.height = "auto",
+            to = element.offsetHeight,
+            element.style.height = 0,
+            void element.offsetHeight
+        );
+
+    const time = 300,
+        transition = number => {
+            return -.5 * (Math.cos(Math.PI * number) - 1)
+        },
+        startTime = performance.now();
+    animation()
+}

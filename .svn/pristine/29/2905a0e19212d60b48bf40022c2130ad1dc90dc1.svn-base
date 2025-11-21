@@ -1,0 +1,20 @@
+package kr.or.ddit.pharmacist.pharmHome.controller;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+@Controller
+@RequestMapping("/pharmacist")
+public class PharmHomeController {
+	
+	@GetMapping("/home")
+	public String home(Model model){
+		model.addAttribute("activeMenu","home");
+		return "pharmacist/home/home";
+	}
+}

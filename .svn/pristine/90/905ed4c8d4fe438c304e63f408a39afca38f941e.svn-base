@@ -1,0 +1,139 @@
+// 발주 목록 데이터를 받아 출력하는 함수
+function renderBcncOrderList(result) {
+    const orderingArea = document.querySelector("#orderingArea");
+    orderingArea.innerHTML = "";
+    console.log("result : ", result);
+    /* result : Map{
+            dataList: [
+                bcncOrderVO:{
+                    bcncOrderNo;  발주번호 , 1
+                    bcncOrderDt; /* 발주일시,
+                    bcncOrderSttus; /* 발주상태,
+                    bcncNo,
+                    atmcOrderNo,
+                    bcncVO :{
+                        bcncNm; /* 거래처명,
+                        bcncParmacstNm; /* 약사명
+                    },
+                    bcncOrderDetailList: [
+                        bcncOrderDetailVO:{
+                            bcncOrderQy; /* 발주수량 ,
+                            prdlstSlePc; /* 판매가, 1000
+                            prductNo, 2601
+                            prductNm
+                        }
+                    ],
+                    bcncSetleVO : {
+                        bcncSetleDetailList:[
+                            bcncSelteDetailVO:{
+                                bcncSetleMthd; /* 결제방식,
+                                setlePc; /* 결제금액,
+                            }
+                        ]
+                    },
+                }
+            ],
+            status: "success",
+            pagingHtml: "",
+        }
+         */
+    if (result.dataList && Array.isArray(result.dataList)) {
+        result.dataList.forEach(item => {
+            // item : bcncOrderVO
+            let sumQy = 0;
+            let sumPrice = 0;
+            let usedPoints = 0;
+            let prductNms = []; // 타이레놀 외 15정?
+            let setleMthd = "";
+            if (item.bcncOrderDetailList && Array.isArray(item.bcncOrderDetailList)) {
+                // 발주 상세 정보
+                item.bcncOrderDetailList.forEach(orderDetail => {
+                    prductNms.push(orderDetail.prductNm);
+                    sumQy += orderDetail.bcncOrderQy;
+                    sumPrice += orderDetail.bcncOrderQy * orderDetail.prdlstSlePc;
+                });
+            }
+            if (item.bcncSetleVO) {
+                if (item.bcncSetleVO.bcncSetleDetailList && Array.isArray(item.bcncSetleVO.bcncSetleDetailList)) {
+                    // 결제 정보
+                    item.bcncSetleVO.bcncSetleDetailList.forEach(bcncSetleDetail => {
+                        console.log("item.bcncSetleVO.bcncSetleDetailList.bcncSetleDetail : ", bcncSetleDetail);
+                        console.log("결제방식 : ", bcncSetleDetail.bcncSetleMthd);
+                        if (bcncSetleDetail.bcncSetleMthd == '포인트결제') {
+                            console.log("bcncSetleDetail.bcncSetleMthod : ", bcncSetleDetail.bcncSetleMthd);
+                            usedPoints = bcncSetleDetail.setlePc;
+                            setleMthd = bcncSetleDetail.bcncSetleMthd;
+                        } else {
+                            console.log("bcncSetleDetail.bcncSetleMthod : ", bcncSetleDetail.bcncSetleMthd);
+                            setleMthd = bcncSetleDetail.bcncSetleMthd;
+                        }
+                    })
+                }
+                if (!setleMthd) {
+                    setleMthd = "후불결제";
+                }
+            }
+            const totalQy = sumQy.toLocaleString();
+            const totalPrice = sumPrice.toLocaleString(); // 3자리마다 , 추가?
+            const totalPoint = usedPoints.toLocaleString();
+            const bcncOrderDe = item.bcncOrderDt.substring(0, 10);
+            const orderStateNo = item.bcncOrderSttus == '요청' ? 1
+                : item.bcncOrderSttus == '취소' ? 2
+                    : item.bcncOrderSttus == '반려' ? 3
+                        : 4; // 승인
+            const row = `
+            <tr>
+                <td class="td_check"><input type="checkbox"></td>
+                <td class="td_wholePrice">${item.bcncOrderNo}</td>
+                <td class="td_brand">${item.bcncVO.bcncNm}</td>
+                <td class="td_orderer">${item.bcncVO.bcncParmacstNm}</td>
+                <td class="td_name td_name_left">
+                    ${prductNms.length <= 1 ? prductNms[0] : (prductNms[0] + ' 외 ' + (prductNms.length - 1) + '제품')}
+                    <input type="hidden" value="${prductNms}" class="prduct_nm_list"/>
+                </td>
+                <td class="td_price">${totalQy}</td>
+                <td class="td_price">${totalPrice}</td>
+                <td class="td_type">${setleMthd}</td>
+                <td class="td_price">${totalPoint}</td>
+                <td class="td_date">${bcncOrderDe}</td>
+                <td class="td_state"><span class="order_state${orderStateNo}">${item.bcncOrderSttus}</span></td>
+                <td class="td_view">
+                    <button type="button" class="detailBtn" data-bcnc-order-no="${item.bcncOrderNo}">
+                        <img src="${contextPath}/resources/admin/img/icon/search.svg" alt="상세보기">
+                    </button>
+                </td>
+            </tr>
+        `;
+            orderingArea.insertAdjacentHTML('beforeend', row);
+        });
+    } else {
+        const noDataRow = `
+            <tr>
+                <td colspan="12" class="">${result}</td>
+            </tr>
+        `;
+        orderingArea.insertAdjacentHTML('beforeend', noDataRow);
+    }
+}
+/* 렌더링 html 예시
+    <tr>
+         <td class="td_check td_check_all"><input type="checkbox"></td>
+         <td class="td_wholePrice">발주번호</td>
+         <td class="td_brand">거래처명</td> 발주관리 VO - bcncNm
+         <td class="td_orderer">대표자명</td> 발주관리 VO - bcncPharmacstNm
+         <td class="td_name">주문제품</td> 발주관리 VO - List<발주상세관리VO> - 제품VO - prductNm
+         <td class="td_price">총 주문수량</td> 
+         <td class="td_price">총 금액</td>
+         <td class="td_type">결제방식</td>
+         <td class="td_price">포인트사용</td>
+         <td class="td_date">발주일자</td>
+         <td class="td_state">상태</td>
+         <td class="td_view">상세보기</td>
+     </tr>
+    */
+
+function renderPagingHtml(pagingHtml) {
+    const pagingArea = document.querySelector("#pagingArea");
+    pagingArea.innerHTML = pagingHtml;
+}
+

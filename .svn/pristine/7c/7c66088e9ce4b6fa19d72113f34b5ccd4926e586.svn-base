@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.or.ddit.pharmacist.pharmChart.mapper.IPharmChartMapper">
+	
+	<select id="selectPharmChartVOList" parameterType="map" resultType="kr.or.ddit.vo.PharmChartVO">
+	
+		SELECT /*kr.or.ddit.pharmacist.pharmChart.mapper.IPharmChartMapper.selectPharmChartVOList*/
+			   NVL(pr.PRDUCT_NM, '') AS PRDUCT_NM
+			 , NVL(SUM(bod.BCNC_ORDER_QY),0) AS QTY
+  		  FROM BCNC bc
+ 		 INNER JOIN BCNC_ORDER bo ON(bc.BCNC_NO = bo.BCNC_NO)
+ 		 INNER JOIN BCNC_ORDER_DETAIL bod ON(bo.BCNC_ORDER_NO = bod.BCNC_ORDER_NO)
+ 		 INNER JOIN PRDUCT pr ON(bod.PRDUCT_NO = pr.PRDUCT_NO)
+ 		 WHERE bc.BCNC_NO = (SELECT BCNC_NO
+                       		   FROM BCNC
+                      		  WHERE USER_NO = #{userNo})
+           AND bo.BCNC_ORDER_STTUS = '승인'           		  
+           <if test="year != null">
+           AND TO_CHAR(bo.BCNC_ORDER_DT, 'YYYY') = #{year}
+           </if>           		  
+           <if test="month != null">
+           AND TO_CHAR(bo.BCNC_ORDER_DT, 'MM') = #{month}
+           </if>           		  
+ 		 GROUP BY pr.PRDUCT_NM
+ 		 ORDER BY QTY DESC
+		
+	</select>
+	
+	<select id="selectPharmChartTotal" parameterType="map" resultType="Integer">
+		SELECT SUM(A.QTY)
+  		  FROM (
+        		SELECT NVL(SUM(bod.BCNC_ORDER_QY),0) AS QTY
+          		  FROM BCNC bc
+         		 INNER JOIN BCNC_ORDER bo ON(bc.BCNC_NO = bo.BCNC_NO)
+         		 INNER JOIN BCNC_ORDER_DETAIL bod ON(bo.BCNC_ORDER_NO = bod.BCNC_ORDER_NO)
+         		 INNER JOIN PRDUCT pr ON(bod.PRDUCT_NO = pr.PRDUCT_NO)
+         		 WHERE bc.BCNC_NO = (SELECT BCNC_NO
+                               		   FROM BCNC
+                             		  WHERE USER_NO = #{userNo})
+                   AND bo.BCNC_ORDER_STTUS = '승인'
+                   <if test="year != null">
+           		   AND TO_CHAR(bo.BCNC_ORDER_DT, 'YYYY') = #{year}
+           	       </if>           		  
+           		   <if test="month != null">
+           		   AND TO_CHAR(bo.BCNC_ORDER_DT, 'MM') = #{month}
+           		   </if>          		  
+         		) A
+	</select>
+	
+</mapper>

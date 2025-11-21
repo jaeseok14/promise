@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.or.ddit.pharmacist.pharmOrdering.mapper.IPharmOrderingMapper">
+	<select id="getPrductList" parameterType="string" resultType="kr.or.ddit.vo.PrductVO">
+		SELECT /*kr.or.ddit.pharmacist.pharmOrdering.mapper.IPharmOrderingMapper.getPrductList*/
+			p.prduct_no
+			, prduct_nm
+			, prduct_makr
+			, prduct_sle_pc
+			, mdcin_sn
+			, mdcin_order_mxmm_qy
+			, sum(invntry_qy) total_qy
+		FROM prduct p
+		INNER JOIN mdcin m ON (m.prduct_no = p.prduct_no)
+		INNER JOIN invntry i ON (i.prduct_no = p.prduct_no)
+		WHERE prduct_nm LIKE '%'||#{prductNm}||'%'
+		GROUP BY p.prduct_no,prduct_nm,prduct_makr,prduct_sle_pc,mdcin_sn,mdcin_order_mxmm_qy
+	</select>
+	<insert id="insertAtmcOrder" parameterType="kr.or.ddit.vo.AtmcOrderVO">
+		<selectKey resultType="int" keyProperty="atmcOrderNo" order="BEFORE">
+	    	SELECT seq_atmc_order.NEXTVAL FROM DUAL
+		</selectKey>
+		
+		INSERT /* kr.or.ddit.pharmacist.pharmOrdering.mapper.IPharmOrderingMapper.insertAtmcOrder */
+		INTO atmc_order (
+		    atmc_order_no
+		    , bcnc_no
+		    , atmc_order_dt
+		    , atmc_order_begin_de
+		    , atmc_order_yn
+		) VALUES (
+		    #{atmcOrderNo}
+		    , #{bcncNo}
+		    , to_char(sysdate,'YYYYMMDD')
+		    , #{atmcOrderBeginDe}
+		    , 'Y'
+		)
+	</insert>
+	<insert id="insertSingleBcncOrder" parameterType="kr.or.ddit.vo.BcncOrderVO">
+		<selectKey resultType="int" keyProperty="bcncOrderNo" order="BEFORE">
+		    SELECT seq_bcnc_order.NEXTVAL FROM DUAL
+		</selectKey>
+		
+		INSERT /* kr.or.ddit.pharmacist.pharmOrdering.mapper.IPharmOrderingMapper.insertSingleBcncOrder */
+		INTO bcnc_order (
+		    bcnc_order_no
+		    , bcnc_order_dt
+		    , bcnc_order_sttus
+		    , bcnc_order_requst_cn
+		    , setle_totamt
+		    , setle_sttus
+		    , bcnc_no
+		) VALUES (
+		    #{bcncOrderNo}
+		    , sysdate
+		    , #{bcncOrderSttus}
+		    , #{bcncOrderRequstCn}
+		    , #{setleTotamt}
+		    , #{setleSttus}
+		    , #{bcncNo}
+		)
+	</insert>
+	<insert id="insertScheduledBcncOrder" parameterType="kr.or.ddit.vo.BcncOrderVO">
+		<selectKey resultType="int" keyProperty="bcncOrderNo" order="BEFORE">
+		    SELECT seq_bcnc_order.NEXTVAL FROM DUAL
+		</selectKey>
+		
+		INSERT /* kr.or.ddit.pharmacist.pharmOrdering.mapper.IPharmOrderingMapper.insertScheduledBcncOrder */
+		INTO bcnc_order (
+		    bcnc_order_no
+		    , bcnc_order_dt
+		    , bcnc_order_sttus
+		    , bcnc_order_requst_cn
+		    , setle_totamt
+		    , setle_sttus
+		    , bcnc_no
+		    , atmc_order_no
+		) VALUES (
+		    #{bcncOrderNo}
+		    , sysdate
+		    , #{bcncOrderSttus}
+		    , #{bcncOrderRequstCn}
+		    , #{setleTotamt}
+		    , #{setleSttus}
+		    , #{bcncNo}
+		    , #{atmcOrderNo}
+		)
+	</insert>
+	<insert id="insertBcncOrderDetail" parameterType="kr.or.ddit.vo.BcncOrderDetailVO">
+		<selectKey resultType="int" keyProperty="bcncOrderDetailNo" order="BEFORE">
+		    SELECT seq_bcnc_order_detail.NEXTVAL FROM DUAL
+		</selectKey>
+		
+		INSERT /* kr.or.ddit.pharmacist.pharmOrdering.mapper.IPharmOrderingMapper.insertBcncOrderDetail */
+		INTO bcnc_order_detail (
+		    bcnc_order_detail_no
+		    , bcnc_order_qy
+<!-- 		    , prdlst_untpc -->
+		    , prdlst_sle_pc
+<!-- 		    , bcnc_order_rm -->
+		    , bcnc_order_no
+		    , prduct_no
+		) VALUES (
+		    #{bcncOrderDetailNo}
+		    , #{bcncOrderQy}
+<!-- 		    , #{prdlstUntpc} -->
+		    , #{prdlstSlePc}
+<!-- 		    , #{bcncOrderRm} -->
+		    , #{bcncOrderNo}
+		    , #{prductNo}
+		)
+	</insert>
+	<insert id="insertBcncSetle" parameterType="kr.or.ddit.vo.BcncSetleVO">
+		<selectKey resultType="int" keyProperty="bcncSetleNo" order="BEFORE">
+		    SELECT seq_bcnc_setle.NEXTVAL FROM DUAL
+		</selectKey>
+		
+		INSERT /* kr.or.ddit.pharmacist.pharmOrdering.mapper.IPharmOrderingMapper.insertBcncSetle */
+		INTO bcnc_setle (
+		    bcnc_setle_no
+		    , bcnc_setle_totamt
+		    , bcnc_regist_setle_dt
+		    , bcnc_setle_sttus
+		    , bcnc_order_no
+		    , bcnc_no
+		) VALUES (
+		    #{bcncSetleNo}
+		    , #{bcncSetleTotamt}
+		    , sysdate
+		    , #{bcncSetleSttus}
+		    , #{bcncOrderNo}
+		    , #{bcncNo}
+		)
+	</insert>
+	<insert id="insertBcncSetleDetail" parameterType="kr.or.ddit.vo.BcncSetleDetailVO">
+		<selectKey resultType="int" keyProperty="bcncSetleDetailNo" order="BEFORE">
+		    SELECT seq_bcnc_setle_detail.NEXTVAL FROM DUAL
+		</selectKey>
+		
+		INSERT /* kr.or.ddit.pharmacist.pharmOrdering.mapper.IPharmOrderingMapper.insertBcncSetleDetail */
+		INTO bcnc_setle_detail (
+		    bcnc_setle_detail_no
+		    , bcnc_setle_no
+		    , bcnc_setle_mthd
+		    , setle_pc
+		    , bcnc_setle_dt
+		) VALUES (
+		    #{bcncSetleDetailNo}
+		    , #{bcncSetleNo}
+		    , #{bcncSetleMthd}
+		    , #{setlePc}
+		    , sysdate
+		)
+	</insert>
+	<insert id="insertBcncPointDtls" parameterType="kr.or.ddit.vo.BcncPointDtlsVO">
+		<selectKey resultType="int" keyProperty="bcncPointDtlsNo" order="BEFORE">
+		    SELECT seq_bcnc_point_dtls.NEXTVAL FROM DUAL
+		</selectKey>
+		
+		INSERT /* kr.or.ddit.pharmacist.pharmOrdering.mapper.IPharmOrderingMapper.insertBcncPointDtls */
+		INTO bcnc_point_dtls (
+		    bcnc_point_dtls_no
+		    , bcnc_point_ty
+		    , bcnc_change_point
+		    , bcnc_point_change_dt
+<!-- 		    , bcnc_point_dtls_rm -->
+		    , bcnc_no
+		    , bcnc_order_no
+		) VALUES (
+		    #{bcncPointDtlsNo}
+		    , '차감'
+		    , -#{bcncChangePoint}
+		    , sysdate
+<!-- 		    , #{bcncPointDtlsRm} -->
+		    , #{bcncNo}
+		    , #{bcncOrderNo}
+		)
+	</insert>
+	<select id="selectBcncPoint" parameterType="kr.or.ddit.vo.BcncVO">
+		SELECT /* kr.or.ddit.pharmacist.pharmOrdering.mapper.IPharmOrderingMapper.selectBcncPoint */
+			bcnc_point
+		FROM bcnc
+		WHERE bcnc_no = #{bcncNo}
+	</select>
+	<update id="updateBcncPoint" parameterType="kr.or.ddit.vo.BcncVO">
+		UPDATE /* kr.or.ddit.pharmacist.pharmOrdering.mapper.IPharmOrderingMapper.updateBcncPoint */
+		    bcnc
+		SET
+		    bcnc_point = #{bcncPoint}
+		WHERE bcnc_no = #{bcncNo}
+	</update>
+	<insert id="insertUnclamtHist" parameterType="kr.or.ddit.vo.UnclamtHistVO">
+		<selectKey resultType="int" keyProperty="unclamtHistNo" order="BEFORE">
+		    SELECT seq_unclamt_hist.NEXTVAL FROM DUAL
+		</selectKey>
+		
+		INSERT /* kr.or.ddit.pharmacist.pharmOrdering.mapper.IPharmOrderingMapper.insertUnclamtHist */
+		INTO unclamt_hist (
+		    unclamt_hist_no
+		    , unclamt_hist_dt
+		    , unclamt_hist_ty
+		    , unclamt_change_amount
+<!-- 		    , unclamt_hist_rm -->
+		    , bcnc_no
+		    , bcnc_order_no
+		) VALUES (
+		    #{unclamtHistNo}
+		    , sysdate
+		    , '발주'
+		    , #{unclamtChangeAmount}
+<!-- 		    , #{unclamtHistRm} -->
+		    , #{bcncNo}
+		    , #{bcncOrderNo}
+		)
+	</insert>
+	
+	<select id="getBcncUnclamt">
+		SELECT /* kr.or.ddit.pharmacist.pharmOrdering.mapper.IPharmOrderingMapper.getBcncUnclamt */
+			bcnc_unclamt
+		FROM bcnc
+		WHERE bcnc_no = #{bcncNo}
+	</select>
+	
+	<update id="updateBcncUnclamt">
+		UPDATE /* kr.or.ddit.pharmacist.pharmOrdering.mapper.IPharmOrderingMapper.updateBcncUnclamt */
+			bcnc
+		SET
+			bcnc_unclamt = #{updatedBcncUnclamt}
+		WHERE bcnc_no = #{bcncNo}
+	</update>
+</mapper>

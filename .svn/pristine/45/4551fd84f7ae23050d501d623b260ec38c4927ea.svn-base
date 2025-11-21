@@ -1,0 +1,31 @@
+package kr.or.ddit.user.shop.service;
+
+import kr.or.ddit.user.shop.mapper.ProductMapper;
+import kr.or.ddit.user.shop.vo.ItemSummaryVO;
+import kr.or.ddit.user.shop.vo.ReviewBriefVO;
+
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Map;
+
+@Service
+public class ShopServiceImpl implements ShopService {
+
+    private final ProductMapper productMapper;
+    public ShopServiceImpl(ProductMapper productMapper){ this.productMapper = productMapper; }
+
+    @Override
+    public List<ItemSummaryVO> searchItems(Map<String, Object> param) {
+        return productMapper.searchItems(param);
+    }
+    
+    @Override
+    public ItemSummaryVO getItem(Map<String, Object> param) {
+        return productMapper.selectItem(param);
+    }
+    @Override
+    public List<ReviewBriefVO> getItemReviews(Map<String, Object> param) {
+        return productMapper.selectItemReviews(param);
+    }
+}

@@ -1,0 +1,100 @@
+package kr.or.ddit.admin.adminCalendar.controller;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.ResponseBody;
+
+import kr.or.ddit.admin.adminCalendar.service.IScheduleService;
+import kr.or.ddit.vo.ScheduleVO;
+import kr.or.ddit.security.vo.CustomUser;
+
+@Controller
+public class AdminScheduleController {
+
+	@Autowired
+	private IScheduleService service;
+
+	@GetMapping("/schedule.do")
+	public String schedulePage() {
+		return "schedule";
+	}
+
+	@ResponseBody
+	@GetMapping("/scheduleList.do")
+	public ResponseEntity<List<ScheduleVO>> scheduleList(@AuthenticationPrincipal CustomUser user ) {
+		if (user == null)
+			return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
+		Long userNo = (long) user.getMember().getUserNo();
+		List<ScheduleVO> list = service.selectScheduleList(userNo); 
+		return ResponseEntity.ok(list);
+	}
+
+	
+	@ResponseBody
+	@PostMapping("/admin/calendar/events")
+	public ResponseEntity<Map<String, Object>> create(@RequestBody Map<String, Object> payload,
+		@AuthenticationPrincipal CustomUser user) {
+
+		Long userNo = (long) user.getMember().getUserNo();
+	    payload.put("userNo", userNo);
+	    
+	    String schdulTy = (String) payload.get("schdulTy");
+	    payload.put("schdulTy", schdulTy);
+	    
+		Long id = service.insertEvent(payload);
+		System.out.println("payload = " + payload);
+		// 다시 읽어서 Map 변환 후 응답
+		ScheduleVO vo = service.selectById(id);
+		System.out.println(vo + "---------------------");
+		return new ResponseEntity<>(toCalendarMap(vo), HttpStatus.OK);
+	}
+
+	@ResponseBody
+	@PutMapping("/admin/calendar/events/{id}")
+	public ResponseEntity<Map<String, Object>> update(@PathVariable("id") Long id,
+			@RequestBody Map<String, Object> payload) {
+		service.updateEvent(id, payload);
+		ScheduleVO vo = service.selectById(id);
+		return new ResponseEntity<>(toCalendarMap(vo), HttpStatus.OK);
+	}
+
+	@ResponseBody
+	@DeleteMapping("/admin/calendar/events/{id}")
+	public ResponseEntity<Void> delete(@PathVariable("id") Long id) {
+		service.deleteEvent(id);
+		return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+	}
+
+	/** 공통 변환 메서드 */
+	private Map<String, Object> toCalendarMap(ScheduleVO vo) {
+		Map<String, Object> e = new HashMap<>();
+		e.put("id", vo.getSchdulSn());
+		e.put("title", vo.getSchdulNm());
+
+		if (vo.getBeginDt() != null) {
+			// LocalDateTime / Timestamp 모두 toString()이 ISO 비슷하게 나옴 (예: 2025-08-26T09:00)
+			e.put("start", vo.getBeginDt().toString());
+		}
+		if (vo.getClosDt() != null) {
+			e.put("end", vo.getClosDt().toString());
+		}
+		e.put("backgroundColor", vo.getSchdulColor());
+		e.put("content", vo.getSchdulCn());
+		e.put("schdulTy", vo.getSchdulTy());
+		return e;
+	}
+
+}

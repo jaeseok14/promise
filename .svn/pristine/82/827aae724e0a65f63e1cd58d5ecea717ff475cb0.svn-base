@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="kr.or.ddit.pharmacist.pharmacistPickup.mapper.PharmPickupMapper">
+
+  <!-- 목록(요약) 페이징용 resultMap (items 없음) -->
+  <resultMap id="pickupListMap" type="kr.or.ddit.vo.PickupVO">
+    <id     property="pickupNo"    column="pickup_no"/>
+    <result property="userNo"      column="user_no"/>
+    <result property="bcncNo"      column="bcnc_no"/>
+    <result property="pickupSttus" column="pickup_sttus"/>
+    
+    <!-- 문자열로 안전 포맷 -->
+    <result property="pickupTime"  column="pickup_time"/>
+
+    <result property="bcncNm"      column="bcnc_nm"/>
+    <result property="bcncAdres"   column="bcnc_adres"/>
+    <result property="bcncTelno"   column="bcnc_telno"/>
+
+    <result property="userMbtlnum" column="user_mbtlnum"/>
+    <result property="userNm"      column="user_nm"/>
+
+    <result property="pickupReqstDt" column="pickup_reqst_dt"/>
+
+    <!-- 요약 칼럼(첫 품목명/개수) -->
+    <result property="firstItemName" column="first_item_name"/>
+    <result property="itemCount"     column="item_cnt"/>
+  </resultMap>
+
+  <!-- 목록 카운트 -->
+  <select id="selectPickupPageCount" parameterType="map" resultType="int">
+    SELECT COUNT(*)
+    FROM pickup a
+    WHERE 1=1
+      <if test="bcncNo != null">
+        AND a.bcnc_no = #{bcncNo}
+      </if>
+      <if test="mode == 'NEW'">
+        AND SUBSTR(a.pickup_sttus,3) IN ('신청','접수','준비완료')
+      </if>
+      <if test="mode == 'FINISH'">
+        AND SUBSTR(a.pickup_sttus,3) NOT IN ('신청','접수','준비완료')
+        <if test="from != null and to != null and from != '' and to != ''">
+          AND TRUNC(a.pickup_time) BETWEEN TO_DATE(#{from},'YYYY-MM-DD') AND TO_DATE(#{to},'YYYY-MM-DD')
+        </if>
+      </if>
+  </select>
+
+  <!-- 목록(요약) 페이징 -->
+  <select id="selectPickupPageList" parameterType="map" resultMap="pickupListMap">
+    SELECT *
+    FROM (
+      SELECT z.*, ROWNUM rnum
+      FROM (
+        SELECT
+          a.pickup_no,
+          a.user_no,
+          a.bcnc_no,
+          SUBSTR(a.pickup_sttus,3) AS pickup_sttus,
+          TO_CHAR(a.pickup_time, 'HH24:MI') AS pickup_time,
+          b.bcnc_nm,
+          b.bcnc_adres,
+          b.bcnc_telno,
+          /* 요약용 첫 품목명/개수 */
+          (SELECT MIN(d.prduct_nm)
+             FROM pickup_item c JOIN prduct d ON d.prduct_no = c.prduct_no
+            WHERE c.pickup_no = a.pickup_no) AS first_item_name,
+          (SELECT COUNT(*)
+             FROM pickup_item c
+            WHERE c.pickup_no = a.pickup_no) AS item_cnt,
+          TO_CHAR(a.pickup_reqst_dt, 'YYYY-MM-DD HH24:MI') AS pickup_reqst_dt,
+          e.user_mbtlnum,
+          e.user_nm
+        FROM pickup a
+          JOIN bcnc  b ON b.bcnc_no  = a.bcnc_no
+          JOIN mber  e ON e.user_no   = a.user_no
+        WHERE 1=1
+          <if test="bcncNo != null">
+            AND a.bcnc_no = #{bcncNo}
+          </if>
+          <if test="mode == 'NEW'">
+            AND SUBSTR(a.pickup_sttus,3) IN ('신청','접수','준비완료')
+          </if>
+          <if test="mode == 'FINISH'">
+            AND SUBSTR(a.pickup_sttus,3) NOT IN ('신청','접수','준비완료')
+            <if test="from != null and to != null and from != '' and to != ''">
+              AND TRUNC(a.pickup_time) BETWEEN TO_DATE(#{from},'YYYY-MM-DD') AND TO_DATE(#{to},'YYYY-MM-DD')
+            </if>
+          </if>
+        ORDER BY a.pickup_time DESC, a.pickup_no DESC
+      ) z
+      WHERE ROWNUM &lt;= #{endRow}
+    )
+    WHERE rnum &gt;= #{startRow}
+  </select>
+
+  <!-- 상세 품목 조회 (행 클릭 시 AJAX) -->
+  <select id="selectPickupItems" parameterType="map" resultType="kr.or.ddit.vo.PickupVO$Item">
+    SELECT
+      c.pickup_item_no,
+      c.pickup_item_sttus,
+      d.prduct_no,
+      d.prduct_nm,
+      c.pickup_qy,
+      pcd.user_no,
+      pcd.pickup_cancl_resn
+    FROM pickup_item c
+    JOIN prduct d ON d.prduct_no = c.prduct_no
+    LEFT JOIN pickup_cancl_dtls pcd ON pcd.pickup_no = c.pickup_no
+    JOIN pickup a ON a.pickup_no = c.pickup_no
+    WHERE c.pickup_no = #{pickupNo}
+      <if test="bcncNo != null">
+        AND a.bcnc_no = #{bcncNo}
+      </if>
+    ORDER BY d.prduct_nm
+  </select>
+
+  <!-- 상태 업데이트 -->
+  <update id="updatePickupItemSttus" parameterType="map">
+    UPDATE pickup_item
+       SET pickup_item_sttus = #{pickupItemSttus}
+     WHERE pickup_item_no    = #{pickupItemNo}
+  </update>
+
+  <update id="updatePickupSttus" parameterType="map">
+    UPDATE pickup
+       SET pickup_sttus = #{pickupSttus}
+     WHERE pickup_no    = #{pickupNo}
+  </update>
+
+</mapper>

@@ -1,0 +1,347 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.or.ddit.pharmacist.pharmOrderingManager.mapper.IPharmOrderingManagerMapper">
+
+	<!-- 사용자번호에 해당하는 발주리스트 가져오기 -->
+	<select id="selectOrderingList" parameterType="map" resultType="kr.or.ddit.pharmacist.pharmOrderingManager.vo.PharmOrderingManagerVO">
+	select  /*kr.or.ddit.pharmacist.pharmOrderingManager.mapper.IPharmOrderingManagerMapper.selectOrderingList*/
+			b.*
+	from(
+    	select a.*, row_number() over (order by a.BCNC_ORDER_DT DESC) rnum
+    	from(
+		SELECT 
+			   bo.BCNC_ORDER_NO
+      		  ,MAX(pr.PRDUCT_NM) KEEP (DENSE_RANK FIRST ORDER BY bod.BCNC_ORDER_DETAIL_NO) 
+         					        || CASE 
+          		  			   		 	WHEN COUNT(DISTINCT bod.PRDUCT_NO) > 1 
+               				   			THEN ' 외 ' || (COUNT(DISTINCT bod.PRDUCT_NO) - 1) || '건'
+           	   							ELSE ''
+        	    					   END AS PRDUCT_NM
+      		  ,(SELECT SUM(BCNC_ORDER_QY)
+          		  FROM BCNC_ORDER bo2
+         		 INNER JOIN BCNC_ORDER_DETAIL bod ON(bo2.BCNC_ORDER_NO = bod.BCNC_ORDER_NO)
+         		 WHERE bo2.BCNC_ORDER_NO = bo.BCNC_ORDER_NO) AS TOTAL_QTY
+      		  ,MAX(bsd.BCNC_SETLE_MTHD) KEEP (DENSE_RANK FIRST ORDER BY bsd.BCNC_SETLE_DETAIL_NO) AS BCNC_SETLE_MTHD_FIRST
+      		  ,MAX(bsd.BCNC_SETLE_MTHD) KEEP (DENSE_RANK LAST ORDER BY bsd.BCNC_SETLE_DETAIL_NO) AS BCNC_SETLE_MTHD_SECOND
+      		  ,MAX(bsd.SETLE_PC) KEEP (DENSE_RANK FIRST ORDER BY bsd.BCNC_SETLE_DETAIL_NO) AS SETLE_PC_FIRST
+      		  ,MAX(bsd.SETLE_PC) KEEP (DENSE_RANK LAST ORDER BY bsd.BCNC_SETLE_DETAIL_NO) AS SETLE_PC_SECOND
+      		  ,TO_CHAR(bo.BCNC_ORDER_DT, 'YYYY-MM-DD') AS BCNC_ORDER_DT
+      		  ,bo.BCNC_ORDER_STTUS
+      		  ,dlv.DLVY_STTUS
+  		  FROM BCNC_ORDER bo 
+ 		 INNER JOIN BCNC_ORDER_DETAIL bod ON(bo.BCNC_ORDER_NO = bod.BCNC_ORDER_NO)
+ 		 INNER JOIN PRDUCT pr ON(bod.PRDUCT_NO = pr.PRDUCT_NO)
+ 		  LEFT JOIN DLIVY dlv ON(bo.BCNC_ORDER_NO = dlv.DLIVY_REQUST_NO)
+ 		 INNER JOIN BCNC_SETLE bs ON(bo.BCNC_ORDER_NO = bs.BCNC_ORDER_NO)
+ 		 INNER JOIN BCNC_SETLE_DETAIL bsd ON(bs.BCNC_SETLE_NO = bsd.BCNC_SETLE_NO)
+ 		 WHERE bo.BCNC_NO = (SELECT BCNC_NO
+                       		   FROM BCNC
+                      		  WHERE USER_NO = #{userNo})
+         <if test="bcncOrderSttus != null and bcncOrderSttus != '' and bcncOrderSttus != '전체'">
+           AND bo.BCNC_ORDER_STTUS = #{bcncOrderSttus}	
+         </if>
+         <if test="searchTimeStart != null and searchTimeStart != ''">
+           <![CDATA[
+           AND bo.BCNC_ORDER_DT >= TO_DATE(#{searchTimeStart},'YYYY"년 "MM"월 "DD"일"')
+           ]]>
+         </if>             		  
+         <if test="searchTimeEnd != null and searchTimeEnd != ''">
+           <![CDATA[
+           AND bo.BCNC_ORDER_DT < TO_DATE(#{searchTimeEnd},'YYYY"년 "MM"월 "DD"일"')+1
+           ]]>
+         </if>             		  
+ 		 GROUP BY bo.BCNC_ORDER_NO, bs.BCNC_SETLE_TOTAMT, bo.BCNC_ORDER_DT, bo.BCNC_ORDER_STTUS, dlv.DLVY_STTUS                  
+         ORDER BY bo.BCNC_ORDER_DT DESC
+         ) a
+    ) b  
+    <![CDATA[
+    where b.rnum >= #{paInfoVO.startRow} and b.rnum <= #{paInfoVO.endRow}
+    ]]>
+	</select>
+
+	<!-- 사용자 번호를 사용하여 발주 리스트의 갯수 가져오기  -->
+	<select id="selectOrderingListTotalCount" parameterType="map" resultType="int">
+		SELECT /*kr.or.ddit.pharmacist.pharmOrderingManager.mapper.IPharmOrderingManagerMapper.selectOrderingListTotalCount*/
+			   COUNT(BCNC_ORDER_NO)
+  		  FROM BCNC_ORDER
+ 		 WHERE BCNC_NO = (SELECT BCNC_NO
+                    		FROM BCNC
+                  		   WHERE USER_NO = #{userNo})
+         <if test="bcncOrderSttus != null and bcncOrderSttus != '' and bcncOrderSttus != '전체'">
+           AND BCNC_ORDER_STTUS = #{bcncOrderSttus}	
+         </if>
+         <if test="searchTimeStart != null and searchTimeStart != ''">
+           <![CDATA[
+           AND BCNC_ORDER_DT >= TO_DATE(#{searchTimeStart},'YYYY"년 "MM"월 "DD"일"')
+           ]]>
+         </if>             		  
+         <if test="searchTimeEnd != null and searchTimeEnd != ''">
+           <![CDATA[
+           AND bo.BCNC_ORDER_DT < TO_DATE(#{searchTimeEnd},'YYYY"년 "MM"월 "DD"일"')+1
+           ]]>
+         </if>              		   
+	</select>
+
+	<!-- 발주번호를 사용하여 발주 상세정보 가져오기 -->
+	<select id="selectPharmOrderingDetailVO" parameterType="int" resultType="kr.or.ddit.pharmacist.pharmOrderingManager.vo.PharmOrderingDetailVO">
+		SELECT /*kr.or.ddit.pharmacist.pharmOrderingManager.mapper.IPharmOrderingManagerMapper.selectPharmOrderingDetailVO*/
+			   bo.BCNC_ORDER_STTUS
+      		  ,pr.PRDUCT_NM
+      		  ,TO_CHAR(bo.BCNC_ORDER_DT, 'YYYY"년"MM"월"DD"일"') AS BCNC_ORDER_DT
+      		  ,bod.BCNC_ORDER_QY
+      		  ,SUM(bod.PRDLST_SLE_PC*bod.BCNC_ORDER_QY) AS SUM_PRICE
+      		  ,bo.ATMC_ORDER_NO
+      		  ,md.MDCIN_SN
+      		  ,bo.BCNC_ORDER_REQUST_CN
+      		  ,bo.BCNC_ORDER_RM
+      		  ,dlv.DLVY_STTUS
+      		  ,TO_CHAR(dlv.DLIVY_DT, 'YYYY"년"MM"월"DD"일"') AS DLIVY_DT
+      		  ,dlv.DLVY_INVC_NO
+  		  FROM BCNC_ORDER bo 
+ 		 INNER JOIN BCNC_ORDER_DETAIL bod ON(bo.BCNC_ORDER_NO = bod.BCNC_ORDER_NO)
+ 		 INNER JOIN PRDUCT pr ON(bod.PRDUCT_NO = pr.PRDUCT_NO)
+ 		 INNER JOIN MDCIN md ON(pr.PRDUCT_NO = md.PRDUCT_NO)
+ 		  LEFT JOIN DLIVY dlv ON(bo.BCNC_ORDER_NO = dlv.DLIVY_REQUST_NO) 
+ 		 WHERE bo.BCNC_ORDER_NO = #{bcncOrderNo}
+ 		 GROUP BY bo.BCNC_ORDER_STTUS, pr.PRDUCT_NM, bo.BCNC_ORDER_DT, bod.BCNC_ORDER_QY, bo.ATMC_ORDER_NO, 
+          		  md.MDCIN_SN, bo.BCNC_ORDER_REQUST_CN, bo.BCNC_ORDER_RM, dlv.DLVY_STTUS, dlv.DLIVY_DT, dlv.DLVY_INVC_NO
+	</select>
+
+	<!-- 발주번호를 사용하여 발주취소 정보 가져오기 -->
+	<select id="selectCancleData" parameterType="int" resultType="map">
+		SELECT /*kr.or.ddit.pharmacist.pharmOrderingManager.mapper.IPharmOrderingManagerMapper.selectCancleData*/
+			   BCNC_CANCL_RESN_SJ AS bcncCanclResnSj
+			 , BCNC_CANCL_RESN AS bcncCanclResn
+  		  FROM BCNC_ORDER_CANCL_DTLS 
+		 WHERE BCNC_ORDER_NO = #{bcncOrderNo}
+	</select>
+	
+	<!-- 발주번호를 사용하여 결제 정보 가져오기 -->
+	<select id="selectBcncSetleDetailVO" parameterType="int" resultType="kr.or.ddit.vo.BcncSetleDetailVO">
+		SELECT /*kr.or.ddit.pharmacist.pharmOrderingManager.mapper.IPharmOrderingManagerMapper.selectBcncSetleDetailVO*/
+			   bsd.BCNC_SETLE_MTHD
+     		 , bsd.SETLE_PC
+     		 , TO_CHAR(bsd.BCNC_SETLE_DT, 'YYYY"년"MM"월"DD"일"') AS BCNC_SETLE_DT
+  		  FROM BCNC_SETLE bs
+ 		 INNER JOIN BCNC_SETLE_DETAIL bsd ON(bs.BCNC_SETLE_NO = bsd.BCNC_SETLE_NO)
+ 		 WHERE BCNC_ORDER_NO = #{bcncOrderNo}
+ 		 ORDER BY bsd.BCNC_SETLE_MTHD
+	</select>
+
+	<!-- 자동발주 번호로 자동발주 시작일 가져오기 -->
+	<select id="selectAtmcOrderBeginDe" parameterType="int" resultType="String">
+		SELECT /*kr.or.ddit.pharmacist.pharmOrderingManager.mapper.IPharmOrderingManagerMapper.selectAtmcOrderBeginDe*/
+		       ATMC_ORDER_BEGIN_DE
+		  FROM ATMC_ORDER
+		 WHERE ATMC_ORDER_NO = #{atmcOrderNo}      
+	</select>
+
+	<!-- 발주번호를 사용하여 발주 취소하기 -->
+	<update id="updateOrderCancle" parameterType="map">
+		UPDATE /*kr.or.ddit.pharmacist.pharmOrderingManager.mapper.IPharmOrderingManagerMapper.updateOrderCancle*/
+			   BCNC_ORDER
+		   SET BCNC_ORDER_STTUS = '취소'
+		 WHERE BCNC_ORDER_NO = #{bcncOrderNo}  
+	</update>
+
+	<!-- 발주번호를 사용하여 발주 취소 내역 남기기 -->
+	<insert id="insertOrderCancle" parameterType="map">
+		INSERT INTO BCNC_ORDER_CANCL_DTLS(/*kr.or.ddit.pharmacist.pharmOrderingManager.mapper.IPharmOrderingManagerMapper.insertOrderCancle*/
+			BCNC_NO, BCNC_ORDER_NO, BCNC_CANCL_RESN_SJ, BCNC_CANCL_RESN 
+		)VALUES(
+			(SELECT BCNC_NO
+			   FROM BCNC
+			  WHERE USER_NO = #{userNo}), #{bcncOrderNo}, #{bcncCanclResnSj}, #{bcncCanclResn}
+		)
+	</insert>
+	
+	<!-- 발주번호를 사용하여 결제 정보 가져오기 -->
+	<select id="selectPharmOrderingCancleList" parameterType="map" resultType="kr.or.ddit.pharmacist.pharmOrderingManager.vo.PharmOrderingCancleVO">
+		SELECT /*kr.or.ddit.pharmacist.pharmOrderingManager.mapper.IPharmOrderingManagerMapper.selectPharmOrderingCancleList*/
+			   bsd.BCNC_SETLE_MTHD
+			  ,bsd.SETLE_PC
+  		  FROM BCNC_SETLE bs
+ 		 INNER JOIN BCNC_SETLE_DETAIL bsd ON(bs.BCNC_SETLE_NO = bsd.BCNC_SETLE_NO)
+ 		 WHERE bs.BCNC_ORDER_NO = #{bcncOrderNo}
+	</select>
+	<!-- 발주번호를 사용하여 해당 거래처 약국 포인트 변동 시키기 -->
+	<update id="updateBcncPoint" parameterType="map">
+		UPDATE /*kr.or.ddit.pharmacist.pharmOrderingManager.mapper.IPharmOrderingManagerMapper.updateBcncPoint*/
+			   BCNC 
+   	  	   SET BCNC_POINT = #{point}
+ 		 WHERE BCNC_NO = (SELECT BCNC_NO
+                    FROM BCNC
+                   WHERE USER_NO = #{userNo}) 
+	</update>
+	
+	<!-- 해당 거래처 약국 포인트 변동 이력 저장하기 -->
+	<insert id="insertPointHist" parameterType="map">
+		INSERT INTO BCNC_POINT_DTLS( /*kr.or.ddit.pharmacist.pharmOrderingManager.mapper.IPharmOrderingManagerMapper.insertPointHist*/
+      		BCNC_POINT_DTLS_NO
+      		, BCNC_POINT_TY
+      		, BCNC_CHANGE_POINT
+      		, BCNC_POINT_DTLS_RM
+      		, BCNC_NO
+      		, BCNC_ORDER_NO
+		)VALUES(
+    		SEQ_BCNC_POINT_DTLS.NEXTVAL
+    		, '환불'
+    		, #{point}
+    		, NULL
+    		, (SELECT BCNC_NO FROM BCNC WHERE USER_NO = #{userNo})
+    		, #{bcncOrderNo}
+		)
+	</insert>
+	
+	<!-- 사용자 번호로 해당하는 모든 발주건 갯수 구하기 -->
+	<select id="selectTotalOrder" parameterType="int" resultType="int">
+		SELECT /*kr.or.ddit.pharmacist.pharmOrderingManager.mapper.IPharmOrderingManagerMapper.selectTotalOrder*/
+			   COUNT(BCNC_ORDER_NO) AS totalOrder
+  		  FROM BCNC_ORDER
+ 		 WHERE BCNC_NO = (SELECT BCNC_NO
+			   		     	FROM BCNC
+			  		       WHERE USER_NO = #{userNo})
+	</select>
+	
+	<!-- 사용자 번호로 배송중인 발주건 갯수 구하기 -->
+	<select id="selectTotalNlving" parameterType="int" resultType="int">
+		SELECT /*kr.or.ddit.pharmacist.pharmOrderingManager.mapper.IPharmOrderingManagerMapper.selectTotalNlving*/
+			   COUNT(dlv.DLIVY_NO) AS totalNlving
+  		  FROM BCNC_ORDER bo
+ 		 INNER JOIN DLIVY dlv ON(bo.BCNC_ORDER_NO = dlv.DLIVY_REQUST_NO)
+ 		 WHERE bo.BCNC_NO = (SELECT BCNC_NO
+			   		     	   FROM BCNC
+			  		          WHERE USER_NO = #{userNo})
+  		   AND dlv.DLVY_STTUS = '배송중'   
+	</select>
+	
+	<!-- 사용자 번호로 미수금 금액 구하기 -->
+	<select id="selectMissPrice" parameterType="int" resultType="int">
+		SELECT /*kr.or.ddit.pharmacist.pharmOrderingManager.mapper.IPharmOrderingManagerMapper.selectMissPrice*/
+			   NVL(SUM(UNCLAMT_CHANGE_AMOUNT),0) AS missPrice
+  		  FROM UNCLAMT_HIST
+ 		 WHERE BCNC_NO = (SELECT BCNC_NO
+			   		     	FROM BCNC
+			  		       WHERE USER_NO = #{userNo})   
+	</select>
+	
+	<!-- 사용자 번호로 결제한 총금액 구하기 -->
+	<select id="selectTotalPrice" parameterType="int" resultType="int">
+		SELECT /*kr.or.ddit.pharmacist.pharmOrderingManager.mapper.IPharmOrderingManagerMapper.selectTotalPrice*/
+			   SUM(SETLE_PC) AS totalPrice
+  		  FROM BCNC_SETLE bs 
+ 		 INNER JOIN BCNC_SETLE_DETAIL bsd ON(bs.BCNC_SETLE_NO = bsd.BCNC_SETLE_NO)
+ 		 WHERE BCNC_NO = (SELECT BCNC_NO
+			   		     	FROM BCNC
+			  		       WHERE USER_NO = #{userNo})      
+   		   AND BCNC_SETLE_MTHD != '후불결제' 
+	</select>
+	
+	<!-- 총 갯수 구하기 -->
+	<select id="selectTotal" parameterType="map" resultType="int">
+		SELECT /*kr.or.ddit.pharmacist.pharmOrderingManager.mapper.IPharmOrderingManagerMapper.selectTotal*/
+			   COUNT(BCNC_ORDER_NO)
+  		  FROM BCNC_ORDER
+ 		 WHERE BCNC_NO = (SELECT BCNC_NO
+                    FROM BCNC
+                   WHERE USER_NO = 274)
+         <if test="bcncOrderSttus != null and bcncOrderSttus != '' and bcncOrderSttus != '전체'">
+           AND BCNC_ORDER_STTUS = #{bcncOrderSttus}	
+         </if>
+         <if test="searchTimeStart != null and searchTimeStart != ''">
+           <![CDATA[
+           AND BCNC_ORDER_DT >= TO_DATE(#{searchTimeStart},'YYYY"년 "MM"월 "DD"일"')
+           ]]>
+         </if>             		  
+         <if test="searchTimeEnd != null and searchTimeEnd != ''">
+           <![CDATA[
+           AND bo.BCNC_ORDER_DT < TO_DATE(#{searchTimeEnd},'YYYY"년 "MM"월 "DD"일"')+1
+           ]]>
+         </if>          
+	</select>
+	
+	<!-- 요청 갯수 구하기 -->
+	<select id="selectOrder" parameterType="map" resultType="int">
+		SELECT /*kr.or.ddit.pharmacist.pharmOrderingManager.mapper.IPharmOrderingManagerMapper.selectOrder*/
+			   COUNT(BCNC_ORDER_NO)
+  		  FROM BCNC_ORDER
+ 		 WHERE BCNC_NO = (SELECT BCNC_NO
+                    FROM BCNC
+                   WHERE USER_NO = 274)
+           AND BCNC_ORDER_STTUS = '요청'	
+         <if test="searchTimeStart != null and searchTimeStart != ''">
+           <![CDATA[
+           AND BCNC_ORDER_DT >= TO_DATE(#{searchTimeStart},'YYYY"년 "MM"월 "DD"일"')
+           ]]>
+         </if>             		  
+         <if test="searchTimeEnd != null and searchTimeEnd != ''">
+           <![CDATA[
+           AND bo.BCNC_ORDER_DT < TO_DATE(#{searchTimeEnd},'YYYY"년 "MM"월 "DD"일"')+1
+           ]]>
+         </if>
+	</select>
+	
+	<!-- 승인 갯수 구하기 -->
+	<select id="selectCheck" parameterType="map" resultType="int">
+		SELECT /*kr.or.ddit.pharmacist.pharmOrderingManager.mapper.IPharmOrderingManagerMapper.selectCheck*/
+			   COUNT(BCNC_ORDER_NO)
+  		  FROM BCNC_ORDER
+ 		 WHERE BCNC_NO = (SELECT BCNC_NO
+                    FROM BCNC
+                   WHERE USER_NO = 274)
+           AND BCNC_ORDER_STTUS = '승인'
+         <if test="searchTimeStart != null and searchTimeStart != ''">
+           <![CDATA[
+           AND BCNC_ORDER_DT >= TO_DATE(#{searchTimeStart},'YYYY"년 "MM"월 "DD"일"')
+           ]]>
+         </if>             		  
+         <if test="searchTimeEnd != null and searchTimeEnd != ''">
+           <![CDATA[
+           AND bo.BCNC_ORDER_DT < TO_DATE(#{searchTimeEnd},'YYYY"년 "MM"월 "DD"일"')+1
+           ]]>
+         </if>
+	</select>
+	
+	<!-- 반려 갯수 구하기 -->
+	<select id="selectBack" parameterType="map" resultType="int">
+		SELECT /*kr.or.ddit.pharmacist.pharmOrderingManager.mapper.IPharmOrderingManagerMapper.selectBack*/
+			   COUNT(BCNC_ORDER_NO)
+  		  FROM BCNC_ORDER
+ 		 WHERE BCNC_NO = (SELECT BCNC_NO
+                    FROM BCNC
+                   WHERE USER_NO = 274)
+           AND BCNC_ORDER_STTUS = '반려'	
+         <if test="searchTimeStart != null and searchTimeStart != ''">
+           <![CDATA[
+           AND BCNC_ORDER_DT >= TO_DATE(#{searchTimeStart},'YYYY"년 "MM"월 "DD"일"')
+           ]]>
+         </if>             		  
+         <if test="searchTimeEnd != null and searchTimeEnd != ''">
+           <![CDATA[
+           AND bo.BCNC_ORDER_DT < TO_DATE(#{searchTimeEnd},'YYYY"년 "MM"월 "DD"일"')+1
+           ]]>
+         </if>
+	</select>
+	
+	<!-- 취소 갯수 구하기 -->
+	<select id="selectCancle" parameterType="map" resultType="int">
+		SELECT /*kr.or.ddit.pharmacist.pharmOrderingManager.mapper.IPharmOrderingManagerMapper.selectCancle*/
+		 	   COUNT(BCNC_ORDER_NO)
+  		  FROM BCNC_ORDER
+ 		 WHERE BCNC_NO = (SELECT BCNC_NO
+                    FROM BCNC
+                   WHERE USER_NO = 274)
+           AND BCNC_ORDER_STTUS = '취소'
+         <if test="searchTimeStart != null and searchTimeStart != ''">
+           <![CDATA[
+           AND BCNC_ORDER_DT >= TO_DATE(#{searchTimeStart},'YYYY"년 "MM"월 "DD"일"')
+           ]]>
+         </if>             		  
+         <if test="searchTimeEnd != null and searchTimeEnd != ''">
+           <![CDATA[
+           AND bo.BCNC_ORDER_DT < TO_DATE(#{searchTimeEnd},'YYYY"년 "MM"월 "DD"일"')+1
+           ]]>
+         </if>
+	</select>
+	
+</mapper>

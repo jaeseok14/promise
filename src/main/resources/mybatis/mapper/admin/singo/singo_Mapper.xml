@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.or.ddit.admin.adminSingo.mapper.AdminSingoMapper">
+
+<sql id="singoSearch">
+    <if test="searchWord != null and searchWord != ''">
+        <choose>
+            <when test="searchType == 'name'">
+                AND p.PRDUCT_NM LIKE '%' || #{searchWord} || '%'
+            </when>
+            <when test="searchType == 'maker'">
+                AND p.PRDUCT_MAKR LIKE '%' || #{searchWord} || '%'
+            </when>
+            <when test="searchType == 'person'">
+                AND p.PRDUCT_MAKR LIKE '%' || #{searchWord} || '%'
+            </when>
+            <otherwise>
+                AND (
+                    p.PRDUCT_NM LIKE '%' || #{searchWord} || '%'
+                    OR p.PRDUCT_MAKR LIKE '%' || #{searchWord} || '%'
+                )
+            </otherwise>
+        </choose>
+    </if>
+</sql>
+
+<sql id="singoReason">
+	<if test="sttemntResn != null and sttemntResn != '' ">
+		AND sttemnt_resn = #{sttemntResn}
+	</if>
+</sql>
+
+<sql id="singoCategory">
+	<if test="sttemntTy != null and sttemntTy != '' ">
+		AND sttemnt_ty = #{sttemntTy}
+</if>
+</sql>
+
+
+<select id="selectSttmentCount" parameterType="kr.or.ddit.vo.PaginationInfoVO" resultType="int">
+select
+	count(user_no) as "singoCnt"
+from STTEMNT_BBS
+where 1=1
+<include refid="singoCategory"></include>
+<include refid="singoReason"></include> 
+</select>
+
+<select id="selectSttmentList" parameterType="kr.or.ddit.vo.PaginationInfoVO" resultType="kr.or.ddit.vo.SingoVO">
+select a.*, ROW_NUMBER()OVER (ORDER BY a.STTEMNT_DE DESC)rnum
+FROM(
+	select
+	STTEMNT_BBS_NO, USER_NO, STTEMNT_TY, STTEMNT_RESN, STTEMNT_CN, STTEMNT_TRGET_NO, CNFIRM_YN, STTEMNT_DE
+	FROM STTEMNT_BBS
+	where 1=1
+	<include refid="singoSearch"/>
+	<include refid="singoCategory"/>
+	<include refid="singoReason"/> )a
+</select>
+
+
+<select id="selecteSingo" resultType="kr.or.ddit.vo.SingoVO">
+SELECT
+    STTEMNT_TY,
+    COUNT(*) AS singoCnt
+FROM
+    STTEMNT_BBS
+GROUP BY
+    STTEMNT_TY
+</select>
+
+<select id="selectPharmacyReasons" resultType="string">
+    SELECT STTEMNT_RESN
+    FROM STTEMNT_BBS
+    WHERE STTEMNT_TY = '약국'
+    GROUP BY STTEMNT_RESN
+</select>
+
+<select id="selectReviewReasons" resultType="string">
+    SELECT STTEMNT_RESN
+    FROM STTEMNT_BBS
+    WHERE STTEMNT_TY = '리뷰'
+    GROUP BY STTEMNT_RESN
+</select>
+
+
+</mapper>

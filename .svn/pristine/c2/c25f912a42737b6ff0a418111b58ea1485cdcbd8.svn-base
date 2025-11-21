@@ -1,0 +1,31 @@
+package kr.or.ddit.vo;
+
+import com.fasterxml.jackson.annotation.JsonAlias;
+import lombok.Data;
+
+@Data
+public class SingoVO {
+    @JsonAlias("STTEMNT_BBS_NO")
+    private Long sttemntBbsNo;
+
+    @JsonAlias("USER_NO")
+    private Integer userNo;               // 토큰으로 세팅
+
+    @JsonAlias("STTEMNT_TY")
+    private String sttemntTy;             // 거래처인지/리뷰인지 등
+
+    @JsonAlias("STTEMNT_RESN")
+    private String sttemntResn;           // 간단 사유
+
+    @JsonAlias("STTEMNT_CN")
+    private String sttemntCn;             // 상세 내용
+
+    @JsonAlias("STTEMNT_TRGET_NO")
+    private String sttemntTrgetNo;        // 신고 대상 PK (약국 BCNC_NO)
+
+    @JsonAlias("CNFIRM_YN")
+    private Integer cnfirmYn;             // 0/1
+
+    @JsonAlias("STTEMNT_DE")
+    private String sttemntDe;             // YYYYMMDD (DB에서 SYSDATE 사용 예정)
+}

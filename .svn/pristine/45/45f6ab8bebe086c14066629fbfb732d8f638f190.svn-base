@@ -1,0 +1,66 @@
+spring.application.name=Promise
+
+# í¬í¸ ì¤ì 
+server.port=8010
+
+# log4j level ì¤ì 
+logging.level.kr.or.ddit=debug
+logging.level.p6spy=debug
+
+# jsp ì¤ì 
+spring.mvc.view.prefix=/WEB-INF/views/
+spring.mvc.view.suffix=.jsp
+
+# íì¼ ìë¡ë ì, ì¤ì 
+# ë©í°íí¸ ìì²­ ì²ë¦¬ íì±í(ê¸°ë³¸ê°ì true)
+spring.servlet.multipart.enabled=true
+# ìë¡ë ê°ë¥í ìµë íì¼ í¬ê¸° (ê° íì¼), ê¸°ë³¸ê°ì 1MB
+spring.servlet.multipart.max-file-size=10MB
+# ìì²­ì ë´ê¸´ ëª¨ë  íì¼ + ë°ì´í°ì í¬ê¸° ì í, ê¸°ë³¸ê°ì 10MB
+spring.servlet.multipart.max-request-size=22MB
+# íì¼ìë¡ë ì, ì ì¥ë  ë©ëª¨ë¦¬ í¬ê¸°
+spring.servlet.multipart.file-size-threshold=22MB
+
+# 파일 업로드 시 사용할 경로 설정
+kr.or.ddit.upload.path=D:/Team3/document/attachfile
+#upload_profile_path=C:/upload/blog/profile
+#upload_blog_path=C:/upload/blog
+
+# datasource ì¤ì 
+spring.datasource.url=jdbc:oracle:thin:@112.220.114.131:1521/xe
+spring.datasource.username=team3_202503F 
+spring.datasource.password=java
+
+# oracle 9 ë²ì  ì´íë¶í°ë oracle.jdbc.driver.OracleDriverê° ìëë¼ ìë driverë¡ ì¤ì íë¤.
+spring.datasource.driver-class-name=oracle.jdbc.OracleDriver
+
+# mybatis ì¤ì 
+mybatis.configuration.map-underscore-to-camel-case=true
+mybatis.configuration.jdbc-type-for-null=varchar
+mybatis.type-aliases-package=kr.or.ddit.vo
+mybatis.mapper-locations=classpath:mybatis/mapper/*/*/*_Mapper.xml,classpath:mybatis/mapper/*/*_Mapper.xml, classpath:mybatis/mapper/*_Mapper.xml
+
+# token ì¤ì 
+# í í° ë°ê¸ì
+kr.or.ddit.jwt.issuer=ddit
+# jwt key
+kr.or.ddit.jwt.secret_key=springboot2
+
+# Solapi (CoolSMS)
+solapi.api-key=NCS0TUUVMGCSCGYQ
+solapi.api-secret=ZQE5G19BENIYMVANDXGP0M5TZAQD3SKG
+solapi.from-number=01021968144   
+
+# ==== 파일 공개 URL 세팅 ====
+# 브라우저가 접근할 공개 URL prefix
+app.files.public-base-url=/document/attachfile
+# 실제 로컬 디스크의 루트 경로 (마지막 / 생략해도 됨)
+app.files.local-root=D:/team3/document/attachfile
+
+# Toss Payments
+toss.client-key=test_gck_docs_Ovk5rk1EwkEbP0W43n07xlzm
+toss.secret-key=test_gsk_docs_OaPz8L5KdmQXkzRz3y47BMw6
+
+
+
+

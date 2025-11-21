@@ -1,0 +1,24 @@
+package kr.or.ddit.vo;
+
+import java.util.Date;
+
+import lombok.Getter;
+import lombok.Setter;
+import lombok.ToString;
+
+@Getter
+@Setter
+@ToString
+public class AdminOrderVO {
+	
+	private int userOrderNo;		// 주문번호
+	private String userNm;			// 주문자이름
+	private String prductNm;		// 제품이름
+	private int userOrderQy;		// 주문 총 수량
+	private String userSetleMthd;	// 결제방식
+	private int orderAmount;		// 총 판매금액
+	private int profit;				// 영업 이익
+	private Date userOrderDt;		// 결제일시
+	private String userOrderSttus;	// 주문상태
+	
+}

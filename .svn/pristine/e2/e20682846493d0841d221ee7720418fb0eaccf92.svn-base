@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.or.ddit.pharmacist.pharmacistNotice.mapper.IPharmacistNoticeMapper">
+	
+	<select id="selectNoticeData" parameterType="kr.or.ddit.vo.PaginationInfoVO" resultType="kr.or.ddit.vo.BoardVO">
+	select b.*
+	from(
+    	select a.*, row_number() over (order by a.BBS_WRITNG_DT DESC) rnum
+    	from(	
+		SELECT BBS_NO
+		     , BBS_SJ
+		     , TO_CHAR(BBS_WRITNG_DT, 'YYYY-MM-DD') AS BBS_WRITNG_DT
+		  FROM BBS
+		 WHERE BBS_TY = '거래처공지' 
+		   AND BBS_STTUS = '활성화'
+		   ) a
+    ) b  
+    <![CDATA[
+    where b.rnum >= #{startRow} and b.rnum <= #{endRow}
+    ]]>
+	</select>
+	
+	<select id="selectNoticeTotalRecord" resultType="int">
+		SELECT COUNT(BBS_NO)
+		  FROM BBS
+		 WHERE BBS_TY = '거래처공지' 
+		   AND BBS_STTUS = '활성화'
+	</select>
+	
+	<select id="selectNoticeDetailData" parameterType="int" resultType="kr.or.ddit.vo.BoardVO">
+		SELECT BBS_SJ
+		      ,BBS_CN
+		  FROM BBS
+		 WHERE BBS_NO = #{bbsNo}     
+	</select>
+	
+</mapper>

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.or.ddit.user.userInfo.mapper.UserInfoMapper">
+
+    <!-- 로그인 사용자 요약 -->
+    <select id="selectUserMe" resultType="kr.or.ddit.user.userInfo.vo.UserSimpleVO">
+        SELECT
+            USER_NO         AS userNo,
+            USER_LOGIN_ID   AS userLoginId,
+            USER_NM         AS userNm,
+            USER_MBTLNUM      AS userMbtlnum
+        FROM MBER
+        WHERE USER_NO = #{userNo}
+    </select>
+
+    <!-- 선택된 배송지: USER_ADRES_STTUS = 'Y' (컬럼명 주의: SITUS) -->
+    <select id="selectSelectedAddress" resultType="kr.or.ddit.user.userInfo.vo.UserAdresVO">
+        SELECT * FROM (
+            SELECT
+                UA.USER_ADRES_NO           AS userAdresNo,
+                UA.USER_NO                 AS userNo,
+                UA.USER_ADRES_NM           AS userAdresNm,
+                UA.USER_BASS_ADRES         AS bassAdres,
+                UA.USER_DETAIL_ADRES       AS detailAdres,
+                UA.USER_ZIP_NO             AS zipNo,
+                UA.RECPTR_NM               AS recptrNm,
+                UA.RECPTR_MBTLNUM          AS recptrMbtlnum,
+                UA.COMMON_ENTRAN_PASSWORD  AS commonEntrnPassword
+            FROM USER_ADRES UA
+            WHERE UA.USER_NO = #{userNo}
+              AND UA.USER_ADRES_STTUS = 'Y'
+            ORDER BY UA.USER_ADRES_NO DESC
+        )
+        WHERE ROWNUM = 1
+    </select>
+
+    <!-- 주소록 중 임의 1건(최근 등록 순) -->
+    <select id="selectAnyAddress" resultType="kr.or.ddit.user.userInfo.vo.UserAdresVO">
+        SELECT * FROM (
+            SELECT
+                UA.USER_ADRES_NO           AS userAdresNo,
+                UA.USER_NO                 AS userNo,
+                UA.USER_ADRES_NM           AS userAdresNm,
+                UA.USER_BASS_ADRES         AS bassAdres,
+                UA.USER_DETAIL_ADRES       AS detailAdres,
+                UA.USER_ZIP_NO             AS zipNo,
+                UA.RECPTR_NM               AS recptrNm,
+                UA.RECPTR_MBTLNUM          AS recptrMbtlnum,
+                UA.COMMON_ENTRAN_PASSWORD  AS commonEntrnPassword
+            FROM USER_ADRES UA
+            WHERE UA.USER_NO = #{userNo}
+            ORDER BY UA.USER_ADRES_NO DESC
+        )
+        WHERE ROWNUM = 1
+    </select>
+
+    <!-- 주소록이 비었을 때 MBER 값으로 fallback
+         주의: 테이블 컬럼명이 스키마 이미지 기준으로 USER_BASI_ADRES 입니다. -->
+    <select id="selectMemberFallback" resultType="kr.or.ddit.user.userInfo.vo.UserAdresVO">
+        SELECT
+            CAST(NULL AS NUMBER)  AS userAdresNo,
+            M.USER_NO             AS userNo,
+            '기본배송지'           AS userAdresNm,
+            M.USER_BASS_ADRES     AS bassAdres,
+            M.USER_DETAIL_ADRES   AS detailAdres,
+            M.USER_ZIP_NO         AS zipNo,
+            M.USER_NM             AS recptrNm,
+            M.USER_MBTLNUM          AS recptrMbtlnum,
+            NULL                  AS commonEntrnPassword
+        FROM MBER M
+        WHERE M.USER_NO = #{userNo}
+    </select>
+
+</mapper>

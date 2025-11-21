@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="kr.or.ddit.user.userAddr.mapper.UserAddrMapper">
+
+  <!-- 회원 배송지 목록 -->
+  <select id="getAddresses" parameterType="int" resultType="kr.or.ddit.user.userAddr.vo.UserAddrVO">
+    SELECT USER_ADRES_NO      AS userAdresNo,
+           USER_NO            AS userNo,
+           USER_ADRES_NM      AS userAdresNm,
+           USER_BASS_ADRES    AS userBassAdres,
+           USER_ZIP_NO        AS userZipNo,
+           USER_DETAIL_ADRES  AS userDetailAdres,
+           RECPTR_NM          AS recptrNm,
+           RECPTR_MBTLNUM     AS recptrMbtlnum,
+           USER_ADRES_STTUS   AS userAdresSttus,
+           COMMON_ENTRAN_PASSWORD AS commonEntrAnPassword
+    FROM USER_ADRES
+    WHERE USER_NO = #{userNo}
+    ORDER BY CASE WHEN USER_ADRES_STTUS = 'Y' THEN 0 ELSE 1 END, USER_ADRES_NO ASC
+  </select>
+
+  <!-- 배송지가 없을 경우 MBER 기본 정보로 자동 생성 -->
+  <insert id="insertDefaultAddress" parameterType="int">
+    INSERT INTO USER_ADRES (
+      USER_ADRES_NO, USER_NO, USER_ADRES_NM, USER_BASS_ADRES,
+      USER_ZIP_NO, USER_DETAIL_ADRES, RECPTR_NM, RECPTR_MBTLNUM,
+      USER_ADRES_STTUS
+    )
+    SELECT SEQ_USER_ADRES.NEXTVAL, M.USER_NO, '기본배송지',
+           M.USER_BASS_ADRES, M.USER_ZIP_NO, M.USER_DETAIL_ADRES,
+           M.USER_NM, M.USER_MBTLNUM, 'Y'
+    FROM MBER M
+    WHERE M.USER_NO = #{userNo}
+  </insert>
+
+  <!-- 새 주소 등록 -->
+  <insert id="insertAddress" parameterType="kr.or.ddit.user.userAddr.vo.UserAddrVO">
+  <!-- INSERT 전에 시퀀스 번호를 먼저 뽑아서 VO.userAdresNo 에 세팅 -->
+  <selectKey keyProperty="userAdresNo" resultType="int" order="BEFORE">
+    SELECT SEQ_USER_ADRES.NEXTVAL FROM DUAL
+  </selectKey>
+
+  INSERT INTO USER_ADRES (
+    USER_ADRES_NO, USER_NO, USER_ADRES_NM, USER_BASS_ADRES,
+    USER_ZIP_NO, USER_DETAIL_ADRES, RECPTR_NM, RECPTR_MBTLNUM,
+    USER_ADRES_STTUS, COMMON_ENTRAN_PASSWORD
+  )
+  VALUES (
+    #{userAdresNo},
+    #{userNo}, #{userAdresNm}, #{userBassAdres},
+    #{userZipNo}, #{userDetailAdres}, #{recptrNm}, #{recptrMbtlnum},
+    'N', #{commonEntrAnPassword}
+  )
+</insert>
+
+  <!-- 기존 대표(Y) 모두 N 처리 -->
+  <update id="clearDefault">
+    UPDATE USER_ADRES
+    SET USER_ADRES_STTUS = 'N'
+    WHERE USER_NO = #{userNo}
+  </update>
+
+  <!-- 특정 배송지를 대표로 설정 -->
+  <update id="setDefault">
+    UPDATE USER_ADRES
+    SET USER_ADRES_STTUS = 'Y'
+    WHERE USER_NO = #{userNo}
+      AND USER_ADRES_NO = #{userAdresNo}
+  </update>
+  
+  <!-- [추가] UserAddrMapper.xml - 대표 여부 확인 -->
+<select id="isDefault" resultType="string">
+  SELECT USER_ADRES_STTUS
+  FROM USER_ADRES
+  WHERE USER_NO = #{userNo}
+    AND USER_ADRES_NO = #{userAdresNo}
+</select>
+
+<!-- [추가] UserAddrMapper.xml - 삭제 -->
+<delete id="deleteAddress">
+  DELETE FROM USER_ADRES
+  WHERE USER_NO = #{userNo}
+    AND USER_ADRES_NO = #{userAdresNo}
+</delete>
+
+<!-- [추가] UserAddrMapper.xml - 대표 대체 후보 선정
+     1순위: '기본배송지' 명칭을 가진 주소 중 가장 작은 번호
+     2순위: 남아있는 주소 중 가장 작은 번호 -->
+<select id="findDefaultCandidate" resultType="int">
+  SELECT NVL(
+           (SELECT MIN(USER_ADRES_NO)
+              FROM USER_ADRES
+             WHERE USER_NO = #{userNo}
+               AND USER_ADRES_NM = '기본배송지'),
+           (SELECT MIN(USER_ADRES_NO)
+              FROM USER_ADRES
+             WHERE USER_NO = #{userNo})
+         )
+  FROM DUAL
+</select>
+
+</mapper>

@@ -1,0 +1,283 @@
+@charset "UTF-8";
+
+@import url('https://cdn.rawgit.com/moonspam/NanumSquare/master/nanumsquare.css');
+@font-face {
+font-family: 'yg-jalnan';
+src: url('../font/JalnanOTF00.woff') format('woff');
+font-weight: normal;
+font-style: normal;
+}
+
+html { overflow-y: scroll; }
+body { margin: 0; padding: 0; font-size: 0.75em; font-family: 'NanumSquare'; background: #fafafa; overflow: hidden; -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; }
+html, h1, h2, h3, h4, h5, h6, form, fieldset, img { margin: 0; padding: 0; border: 0; }
+h1, h2, h3, h4, h5, h6 { font-size: 1em; font-family: 'Malgun Gothic', dotum, sans-serif; }
+article, aside, details, figcaption, figure, footer, header, hgroup, menu, nav, section { display: block; }
+ul, dl, dt, dd { margin: 0; padding: 0; list-style: none; }
+legend { position: absolute; margin: 0; padding: 0; font-size: 0; line-height: 0; text-indent: -9999em; overflow: hidden; }
+label, input, button, select, img { vertical-align: middle; font-size: 1em; }
+input, button { margin: 0; padding: 0; font-family: 'NanumSquare'; font-size: 1em; }
+input[type="submit"], button { cursor: pointer; }
+input{accent-color: #333;}
+textarea, select { font-family: 'NanumSquare'; font-size: 1em; }
+select { margin: 0; background-color: transparent; color: #000; }
+p { margin: 0; padding: 0; word-break: keep-all; }
+hr { display: none; }
+pre { overflow-x: scroll; font-size: 1.1em; }
+a { color: #000; text-decoration: none; cursor: pointer!important; }
+*, :after, :before { -webkit-box-sizing: border-box; -moz-box-sizing: border-box; box-sizing: border-box; }
+input[type=text], input[type=password], textarea { -webkit-transition: all 0.30s ease-in-out; -moz-transition: all 0.30s ease-in-out; -ms-transition: all 0.30s ease-in-out; -o-transition: all 0.30s ease-in-out; outline: none; }
+input[type=password] { font-family: '기본 적용 폰트'; }
+select, select:focus, select:active, button, button:focus, button:active, a, a:focus, a:active, input, input:focus, input:active, div, div:focus, div:active { outline: none; -webkit-tap-highlight-color: transparent; }
+input:-webkit-autofill { -webkit-box-shadow: 0 0 0 1000px transparent inset; }
+input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus, input:-webkit-autofill:active { transition: background-color 5000s ease-in-out 0s; }
+
+
+/* 메인 메뉴 */        
+.main_menu_wrap{width: 100%; display: flex; float: left; height: 80px; justify-content: center; position: fixed; bottom: 0; left: 0; z-index: 2;}
+.main_menu_inner{width: 1000px; display: inline-block; float: left; height: 100%;}
+.main_menu_container{width: 50%; display: inline-block; float: right; height: 100%; background-color: #fff; box-shadow: rgba(99, 99, 99, 0.2) 0px 2px 8px 0px;}
+.main_menu_con{width: 20%; display: flex; float: left; height: 100%; justify-content: center; align-items: center; opacity: 0.5; cursor: pointer;}
+.main_menu_con_inner{width: 100%; display: inline-block; float: left;}
+.main_menu_con_icon{width: 100%; display: flex; justify-content: center; float: left; height: 21px; margin-bottom: 10px;}
+.main_menu_con_icon img{height: 100%; display: inline-block; float: left;}
+.main_menu_con_name{width: 100%; display: inline-block; float: left; font-size: 11px; font-weight: 600; text-align: center;}
+.main_menu_con_on, .main_menu_con_center{opacity: 1;}
+.main_menu_con_center .main_menu_con_inner{position: relative; width: 75px;}
+.main_menu_con_center .main_menu_con_icon{width: 100%; aspect-ratio: 1/1; background-color: #fff; border-radius: 50%; height: unset; align-items: center; background-color: #fff; position: relative; top: -35px; left: 0; padding: 7px; margin-bottom: 0;}
+.main_menu_con_center .main_menu_con_icon span{width: 100%; height: 100%; display: flex; float: left; background-color: #33cccc; border-radius: 50%; justify-content: center; align-items: center;}
+.main_menu_con_center .main_menu_con_icon img{height: 25px;}
+.main_menu_con_center .main_menu_con_name{position: absolute; bottom: 16px; left: 0; opacity: 0.5;}
+
+
+/* 하단 버튼 공용 */        
+.bottom_btn_wrap{width: 100%; display: flex; float: left; justify-content: center; position: fixed; bottom: 0; left: 0; z-index: 2;}
+.bottom_btn_inner{width: 1000px; display: inline-block; float: left;}
+.bottom_btn_container{width: 50%; display: inline-block; float: right; padding: 20px; background-color: #fff; box-shadow: rgba(99, 99, 99, 0.2) 0px 2px 8px 0px;}
+.bottom_btn_con{width: 100%; display: inline-block; float: left;}
+.payment_btn_wrap{width: 100%; display: inline-block; float: left; height: 40px;}
+.payment_btn{width: calc(100% - 50px); display: inline-block; float: left; height: 100%; line-height: 40px; background-color: #333; color: #fff; font-size: 13px; font-weight: 700; text-align: center; border-radius: 7px; border: 0;}
+.cart_btn{width: 40px; height: 100%; display: flex; justify-content: center; align-items: center; float: left; border: 1px solid #333; border-radius: 7px; line-height: 36px; background-color: #eee; margin-left: 10px;}
+.cart_btn img{height: 17px; display: inline-block; float: left;}
+.order_num_wrap{display: inline-block; float: left; border: 1px solid #333; border-radius: 7px; overflow: hidden; margin-bottom: 15px;}
+.order_num_btn{width: 30px; height: 30px; display: inline-block; float: left; font-size: 17px; font-weight: 700; text-align: center; line-height: 30px; background-color: #eee; cursor: pointer;}
+.order_num_btn_text{width: 50px; display: inline-block; float: left; height: 30px; line-height: 30px; font-size: 12px; font-weight: 700; text-align: center; border-left: 1px solid #333; border-right: 1px solid #333;}
+.order_price{display: inline-block; float: right; height: 30px; line-height: 30px; font-size: 14px; font-weight: 800;}
+
+
+.out_wrap{width: 100%; display: inline-block; float: left; height: 100vh; position: relative;}
+.pc_background_wrap{width: 100%; height: 100%; display: inline-block; float: left; position: absolute; top: 0; left: 0; z-index: -1;}
+.pc_background_video{width: 100%; height: 100%; display: inline-block; float: left;}
+.pc_background_video video{width: 100%; height: 100%; display: inline-block; float: left; object-fit: cover;}
+.pc_background_cover{width: 100%; height: 100%; display: inline-block; float: left; background-color: #fff; opacity: 0.75; position: absolute; top: 0; left: 0;}
+
+.wrap{width: 100%; height: 100%; display: flex; float: left; justify-content: center;}
+.inner{width: 1000px; height: 100%; display: inline-block; float: left;}
+.container{width: 100%; height: 100%; display: inline-block; float: left;}
+.pc_container{width: 50%; height: 100%; display: flex; align-items: center; float: left;}
+.mobile_container{width: 50%; height: 100%; display: inline-block; float: left; background-color: #fff; box-shadow: rgba(99, 99, 99, 0.2) 0px 2px 8px 0px; overflow-y: scroll; position: relative; padding-bottom: 130px;}
+.mobile_container::-webkit-scrollbar{display: none;}
+.pc_wrap{width: 100%; display: inline-block; float: left; padding-right: 100px;}
+.pc_logo{width: 100%; display: inline-block; float: left; margin-bottom: 25px;}
+.pc_logo img{width: 145px; display: inline-block; float: left;}
+.pc_title{width: 100%; display: inline-block; float: left; font-family: 'yg-jalnan'; color: #333; font-size: 23px; white-space: pre-line; line-height: 150%;}
+.pc_box_wrap{width: 100%; display: inline-block; float: left; margin-top: 15px;}
+.pc_box{width: 100%; display: inline-block; float: left; background-color: #ffffffd1; border-radius: 20px; margin-bottom: 10px; padding: 20px;}
+.pc_box:last-child{margin-bottom: 0;}
+.pc_box_icon{width: 65px; height: 65px; display: inline-block; float: left; border-radius: 50%; background-color: #eceff4d2; position: relative;}
+.pc_box_icon img{width: 31px; display: inline-block; float: left; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);}
+.pc_box_info{width: calc(100% - 65px); display: inline-block; float: left; height: 65px; padding-left: 20px;}
+.pc_box_title{width: 100%; display: inline-block; float: left; font-size: 15px; font-weight: 800; margin-bottom: 5px;}
+.pc_box_text{width: 100%; display: inline-block; float: left; font-size: 13px; line-height: 140%; white-space: pre-line;}
+.mo_top_wrap{width: 100%; display: inline-block; float: left; height: 50px; padding: 0 20px;}
+.mo_logo{width: 150px; display: flex; float: left; height: 100%; align-items: center;}
+.mo_logo img{width: 120px; display: inline-block; float: left;}
+.top_menu_wrap{display: inline-block; float: right; height: 100%;}
+.top_menu{height: 100%; display: flex; align-items: center; float: left; border: 0; background: transparent; margin-right: 15px;}
+.top_menu:last-child{margin-right: 0;}
+.top_menu_bot{width: 43px; margin-right: 10px;}
+.top_menu_alarm{width: 21px;}
+.top_menu_cart{width: 21px;}
+.top_menu_img{width: 100%; display: inline-block; float: left; position: relative;}
+.top_menu_img img{width: 100%; display: inline-block; float: left;}
+.top_menu_alarm .top_menu_img::after{content: ""; width: 12px; height: 12px; display: inline-block; float: left; border: 3px solid #fff; background-color: #33cccc; position: absolute; top: 0; right: -2px; border-radius: 50%;}
+.top_menu_cart .top_menu_img::after{content: "2"; width: 13px; height: 13px; text-align: center; line-height: 15px; display: inline-block; float: left; background-color: #da0000; color: #fff; position: absolute; top: -3px; right: -4px; border-radius: 50%; font-size: 10px; font-weight: 700;}
+
+.mo_banner_wrap{width: 100%; display: inline-block; float: left; position: relative; aspect-ratio: 1/0.5;}
+.mo_quick_menu_wrap{width: 100%; display: inline-block; float: left; padding: 0 20px;}
+.mo_quick_menu_left{width: calc(50% - 7.5px); display: inline-block; float: left; margin-right: 15px; aspect-ratio: 1/0.8;}
+.mo_quick_menu_big{width: 100%; height: 100%; display: inline-block; float: left; background-color: #fff; border-radius: 20px; box-shadow: rgba(99, 99, 99, 0.2) 0px 2px 8px 0px; padding: 20px 20px 5px 20px;}
+.mo_quick_menu_big_name{width: 100%; display: inline-block; float: left; font-size: 15px; font-weight: 800; height: 15px; line-height: 15px; position: relative; margin-bottom: 9px;}
+.mo_quick_menu_btn{height: 15px; display: inline-block; float: left; position: absolute; top: 0; right: 0;}
+.mo_quick_menu_btn img{height: 11px; display: inline-block; float: left; position: absolute; top: 50%; right: 0; transform: translateY(-50%);}
+.mo_quick_menu_big_sub{width: 100%; display: inline-block; float: left; font-size: 13px; color: #666; line-height: 140%; white-space: pre-line; font-weight: 600; height: 36px;}
+.mo_quick_menu_big_icon{width: 100%; height: calc(100% - 60px); display: flex; float: left; justify-content: center; align-items: center;}
+.mo_quick_menu_big_icon img{width: 65px; display: inline-block; float: left;}
+.mo_quick_menu_right{width: calc(50% - 7.5px); display: inline-block; float: left; aspect-ratio: 1/0.8;}
+.mo_quick_menu_right_top_wrap{width: 100%; display: inline-block; float: left; height: calc(50% - 7.5px); margin-bottom: 15px;}
+.mo_quick_menu_right_top{width: calc(50% - 7.5px); display: inline-block; float: left; height: 100%; background-color: #fff; border-radius: 20px; box-shadow: rgba(99, 99, 99, 0.2) 0px 2px 8px 0px; padding: 5px 12px 12px 12px; margin-right: 15px;}
+.mo_quick_menu_right_top:last-child{margin-right: 0;}
+.mo_quick_menu_right_top_icon{width: 100%; display: flex; float: left; height: calc(100% - 12px); justify-content: center; align-items: center;}
+.mo_quick_menu_right_top_icon img{width: 33px; display: inline-block; float: left;}
+.mo_quick_menu_right_top_name{width: 100%; display: inline-block; float: left; font-size: 12px; font-weight: 800; height: 12px; line-height: 12px; text-align: center;}
+.mo_quick_menu_right_bottom{width: 100%; display: inline-block; float: left; height: calc(50% - 7.5px); background-color: #fff; border-radius: 20px; box-shadow: rgba(99, 99, 99, 0.2) 0px 2px 8px 0px; padding: 17px 15px 15px 15px;}
+.mo_quick_menu_right_bottom_textbox{width: calc(100% - 39px); display: flex; float: left; height: 100%; padding-right: 15px; align-items: center;}
+.mo_quick_menu_right_bottom_text{width: 100%; display: inline-block; float: left;}
+.mo_quick_menu_right_bottom_title{width: 100%; display: inline-block; float: left; font-size: 14px; height: 14px; font-weight: 800; line-height: 14px; margin-bottom: 7px;}
+.mo_quick_menu_right_bottom_sub{width: 100%; display: inline-block; float: left; font-size: 12px; line-height: 140%; white-space: pre-line; color: #666; font-weight: 600;}
+.mo_quick_menu_right_bottom_icon{width: 39px; display: flex; float: left; height: 100%; align-items: end;}
+.mo_quick_menu_right_bottom_icon img{width: 100%; display: inline-block; float: left;}
+
+.mo_item_menu_wrap{width: 100%; display: inline-block; float: left; margin-top: 15px; padding: 0 20px;}
+.mo_item_menu_inner{width: 100%; display: inline-block; float: left; padding: 20px 20px 10px 20px; background-color: #fff; border-radius: 20px; box-shadow: rgba(99, 99, 99, 0.2) 0px 2px 8px 0px;}
+.mo_item_menu_title{width: 100%; display: inline-block; float: left; font-size: 14px; font-weight: 800; margin-bottom: 10px;}
+.mo_item_menu_container{width: 100%; display: inline-block; float: left;}
+.mo_item_menu_con{width: calc(25% - 3.75px); display: flex; justify-content: center; align-items: center; float: left; margin-right: 5px; aspect-ratio: 1/1; background-color: #eceff48d; border-radius: 15px; padding: 12px; margin-bottom: 10px;}
+.mo_item_menu_con:nth-child(4n){margin-right: 0;}
+.mo_item_menu_con_inner{width: 100%; display: inline-block; float: left;}
+.mo_item_menu_icon{width: 100%; display: flex; float: left; justify-content: center; margin-bottom: 10px;}
+.mo_item_menu_icon img{height: 33px; display: inline-block; float: left;}
+.mo_item_menu_name{width: 100%; display: inline-block; float: left; font-size: 12px; font-weight: 600; text-align: center;}
+
+.mo_qna_wrap{width: 100%; display: inline-block; float: left; padding: 0 20px; margin-top: 15px;}
+.mo_qna_inner{width: 100%; display: flex; flex-wrap: wrap; float: left; padding: 20px; border-radius: 20px; background-color: #fff; box-shadow: rgba(99, 99, 99, 0.2) 0px 2px 8px 0px;}
+.mo_qna_textbox{width: calc(100% - 30px); display: inline-block; float: left;}
+.mo_qna_name{width: 100%; display: inline-block; float: left; font-size: 14px; height: 14px; line-height: 14px; font-weight: 800; margin-bottom: 7px;}
+.mo_qna_sub{width: 100%; display: inline-block; float: left; font-size: 12px; font-weight: 600; color: #666;}
+.mo_qna_btn{width: 30px; display: flex; float: left; height: auto; align-items: center; justify-content: right;}
+.mo_qna_btn img{height: 11px; display: inline-block; float: left;}
+
+.mo_drug_wrap{width: 100%; display: inline-block; float: left; padding: 0 20px; margin-top: 15px;}
+.mo_drug_inner{width: 100%; display: inline-block; float: left; padding: 20px 20px 5px 20px; background-color: #fff; border-radius: 20px; box-shadow: rgba(99, 99, 99, 0.2) 0px 2px 8px 0px;}
+.mo_drug_title{width: 100%; display: inline-block; float: left; font-size: 14px; font-weight: 800; margin-bottom: 10px;}
+.mo_drug_container{width: 100%; display: flex; flex-wrap: wrap; float: left;}
+.mo_drug_con{width: calc(50% - 7.5px); display: inline-block; float: left; margin-right: 15px; margin-bottom: 15px;}
+.mo_drug_con:nth-child(2n){margin-right: 0;}
+.mo_drug_imgbox{width: 100%; display: inline-block; float: left; aspect-ratio: 1/1; border-radius: 15px; position: relative; overflow: hidden; border: 1px solid #eee;}
+.mo_drug_img{width: 100%; height: 100%; display: inline-block; float: left; padding: 30px;}
+.mo_drug_img img{width: 100%; height: 100%; display: inline-block; float: left; object-fit: cover;}
+.mo_drug_btn_wrap{display: inline-block; float: left; height: 19px; position: absolute; bottom: 13px; right: 5px; z-index: 1;}
+.mo_drug_btn{height: 100%; display: flex; align-items: center; float: left; margin-right: 8px; cursor: pointer;}
+.mo_drug_btn img{height: 100%; display: inline-block; float: left;}
+.mo_drug_like img{height: 17px;}
+.mo_drug_infobox{width: 100%; display: inline-block; float: left; padding: 0 5px; margin-top: 12px;}
+.mo_drug_brand{width: 100%; display: inline-block; float: left; font-size: 11px; font-weight: 600; color: #999; margin-bottom: 2px;}
+.mo_drug_name{width: 100%; display: inline-block; float: left; font-size: 14px; font-weight: 800; margin-bottom: 5px; line-height: 150%;}
+.mo_drug_keyword_wrap{width: 100%; display: inline-block; float: left; margin-bottom: 12px;}
+.mo_drug_keyword{display: inline-block; float: left; font-size: 12px; color: #666; margin-right: 5px;}
+.mo_drug_keyword:last-child{margin-right: 0;}
+.mo_drug_price{width: 100%; display: inline-block; float: left; font-size: 14px; font-weight: 800;}
+.mo_drug_review_wrap{width: 100%; display: inline-block; float: left; margin-top: 10px; height: 15px;}
+.mo_drug_review_icon{width: 80px; display: flex; float: left; height: 100%; align-items: center;}
+.mo_drug_review_icon img{width: 100%; display: inline-block; float: left;}
+.mo_drug_review_name{display: inline-block; float: left; height: 100%; line-height: 15px; font-size: 12px; font-weight: 700; margin-left: 5px;}
+
+
+/* 건강기능식품 리스트 */
+.mo_sub_top{width: 100%; display: inline-block; float: left; height: 50px; padding: 0 20px; border-bottom: 1px solid #eee;}
+.mo_sub_back{width: 20px; height: 50px; display: flex; float: left; align-items: center; cursor: pointer;}
+.mo_sub_back img{height: 11px; display: inline-block; float: left;}
+.mo_sub_title{display: inline-block; float: left; height: 100%; line-height: 50px; font-size: 14px; font-weight: 800;}
+.mo_sub_tab_wrap{width: 100%; display: inline-block; float: left; margin-top: 5px;}
+.mo_sub_tab{width: 100%; display: inline-block; float: left; height: 30px; border-radius: 20px; font-size: 12px; color: #999; text-align: center; line-height: 28px; cursor: pointer; background-color: #fff; border: 1px solid #eee;}
+.mo_sub_tab_on{border-color: #333; background-color: #333; color: #fff; font-weight: 700;}
+
+.mo_sub_search_wrap{width: 100%; display: inline-block; float: left; margin-top: 5px; padding: 0 20px;}
+.mo_sub_search_inner{width: 100%; display: inline-block; float: left; height: 40px; border-radius: 10px; border: 1px solid #eee;}
+.mo_sub_search_input{width: calc(100% - 40px); display: inline-block; float: left; height: 100%;}
+.mo_sub_search_input input{width: 100%; height: 100%; display: inline-block; float: left; font-size: 12px; padding: 0 10px; border: 0; background-color: transparent;}
+.mo_sub_search_btn{width: 40px; height: 100%; display: inline-block; float: left; position: relative; cursor: pointer; border: 0; background-color: transparent;}
+.mo_sub_search_btn img{height: 17px; display: inline-block; float: left; position: absolute; top: 50%; right: 10px; transform: translateY(-50%);}
+.mo_drug_list_wrap .mo_drug_inner{padding: 0; background-color: transparent; border: 0; box-shadow: unset;}
+
+/* 건강기능식품 상세페이지 */
+.mo_drug_detail_wrap{width: 100%; display: inline-block; float: left; padding: 0 20px; margin-top: 15px;}
+.mo_drug_detail_inner{width: 100%; display: inline-block; float: left; position: relative;}
+.mo_drug_detail_imgbox{width: 100%; display: inline-block; float: left; aspect-ratio: 1/1; border: 1px solid #eee; border-radius: 15px; overflow: hidden;}
+.mo_drug_detail_img{width: 100%; display: inline-block; float: left; height: 100%;}
+.drug_detail_img{width: 100%; height: 100%; display: inline-block; float: left;}
+.drug_detail_img img{width: 100%; height: 100%; display: inline-block; float: left; object-fit: cover;}
+.top_menu_wrap .mo_drug_like img{height: 19px; cursor: pointer;}
+.mo_drug_detail_info{width: 100%; display: inline-block; float: left; margin-top: 15px;}
+.mo_drug_detail_top{width: 100%; display: inline-block; float: left; height: 17px; margin-bottom: 7px;}
+.mo_drug_detail_brand{display: inline-block; float: left; font-size: 12px; color: #666; height: 100%; line-height: 17px;}
+.mo_drug_detail_review{width: 90px; display: inline-block; float: right; height: 100%;}
+.mo_drug_detail_review img{width: 100%; display: inline-block; float: left;}
+.mo_drug_detail_title{width: 100%; display: inline-block; float: left; font-size: 15px; font-weight: 800; margin-bottom: 4px; white-space: pre-line; line-height: 150%;}
+.mo_drug_detail_keyword_wrap{width: 100%; display: inline-block; float: left; margin-bottom: 12px;}
+.mo_drug_detail_keyword{display: inline-block; float: left; margin-bottom: 5px; font-size: 12px; color: #333; margin-right: 7px;}
+.mo_drug_detail_keyword:last-child{margin-right: 0;}
+.mo_drug_detail_sub{width: 100%; display: inline-block; float: left; font-size: 12px; line-height: 150%; white-space: pre-line;}
+.mo_drug_detail_tab_wrap{width: 100%; display: inline-block; float: left; margin-top: 30px; margin-bottom: 10px;}
+.mo_drug_detail_tab{width: calc(33.333% - 6.666px); display: inline-block; float: left; margin-right: 10px; height: 30px; border-radius: 7px; font-size: 12px; color: #999; text-align: center; line-height: 28px; cursor: pointer; background-color: #fff; border: 1px solid #ddd;}
+.mo_drug_detail_tab:last-child{margin-right: 0;}
+.mo_drug_detail_tab_on{border-color: #333; background-color: #333; color: #fff; font-weight: 700;}
+.mo_drug_detail_container{width: 100%; display: inline-block; float: left; margin-bottom: 30px;}
+.mo_drug_detail_con{width: 100%; display: none; float: left;}
+.mo_drug_detail_con_img{width: 100%; display: inline-block; float: left; border-radius: 7px; overflow: hidden;}
+.mo_drug_detail_con_img img{width: 100%; display: inline-block; float: left;}
+.mo_review_title{width: 100%; display: inline-block; float: left; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid #eee; font-size: 13px; font-weight: 600;}
+.mo_review_container{width: 100%; display: inline-block; float: left;}
+.mo_review_con{width: 100%; display: inline-block; float: left; margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid #eee;}
+.mo_review_con_top{width: 100%; display: inline-block; float: left; height: 13px; margin-bottom: 10px;}
+.mo_review_con_name{display: inline-block; float: left; height: 100%; font-size: 13px; line-height: 13px; font-weight: 700;}
+.mo_review_con_date{display: inline-block; float: right; height: 100%; font-size: 11px; line-height: 13px; color: #666; margin-bottom: 5px;}
+.mo_review_con_star_wrap{width: 100%; display: inline-block; float: left; margin-bottom: 10px; height: 17px;}
+.mo_review_con_star{width: 90px; display: inline-block; float: left;}
+.mo_review_con_star img{width: 100%; display: inline-block; float: left;}
+.mo_review_con_sub{width: 100%; display: inline-block; float: left; font-size: 12px; line-height: 150%; white-space: pre-line;}
+.mo_review_con_singo{display: inline-block; float: right; font-size: 12px; height: 100%; line-height: 17px; color: #da0000; font-weight: 700;}
+.page_num_wrap{width: 100%; display: flex; float: left; justify-content: center;}
+.page_num_inner{display: inline-block; float: left;}
+.page_num{display: inline-block; float: left; height: 30px; border: 1px solid #ddd; border-radius: 7px; line-height: 30px; font-size: 12px; padding: 0 12px; background-color: #fff; color: #999; cursor: pointer; margin-right: 5px;}
+.page_num_prev, .page_num_next{display: flex; float: left; justify-content: center; align-items: center; height: 30px; border: 1px solid #ddd; padding: 0 12px; border-radius: 7px; line-height: 30px; background-color: #eee; color: #999; cursor: pointer;}
+.page_num_prev{margin-right: 5px;}
+.page_num_prev img, .page_num_next img{height: 9px; display: inline-block; float: left; opacity: 0.6;}
+.page_num:hover{background-color: #fafafa;}
+.page_num_on{background-color: #333!important; border-color: #333!important; color: #fff!important; font-weight: 700!important;}
+.mo_order_notice_container{width: 100%; display: inline-block; float: left;}
+.mo_order_notice_con{width: 100%; display: inline-block; float: left; margin-bottom: 15px; padding-bottom: 20px; border-bottom: 1px solid #eee;}
+.mo_order_notice_con:last-child{margin-bottom: 0; padding-bottom: 0; border-bottom: 0;}
+
+.mo_order_notice_title{width: 100%; display: inline-block; float: left; font-size: 13px; font-weight: 600; margin-bottom: 7px;}
+.mo_order_notice_table{width: 100%; display: inline-block; float: left;}
+.mo_order_notice_table table, .mo_order_notice_table tr{width: 100%;}
+.mo_order_notice_table td{border-bottom: 1px solid #ccc; border-right: 1px solid #ccc; padding: 10px; font-size: 12px; line-height: 150%;}
+.mo_order_notice_table tr td:first-child{border-left: 1px solid #ccc;}
+.mo_order_notice_table tr:first-child td{border-top: 1px solid #ccc;}
+.mo_order_notice_table tr:first-child td:first-child{border-top-left-radius: 7px;}
+.mo_order_notice_table tr:first-child td:last-child{border-top-right-radius: 7px;}
+.mo_order_notice_table tr:last-child td:first-child{border-bottom-left-radius: 7px;}
+.mo_order_notice_table tr:last-child td:last-child{border-bottom-right-radius: 7px;}
+.mo_order_notice_table td.order_notice_name{width: 100px; background-color: #eee; color: #666;}
+.mo_order_notice_table td.order_notice_sub{color: #333;}
+.mo_review_title{width: 100%; display: inline-block; float: left; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid #eee; font-size: 13px; font-weight: 600;}
+.mo_order_notice_sub{width: 100%; display: inline-block; float: left; font-size: 11px; line-height: 150%; white-space: pre-line; margin-bottom: 5px;}
+
+
+
+
+
+/* footer css */
+.footer_wrap{width: 100%; display: inline-block; float: left; margin-top: 30px; padding: 0 20px;}
+.footer_menu_wrap{width: 100%; display: inline-block; float: left; margin-bottom: 20px;}
+.footer_menu_top{width: 100%; display: inline-block; float: left; margin-bottom: 3px;}
+.footer_menu{display: inline-block; float: left; font-size: 12px; color: #333; margin-right: 10px; padding-right: 10px; position: relative;}
+.footer_menu::after{content: ""; width: 1px; height: 9px; display: inline-block; float: left; background-color: #ccc; position: absolute; top: 50%; right: 0; transform: translateY(-50%);}
+.footer_menu:last-child{margin-right: 0; padding-right: 0;}
+.footer_menu:last-child::after{display: none;}
+.footer_menu_bottom{width: 100%; display: inline-block; float: left;}
+.footer_menu_on{font-weight: 600;}
+
+.footer_info_wrap{width: 100%; display: inline-block; float: left;}
+.footer_info{width: 100%; display: inline-block; float: left; font-size: 12px; margin-bottom: 5px; color: #333;}
+.footer_info:last-child{margin-bottom: 0;}
+.footer_info_on{font-weight: 600;}
+.footer_copyright{width: 100%; display: inline-block; float: left; font-size: 12px; color: #666;margin-top: 10px;}
+
+
+/* popup */
+.mo_notice_popup_back{width: 500px; height: 100vh; display: none; float: left; position: fixed; top: 0; left: 50%; z-index: 9;}
+.mo_notice_popup_wrap{width: 90%; max-width: 280px; display: inline-block; float: left; padding: 0 10px 10px 10px; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); border-radius: 15px; background-color: #fff; box-shadow: rgba(99, 99, 99, 0.2) 0px 2px 8px 0px; border: 1px solid #eee;}
+.mo_notice_popup_text{width: 100%; display: inline-block; float: left; font-size: 12px; text-align: center; white-space: pre-line; line-height: 150%; padding: 35px 0; font-weight: 600;}
+.mo_notice_popup_btn{width: 100%; display: inline-block; float: left; height: 35px; line-height: 35px; background-color: #333; color: #fff; font-size: 12px; font-weight: 700; text-align: center; border-radius: 10px; cursor: pointer;}

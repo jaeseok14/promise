@@ -1,0 +1,38 @@
+package kr.or.ddit.pharmacist.pharmHomeChart.service;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import kr.or.ddit.pharmacist.pharmHomeChart.mapper.IPharmHomeChartMapper;
+import kr.or.ddit.vo.PharmOrderChartVO;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+@Service
+public class PharmHomeChartServiceImpl implements IPharmHomeChartService {
+
+	@Autowired
+	private IPharmHomeChartMapper iPharmHomeChartMapper;
+	
+	/**
+	 * 사용자 번호를 이용하여 발주에 대한 데이터 가져오기
+	 */
+	@Override
+	public List<PharmOrderChartVO> selectOrderChart(int userNo) {
+		
+		return iPharmHomeChartMapper.selectOrderChart(userNo);
+	}
+
+	/**
+	 * 사용자 번호를 이용하여 결제 상태에 대한 데이터 가져오기
+	 */
+	@Override
+	public List<PharmOrderChartVO> selectSetleData(int userNo) {
+		
+		return iPharmHomeChartMapper.selectSetleData(userNo);
+	}
+
+
+}

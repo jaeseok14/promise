@@ -1,0 +1,478 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper	namespace="kr.or.ddit.admin.adminOrdering.mapper.IAdminOrderingMapper">
+	<!-- <resultMap type="kr.or.ddit.vo.BcncOrderVO" id="baseBcncOrderMap"> -->
+
+	<!-- </resultMap> -->
+	<resultMap type="kr.or.ddit.vo.BcncOrderVO" id="bcncOrderMap">
+		<id property="bcncOrderNo" column="BCNC_ORDER_NO"/>
+		<result property="bcncOrderDt" column="BCNC_ORDER_DT"/>
+		<result property="bcncOrderSttus" column="BCNC_ORDER_STTUS"/>
+		<result property="bcncOrderRequstCn" column="BCNC_ORDER_REQUST_CN"/>
+		<result property="setleTotamt" column="SETLE_TOTAMT"/>
+		<result property="setleSttus" column="SETLE_STTUS"/>
+		<result property="bcncNo" column="BCNC_NO"/>
+		<result property="atmcOrderNo" column="ATMC_ORDER_NO"/>
+		<association property="bcncVO" javaType="kr.or.ddit.vo.BcncVO">
+			<result property="bcncNm" column="BCNC_NM"/>
+			<result property="bcncParmacstNm" column="BCNC_PARMACST_NM"/>
+		</association>
+		<association property="bcncSetleVO" javaType="kr.or.ddit.vo.BcncSetleVO">
+			<id property="bcncSetleNo" column="BCNC_SETLE_NO"/>		
+		</association>
+	</resultMap>
+	<resultMap type="kr.or.ddit.vo.BcncVO" id="bcncVOMap">
+		<id property="bcncNo" column="bcnc_no"/>
+		<result property="bcncNm" column="bcnc_nm"/>
+		<result property="bcncParmacstNm" column="bcnc_parmacst_nm"/>
+		<result property="bcncTelno" column="bcnc_telno"/>
+		<result property="bcncAdres" column="bcnc_adres"/>
+		<result property="bcncDetailAdres" column="bcnc_detail_adres"/>
+		<result property="bcncZipNo" column="bcnc_zip_no"/>
+		<result property="bcncSttus" column="bcnc_sttus"/>
+		<result property="bcncPoint" column="bcnc_point"/>
+		<result property="bcncUnclamt" column="bcnc_unclamt"/>
+		<result property="userNo" column="user_no"/>
+		<result property="bcncGradNo" column="bcnc_grad_no"/>
+		<association property="member" javaType="kr.or.ddit.security.vo.Member">
+			<result property="userNm" column="user_nm"/>
+			<result property="userMbtlnum" column="user_mbtlnum"/>
+			<result property="userEmail" column="user_email"/>
+		</association>
+	</resultMap>
+	<resultMap type="kr.or.ddit.vo.BcncSetleVO" id="bcncSetleVOMap">
+		<id property="bcncSetleNo" column="bcnc_setle_no"/>
+		<result property="bcncSetleTotamt" column="bcnc_setle_totamt"/>
+		<collection property="bcncSetleDetailList" ofType="kr.or.ddit.vo.BcncSetleDetailVO" resultMap="bcncSetleDetailVOMap"/>
+	</resultMap>
+	<resultMap type="kr.or.ddit.vo.BcncSetleDetailVO" id="bcncSetleDetailVOMap">
+		<id property="bcncSetleDetailNo" column="bcnc_setle_detail_no"/>
+		<result property="bcncSetleMthd" column="bcnc_setle_mthd"/>
+		<result property="setlePc" column="setle_pc"/>
+	</resultMap>
+	<!-- 페이지네이션 생성에 필요한 totalCount -->
+	<select id="getTotalCount" parameterType="Map" resultType="int">
+		SELECT /* kr.or.ddit.admin.adminOrdering.mapper.IAdminOrderingMapper.getTotalCount */
+			COUNT(distinct bo.bcnc_order_no)
+		FROM bcnc_order bo
+		INNER JOIN bcnc_setle bs ON (bs.bcnc_order_no = bo.bcnc_order_no)
+		WHERE 1=1
+		<if test='tabName != "전체"'>AND bcnc_order_sttus = #{tabName}</if>
+		AND bo.bcnc_order_dt &gt;= #{startDe}
+		AND bo.bcnc_order_dt &lt; #{endDePlusOneDay}
+	</select>
+	<select id="getTotalCountSearchByBcncOrderNo" parameterType="Map" resultType="int">
+		SELECT /* kr.or.ddit.admin.adminOrdering.mapper.IAdminOrderingMapper.getTotalCountSearchByBcncOrderNo */
+			COUNT(distinct bo.bcnc_order_no)
+		FROM bcnc_order bo
+		INNER JOIN bcnc_setle bs ON (bs.bcnc_order_no = bo.bcnc_order_no)
+		WHERE 1=1
+		<if test='tabName != "전체"'>AND bcnc_order_sttus = #{tabName}</if>
+		AND bo.bcnc_order_no LIKE '%'||#{searchWord}||'%'
+		AND bo.bcnc_order_dt &gt;= #{startDe}
+		AND bo.bcnc_order_dt &lt; #{endDePlusOneDay}
+	</select>
+	<select id="getTotalCountSearchByBcncNm" parameterType="Map" resultType="int">
+		SELECT /* kr.or.ddit.admin.adminOrdering.mapper.IAdminOrderingMapper.getTotalCountSearchByBcncNm */
+			COUNT(distinct bo.bcnc_order_no)
+		FROM bcnc_order bo
+		INNER JOIN bcnc b on(b.bcnc_no = bo.bcnc_no)
+		WHERE 1=1
+		<if test='tabName != "전체"'>AND bo.bcnc_order_sttus = #{tabName}</if>
+		AND b.bcnc_nm LIKE '%'||#{searchWord}||'%'
+		AND bo.bcnc_order_dt &gt;= #{startDe}
+		AND bo.bcnc_order_dt &lt; #{endDePlusOneDay}
+	</select>
+	<select id="getTotalCountSearchByBcncParmacstNm" parameterType="Map" resultType="int">
+		SELECT /* kr.or.ddit.admin.adminOrdering.mapper.IAdminOrderingMapper.getTotalCountSearchByBcncParmacstNm */
+			COUNT(distinct bo.bcnc_order_no)
+		FROM bcnc_order bo
+		INNER JOIN bcnc b on(b.bcnc_no = bo.bcnc_no)
+		WHERE 1=1
+		<if test='tabName != "전체"'>AND bo.bcnc_order_sttus = #{tabName}</if>
+		AND b.bcnc_parmacst_nm LIKE '%'||#{searchWord}||'%'
+		AND bo.bcnc_order_dt &gt;= #{startDe}
+		AND bo.bcnc_order_dt &lt; #{endDePlusOneDay}
+	</select>
+	<select id="getTotalCountSearchByPrductNm" parameterType="Map" resultType="int">
+		SELECT /* kr.or.ddit.admin.adminOrdering.mapper.IAdminOrderingMapper.getTotalCountSearchByPrductNm */
+			COUNT(distinct bo.bcnc_order_no)
+		FROM bcnc_order bo
+		INNER JOIN bcnc_order_detail bod ON (bod.bcnc_order_no = bo.bcnc_order_no)
+		INNER JOIN prduct p ON (p.prduct_no = bod.prduct_no)
+		WHERE 1=1
+		<if test='tabName != "전체"'>AND bo.bcnc_order_sttus = #{tabName}</if>
+		AND p.prduct_nm LIKE '%'||#{searchWord}||'%'
+		AND bo.bcnc_order_dt &gt;= #{startDe}
+		AND bo.bcnc_order_dt &lt; #{endDePlusOneDay}
+	</select>
+	<select id="getTotalCountSearchByBcncSetleMthd" parameterType="Map" resultType="int">
+		SELECT /* kr.or.ddit.admin.adminOrdering.mapper.IAdminOrderingMapper.getTotalCountSearchByBcncSetleMthd */
+			COUNT(distinct bo.bcnc_order_no)
+		FROM bcnc_order bo
+		INNER JOIN bcnc_setle bs ON (bs.bcnc_order_no = bo.bcnc_order_no)
+		INNER JOIN bcnc_setle_detail bsd ON (bsd.bcnc_setle_no = bs.bcnc_setle_no)
+		WHERE 1=1
+		<if test='tabName != "전체"'>AND bo.bcnc_order_sttus = #{tabName}</if>
+		AND bsd.bcnc_setle_mthd LIKE '%'||#{searchWord}||'%'
+		AND bo.bcnc_order_dt &gt;= #{startDe}
+		AND bo.bcnc_order_dt &lt; #{endDePlusOneDay}
+	</select>
+	<!-- BcncOrderVO 목록 데이터 조회 -->
+	<select id="getBcncOrderList" parameterType="Map" resultMap="bcncOrderMap">
+		<include refid="CommonMapper.pagingHeader" />
+		SELECT /* kr.or.ddit.admin.adminOrdering.mapper.IAdminOrderingMapper.getBcncOrderList */
+			bo.bcnc_order_no
+			, bo.bcnc_order_dt
+			, bo.bcnc_order_sttus
+			, bo.bcnc_no
+			, b.bcnc_nm
+			, b.bcnc_parmacst_nm
+			, bs.bcnc_setle_no
+		FROM bcnc_order bo
+		INNER JOIN bcnc b ON (bo.bcnc_no = b.bcnc_no)
+		INNER JOIN bcnc_setle bs ON (bo.bcnc_order_no = bs.bcnc_order_no)
+		WHERE 1=1
+		<if test='tabName != "전체"'>AND bo.bcnc_order_sttus = #{tabName}</if>
+		AND bo.bcnc_order_dt &gt;= #{startDe}
+		AND bo.bcnc_order_dt &lt; #{endDePlusOneDay}
+		ORDER BY bo.bcnc_order_dt DESC
+		<include refid="CommonMapper.mapPagingFooter" />
+	</select>
+	<select id="getBcncOrderListSearchByBcncOrderNo" parameterType="Map" resultMap="bcncOrderMap">
+		<include refid="CommonMapper.pagingHeader" />
+		SELECT /* kr.or.ddit.admin.adminOrdering.mapper.IAdminOrderingMapper.getBcncOrderListSearchByBcncOrderNo */
+			bo.bcnc_order_no
+			, bo.bcnc_order_dt
+			, bo.bcnc_order_sttus
+			, bo.bcnc_no
+			, b.bcnc_nm
+			, b.bcnc_parmacst_nm
+			, bs.bcnc_setle_no
+		FROM bcnc_order bo
+		INNER JOIN bcnc b ON (bo.bcnc_no = b.bcnc_no)
+		INNER JOIN bcnc_setle bs ON (bo.bcnc_order_no = bs.bcnc_order_no)
+		WHERE 1=1
+		<if test='tabName != "전체"'>AND bo.bcnc_order_sttus = #{tabName}</if>
+		AND bcnc_order_dt &gt;= #{startDe}
+		AND bcnc_order_dt &lt; #{endDePlusOneDay}
+		AND bo.bcnc_order_no LIKE '%'||#{searchWord}||'%'
+		ORDER BY bo.bcnc_order_dt DESC
+		<include refid="CommonMapper.mapPagingFooter" />
+	</select>
+	<select id="getBcncOrderListSearchByBcncNm" parameterType="Map" resultMap="bcncOrderMap">
+		<include refid="CommonMapper.pagingHeader" />
+		SELECT /* kr.or.ddit.admin.adminOrdering.mapper.IAdminOrderingMapper.getBcncOrderListSearchByBcncNm */
+			bo.bcnc_order_no
+			, bo.bcnc_order_dt
+			, bo.bcnc_order_sttus
+			, bo.bcnc_no
+			, b.bcnc_nm
+			, b.bcnc_parmacst_nm
+			, bs.bcnc_setle_no
+		FROM bcnc_order bo
+		INNER JOIN bcnc b ON (bo.bcnc_no = b.bcnc_no)
+		INNER JOIN bcnc_setle bs ON (bo.bcnc_order_no = bs.bcnc_order_no)
+		WHERE 1=1
+		<if test='tabName != "전체"'>AND bo.bcnc_order_sttus = #{tabName}</if>
+		AND bcnc_order_dt &gt;= #{startDe}
+		AND bcnc_order_dt &lt; #{endDePlusOneDay}
+		AND b.bcnc_nm LIKE '%'||#{searchWord}||'%'
+		ORDER BY bo.bcnc_order_dt DESC
+		<include refid="CommonMapper.mapPagingFooter" />
+	</select>
+	<select id="getBcncOrderListSearchByBcncParmacstNm" parameterType="Map" resultMap="bcncOrderMap">
+		<include refid="CommonMapper.pagingHeader" />
+		SELECT /* kr.or.ddit.admin.adminOrdering.mapper.IAdminOrderingMapper.getBcncOrderListSearchByBcncParmacstNm */
+			bo.bcnc_order_no
+			, bo.bcnc_order_dt
+			, bo.bcnc_order_sttus
+			, bo.bcnc_no
+			, b.bcnc_nm
+			, b.bcnc_parmacst_nm
+			, bs.bcnc_setle_no
+		FROM bcnc_order bo
+		INNER JOIN bcnc b ON (bo.bcnc_no = b.bcnc_no)
+		INNER JOIN bcnc_setle bs ON (bo.bcnc_order_no = bs.bcnc_order_no)
+		WHERE 1=1
+		<if test='tabName != "전체"'>AND bo.bcnc_order_sttus = #{tabName}</if>
+		AND bcnc_order_dt &gt;= #{startDe}
+		AND bcnc_order_dt &lt; #{endDePlusOneDay}
+		AND b.bcnc_parmacst_nm LIKE '%'||#{searchWord}||'%'
+		ORDER BY bo.bcnc_order_dt DESC
+		<include refid="CommonMapper.mapPagingFooter" />
+	</select>
+	<select id="getBcncOrderListSearchByPrductNm" parameterType="Map" resultMap="bcncOrderMap">
+		<include refid="CommonMapper.pagingHeader" />
+		SELECT /* kr.or.ddit.admin.adminOrdering.mapper.IAdminOrderingMapper.getBcncOrderListSearchByPrductNm */
+			bo.bcnc_order_no
+			, bo.bcnc_order_dt
+			, bo.bcnc_order_sttus
+			, bo.bcnc_no
+			, b.bcnc_nm
+			, b.bcnc_parmacst_nm
+			, bs.bcnc_setle_no
+		FROM bcnc_order bo
+		INNER JOIN bcnc b ON (bo.bcnc_no = b.bcnc_no)
+		INNER JOIN bcnc_setle bs ON (bo.bcnc_order_no = bs.bcnc_order_no)
+		INNER JOIN bcnc_order_detail bod ON (bod.bcnc_order_no = bo.bcnc_order_no)
+		INNER JOIN prduct p ON (p.prduct_no = bod.prduct_no)
+		WHERE 1=1
+		<if test='tabName != "전체"'>AND bo.bcnc_order_sttus = #{tabName}</if>
+		AND bo.bcnc_order_dt &gt;= #{startDe}
+		AND bo.bcnc_order_dt &lt; #{endDePlusOneDay}
+		AND p.prduct_nm LIKE '%'||#{searchWord}||'%'
+		ORDER BY bo.bcnc_order_dt DESC
+		<include refid="CommonMapper.mapPagingFooter" />
+	</select>
+	<select id="getBcncOrderListSearchByBcncSetleMthd" parameterType="Map" resultMap="bcncOrderMap">
+		<include refid="CommonMapper.pagingHeader" />
+		SELECT /* kr.or.ddit.admin.adminOrdering.mapper.IAdminOrderingMapper.getBcncOrderListSearchByBcncSetleMthd */
+			bo.bcnc_order_no
+			, bo.bcnc_order_dt
+			, bo.bcnc_order_sttus
+			, bo.bcnc_no
+			, b.bcnc_nm
+			, b.bcnc_parmacst_nm
+			, bs.bcnc_setle_no
+		FROM bcnc_order bo
+		INNER JOIN bcnc b ON (bo.bcnc_no = b.bcnc_no)
+		INNER JOIN bcnc_setle bs ON (bo.bcnc_order_no = bs.bcnc_order_no)
+		INNER JOIN bcnc_setle_detail bsd ON (bsd.bcnc_setle_no = bs.bcnc_setle_no)
+		WHERE 1=1
+		<if test='tabName != "전체"'>AND bo.bcnc_order_sttus = #{tabName}</if>
+		AND bcnc_order_dt &gt;= #{startDe}
+		AND bcnc_order_dt &lt; #{endDePlusOneDay}
+		AND bsd.bcnc_setle_mthd LIKE '%'||#{searchWord}||'%'
+		ORDER BY bo.bcnc_order_dt DESC
+		<include refid="CommonMapper.mapPagingFooter" />
+	</select>
+	<select id="getBcncOrderDetailList" parameterType="int"
+		resultType="kr.or.ddit.vo.BcncOrderDetailVO">
+		SELECT /* kr.or.ddit.admin.adminOrdering.mapper.IAdminOrderingMapper.getBcncOrderDetailList */
+			bod.bcnc_order_qy
+			, bod.prdlst_sle_pc
+			, bod.prdlst_untpc
+			, bod.prduct_no
+			, p.prduct_nm
+			, m.mdcin_sn
+			, sum(i.invntry_qy) total_invntry_qy
+		FROM bcnc_order_detail bod
+		INNER JOIN prduct p ON (p.prduct_no = bod.prduct_no)
+		INNER JOIN mdcin m ON (m.prduct_no = bod.prduct_no)
+		INNER JOIN invntry i ON (i.prduct_no = bod.prduct_no)
+		WHERE bod.bcnc_order_no = #{bcncOrderNo}
+		GROUP BY bod.bcnc_order_qy, bod.prdlst_sle_pc, bod.prdlst_untpc, bod.prduct_no, p.prduct_nm, m.mdcin_sn
+	</select>
+	<select id="getBcncSetleDetailList" parameterType="int"
+		resultType="kr.or.ddit.vo.BcncSetleDetailVO">
+		SELECT /* kr.or.ddit.admin.adminOrdering.mapper.IAdminOrderingMapper.getBcncSetleDetailList */
+			bcnc_setle_mthd
+			, setle_pc
+		FROM bcnc_setle_detail
+		WHERE bcnc_setle_no = #{bcncSetleNo}
+		ORDER BY bcnc_setle_mthd DESC
+	</select>
+	<!-- 탭에 표시할 숫자 조회 -->
+	<select id="getBcncOrderCounts" parameterType="Map" >
+		SELECT /* kr.or.ddit.admin.adminOrdering.mapper.IAdminOrderingMapper.getBcncOrderCounts */
+			COUNT(bo.bcnc_order_no) totalCount
+			, SUM(CASE WHEN bo.bcnc_order_sttus = '요청' THEN 1 ELSE 0 END) requestCount
+			, SUM(CASE WHEN bo.bcnc_order_sttus = '승인' THEN 1 ELSE 0 END) approveCount
+			, SUM(CASE WHEN bo.bcnc_order_sttus = '반려' THEN 1 ELSE 0 END) rejectCount
+			, SUM(CASE WHEN bo.bcnc_order_sttus = '취소' THEN 1 ELSE 0 END) cancelCount
+		FROM bcnc_order bo
+		INNER JOIN bcnc_setle bs ON (bo.bcnc_order_no = bs.bcnc_order_no)
+		WHERE 1=1
+		AND bo.bcnc_order_dt &gt;= #{startDe}
+		AND bo.bcnc_order_dt &lt; #{endDePlusOneDay}
+	</select>
+	<select id="getBcncOrderCountsSearchByBcncSetleMthd" parameterType="Map">
+		SELECT /* kr.or.ddit.admin.adminOrdering.mapper.IAdminOrderingMapper.getBcncOrderCountsSearchByBcncSetleMthd */
+			COUNT(bo.bcnc_order_no) totalCount
+			, SUM(CASE WHEN bo.bcnc_order_sttus = '요청' THEN 1 ELSE 0 END) requestCount
+			, SUM(CASE WHEN bo.bcnc_order_sttus = '승인' THEN 1 ELSE 0 END) approveCount
+			, SUM(CASE WHEN bo.bcnc_order_sttus = '반려' THEN 1 ELSE 0 END) rejectCount
+			, SUM(CASE WHEN bo.bcnc_order_sttus = '취소' THEN 1 ELSE 0 END) cancelCount
+		FROM bcnc_order bo
+		INNER JOIN bcnc_setle bs ON (bs.bcnc_order_no = bo.bcnc_order_no)
+		INNER JOIN bcnc_setle_detail bsd ON (bsd.bcnc_setle_no = bs.bcnc_setle_no)
+		WHERE 1=1
+		AND bsd.bcnc_setle_mthd LIKE '%'||#{searchWord}||'%'
+		AND bo.bcnc_order_dt &gt;= #{startDe}
+		AND bo.bcnc_order_dt &lt; #{endDePlusOneDay}
+	</select>
+	<select id="getBcncOrderCountsSearchByPrductNm" parameterType="Map">
+		SELECT /* kr.or.ddit.admin.adminOrdering.mapper.IAdminOrderingMapper.getBcncOrderCountsSearchByPrductNm */
+			COUNT(distinct sub.bcnc_order_no) totalCount
+			,SUM(sub.requestCount) requestCount
+			,SUM(sub.approveCount) approveCount
+			,SUM(sub.rejectCount) rejectCount
+			,SUM(sub.cancelCount) cancelCount
+		FROM (
+			SELECT
+				bo.bcnc_order_no
+				, MAX(CASE WHEN bo.bcnc_order_sttus = '요청' THEN 1 ELSE 0 END) requestCount
+				, MAX(CASE WHEN bo.bcnc_order_sttus = '승인' THEN 1 ELSE 0 END) approveCount
+				, MAX(CASE WHEN bo.bcnc_order_sttus = '반려' THEN 1 ELSE 0 END) rejectCount
+				, MAX(CASE WHEN bo.bcnc_order_sttus = '취소' THEN 1 ELSE 0 END) cancelCount
+			FROM bcnc_order bo
+			INNER JOIN bcnc_setle bs ON (bo.bcnc_order_no = bs.bcnc_order_no)
+			INNER JOIN bcnc_order_detail bod ON (bod.bcnc_order_no = bo.bcnc_order_no)
+			INNER JOIN prduct p ON (p.prduct_no = bod.prduct_no)
+			WHERE 1=1
+			AND p.prduct_nm LIKE '%'||#{searchWord}||'%'
+			AND bo.bcnc_order_dt &gt;= #{startDe}
+			AND bo.bcnc_order_dt &lt; #{endDePlusOneDay}
+			GROUP BY bo.bcnc_order_no ) sub
+	</select>
+	<select id="getBcncOrderCountsSearchByBcncParmacstNm" parameterType="Map">
+		SELECT /* kr.or.ddit.admin.adminOrdering.mapper.IAdminOrderingMapper.getBcncOrderCountsSearchByBcncParmacstNm */
+			COUNT(bo.bcnc_order_no) totalCount
+			, SUM(CASE WHEN bo.bcnc_order_sttus = '요청' THEN 1 ELSE 0 END) requestCount
+			, SUM(CASE WHEN bo.bcnc_order_sttus = '승인' THEN 1 ELSE 0 END) approveCount
+			, SUM(CASE WHEN bo.bcnc_order_sttus = '반려' THEN 1 ELSE 0 END) rejectCount
+			, SUM(CASE WHEN bo.bcnc_order_sttus = '취소' THEN 1 ELSE 0 END) cancelCount
+		FROM bcnc_order bo
+		INNER JOIN bcnc_setle bs ON (bo.bcnc_order_no = bs.bcnc_order_no)
+		INNER JOIN bcnc b on(b.bcnc_no = bo.bcnc_no)
+		WHERE 1=1
+		AND b.bcnc_parmacst_nm LIKE '%'||#{searchWord}||'%'
+		AND bo.bcnc_order_dt &gt;= #{startDe}
+		AND bo.bcnc_order_dt &lt; #{endDePlusOneDay}
+	</select>
+	<select id="getBcncOrderCountsSearchByBcncNm" parameterType="Map">
+		SELECT /* kr.or.ddit.admin.adminOrdering.mapper.IAdminOrderingMapper.getBcncOrderCountsSearchByBcncNm */
+			COUNT(bo.bcnc_order_no) totalCount
+			, SUM(CASE WHEN bo.bcnc_order_sttus = '요청' THEN 1 ELSE 0 END) requestCount
+			, SUM(CASE WHEN bo.bcnc_order_sttus = '승인' THEN 1 ELSE 0 END) approveCount
+			, SUM(CASE WHEN bo.bcnc_order_sttus = '반려' THEN 1 ELSE 0 END) rejectCount
+			, SUM(CASE WHEN bo.bcnc_order_sttus = '취소' THEN 1 ELSE 0 END) cancelCount
+		FROM bcnc_order bo
+		INNER JOIN bcnc_setle bs ON (bo.bcnc_order_no = bs.bcnc_order_no)
+		INNER JOIN bcnc b on(b.bcnc_no = bo.bcnc_no)
+		WHERE 1=1
+		AND b.bcnc_nm LIKE '%'||#{searchWord}||'%'
+		AND bo.bcnc_order_dt &gt;= #{startDe}
+		AND bo.bcnc_order_dt &lt; #{endDePlusOneDay}
+	</select>
+	<select id="getBcncOrderCountsSearchByBcncOrderNo" parameterType="Map">
+		SELECT /* kr.or.ddit.admin.adminOrdering.mapper.IAdminOrderingMapper.getBcncOrderCountsSearchByBcncOrderNo */
+			COUNT(bo.bcnc_order_no) totalCount
+			, SUM(CASE WHEN bo.bcnc_order_sttus = '요청' THEN 1 ELSE 0 END) requestCount
+			, SUM(CASE WHEN bo.bcnc_order_sttus = '승인' THEN 1 ELSE 0 END) approveCount
+			, SUM(CASE WHEN bo.bcnc_order_sttus = '반려' THEN 1 ELSE 0 END) rejectCount
+			, SUM(CASE WHEN bo.bcnc_order_sttus = '취소' THEN 1 ELSE 0 END) cancelCount
+		FROM bcnc_order bo
+		INNER JOIN bcnc_setle bs ON (bo.bcnc_order_no = bs.bcnc_order_no)
+		WHERE 1=1
+		AND bo.bcnc_order_no LIKE '%'||#{searchWord}||'%'
+		AND bo.bcnc_order_dt &gt;= #{startDe}
+		AND bo.bcnc_order_dt &lt; #{endDePlusOneDay}
+	</select>
+	
+	<select id="getBcncOrderVO" parameterType="int" resultType="kr.or.ddit.vo.BcncOrderVO">
+		SELECT /* kr.or.ddit.admin.adminOrdering.mapper.IAdminOrderingMapper.getBcncOrderVO */
+			bo.bcnc_order_no
+			, bo.bcnc_order_dt
+			, bo.bcnc_order_sttus
+			, bo.bcnc_order_requst_cn
+			, bo.setle_totamt
+			, bo.setle_sttus
+			, bo.bcnc_no
+			, bo.atmc_order_no
+			, ao.atmc_order_begin_de
+			, bo.bcnc_order_rm
+			, uh.unclamt_change_amount
+		FROM bcnc_order bo
+		LEFT OUTER JOIN atmc_order ao ON (ao.atmc_order_no = bo.atmc_order_no)
+		LEFT OUTER JOIN unclamt_hist uh ON (uh.bcnc_order_no = bo.bcnc_order_no)
+		WHERE bo.bcnc_order_no = #{bcncOrderNo}
+	</select>
+	<select id="getBcncVO" parameterType="int" resultMap="bcncVOMap">
+		SELECT /* kr.or.ddit.admin.adminOrdering.mapper.IAdminOrderingMapper.getBcncVO */
+			b.bcnc_nm
+			, b.bcnc_parmacst_nm
+			, b.bcnc_telno
+			, b.bcnc_adres
+			, b.bcnc_detail_adres
+			, b.bcnc_zip_no
+			, b.bcnc_sttus
+			, b.bcnc_point
+			, b.bcnc_unclamt
+			, b.user_no
+			, b.bcnc_grad_no
+			, m.user_nm
+		    , m.user_mbtlnum
+		    , m.user_email
+		FROM bcnc b
+		INNER JOIN mber m ON (m.user_no = b.user_no)
+		WHERE b.bcnc_no = #{bcncNo}
+	</select>
+	<!-- 1:N List<BcncSetleDetailVO> 필드로 자동매핑 시도, TooManyResultException 발생 -->
+<!-- 	<select id="getBcncSetleVO" parameterType="int" resultMap="bcncSetleVOMap"> -->
+<!-- 		SELECT /* kr.or.ddit.admin.adminOrdering.mapper.IAdminOrderingMapper.getBcncSetleVO */ -->
+<!-- 			bs.bcnc_setle_totamt -->
+<!-- 			, bs.bcnc_setle_sttus -->
+<!-- 			, bsd.bcnc_setle_mthd -->
+<!-- 			, bsd.setle_pc -->
+<!-- 		FROM bcnc_setle bs -->
+<!-- 		INNER JOIN bcnc_setle_detail bsd ON (bsd.bcnc_setle_no = bs.bcnc_setle_no) -->
+<!-- 		WHERE bs.bcnc_order_no = #{bcncOrderNo} -->
+<!-- 	</select> -->
+	<select id="getBcncSetleVO" parameterType="int" resultType="kr.or.ddit.vo.BcncSetleVO">
+		SELECT /* kr.or.ddit.admin.adminOrdering.mapper.IAdminOrderingMapper.getBcncSetleVO */
+			bcnc_setle_no
+			, bcnc_setle_totamt
+			, bcnc_setle_sttus
+		FROM bcnc_setle
+		WHERE bcnc_order_no = #{bcncOrderNo}
+	</select>
+	<select id="getBcncOrderCanclDtlsVO">
+		SELECT /* kr.or.ddit.admin.adminOrdering.mapper.IAdminOrderingMapper.getBcncOrderCanclDtlsVO */
+			bcnc_cancl_resn_sj
+			, bcnc_cancl_resn
+		FROM bcnc_order_cancl_dtls
+		WHERE bcnc_order_no = #{bcncOrderNo}
+	</select>
+	
+	<update id="rejectBcncOrder" parameterType="Map">
+		UPDATE /* kr.or.ddit.admin.adminOrdering.mapper.IAdminOrderingMapper.rejectBcncOrder */
+		    bcnc_order
+		SET
+		    bcnc_order_sttus = #{bcncOrderSttus}
+		    , bcnc_order_rm = #{bcncOrderRm}
+		WHERE bcnc_order_no = #{bcncOrderNo}
+	</update>
+	<update id="approveBcncOrder" parameterType="Map">
+		UPDATE /* kr.or.ddit.admin.adminOrdering.mapper.IAdminOrderingMapper.approveBcncOrder */
+		    bcnc_order
+		SET
+		    bcnc_order_sttus = #{bcncOrderSttus}
+		    , bcnc_order_rm = #{bcncOrderRm}
+		WHERE bcnc_order_no = #{bcncOrderNo}
+	</update>
+	<insert id="insertDlivyVO">
+		<selectKey resultType="int" keyProperty="dlivyNo" order="BEFORE">
+		    SELECT seq_dlivy.NEXTVAL FROM DUAL
+		</selectKey>
+		
+		INSERT /* kr.or.ddit.admin.adminOrdering.mapper.IAdminOrderingMapper.insertDlivyVO */
+		INTO dlivy (
+		    dlivy_no
+		    , user_no
+		    , dlivy_sttus
+		    , dlivy_ty
+		    , dlivy_requst_no
+		    , dlvy_sttus
+		) VALUES (
+		    #{dlivyNo}
+		    , #{userNo}
+		    , '출고대기'
+		    , '발주'
+		    , #{bcncOrderNo}
+		    , '배송전'
+		)
+	</insert>
+	
+</mapper>

@@ -1,0 +1,26 @@
+package kr.or.ddit.security.controller;
+
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import jakarta.servlet.http.HttpSession;
+import kr.or.ddit.security.vo.CustomUser;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+@Controller
+@RequestMapping("/admin")
+public class AdminLoginController {
+
+	@GetMapping("/login")
+	public String login() {
+		return "admin/login/loginForm";
+	}
+	
+	@GetMapping("/logout")
+	public String logout() {
+		return "admin/login/loginForm";
+	}
+}

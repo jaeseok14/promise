@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.or.ddit.admin.adminBoardManagement.mapper.IAdminBoardManagementMapper">
+	
+	<!-- 게시판 검색 동적 조건 -->
+	<sql id="search">
+		<if test="searchWord != null and searchType == '제목'">
+			and (bb.BBS_SJ like '%'||#{searchWord}||'%')
+		</if>
+		<if test="searchWord != null and searchType == '내용'">
+			and (bb.BBS_CN like '%'||#{searchWord}||'%')
+		</if>
+		<if test="searchWord != null and searchType == '작성자'">
+			and (mb.USER_NM like '%'||#{searchWord}||'%')
+		</if>
+	</sql>
+	
+	
+	<sql id="bbsTy">
+		<if test="bbsTy == '공지사항(일반)'">
+			and (bb.BBS_TY = '일반공지')
+		</if>
+		<if test="bbsTy == '공지사항(약사)'">
+			and (bb.BBS_TY = '거래처공지')
+		</if>
+		<if test="bbsTy == '1:1 문의(일반)'">
+			and (bb.BBS_TY = '일반문의')
+		</if>
+		<if test="bbsTy == '1:1 문의(약사)'">
+			and (bb.BBS_TY = '거래처문의')
+		</if>
+	</sql>
+	
+	<sql id="bbsYn">
+		<if test="bbsYn == '답변대기'">
+			and bb.BBS_YN = 'N'
+		</if>
+		<if test="bbsYn == '답변완료'">
+			and bb.BBS_YN = 'Y'
+		</if>
+	</sql>
+	
+	<!-- 검색에 맞는 게시글 갯수 구하는 메서드 추가로 게시글타입 조건까지 포함 -->
+	<select id="selectTotalRecord">
+	/*kr.or.ddit.admin.adminBoardManagement.mapper.IAdminBoardManagementMapper.selectTotalRecord*/
+		select count(bb.BBS_NO)
+  		  from BBS bb
+  		 INNER JOIN MBER mb on(bb.BBS_WRTER = mb.USER_NO)
+  		 where 1=1
+  		 <include refid="search"></include>
+  		 <include refid="bbsTy"></include>
+  		 <include refid="bbsYn"></include>
+	</select>
+	
+	
+	<!-- 검색조건과 게시글 타입 조건에 해당하는 일반공지사항 갯수 조회 -->
+	<select id="selectBoardNomal">
+	/*kr.or.ddit.admin.adminBoardManagement.mapper.IAdminBoardManagementMapper.selectBoardNomal*/
+		select count(bb.BBS_NO)
+ 	      from BBS bb
+  	     INNER JOIN MBER mb on(bb.BBS_WRTER = mb.USER_NO)
+  	     where 1=1
+  	     <include refid="search"></include>
+  	     and (bb.BBS_TY = '일반공지')
+	</select>
+	
+	<!-- 검색조건과 게시글 타입 조건에 해당하는 약사공지사항 갯수 조회 -->
+	<select id="selectBoardMajor">
+	/*kr.or.ddit.admin.adminBoardManagement.mapper.IAdminBoardManagementMapper.selectBoardMajor*/
+		select count(bb.BBS_NO)
+ 	      from BBS bb
+  	     INNER JOIN MBER mb on(bb.BBS_WRTER = mb.USER_NO)
+  	     where 1=1
+  	     <include refid="search"></include>
+  	     and (bb.BBS_TY = '거래처공지')
+	</select>
+	
+	<!-- 검색조건과 게시글 타입 조건에 해당하는 일반1대1 문의 갯수 조회 -->
+	<select id="selectInquiryNomal">
+	/*kr.or.ddit.admin.adminBoardManagement.mapper.IAdminBoardManagementMapper.selectInquiryNomal*/
+		select count(bb.BBS_NO)
+ 	      from BBS bb
+  	     INNER JOIN MBER mb on(bb.BBS_WRTER = mb.USER_NO)
+  	     where 1=1
+  	     <include refid="search"></include>
+  	     and (bb.BBS_TY = '일반문의')
+	</select>
+	
+	<!-- 검색조건과 게시글 타입 조건에 해당하는 약사1대1 문의 갯수 조회 -->
+	<select id="selectInquiryMajor">
+	/*kr.or.ddit.admin.adminBoardManagement.mapper.IAdminBoardManagementMapper.selectInquiryMajor*/
+		select count(bb.BBS_NO)
+ 	      from BBS bb
+  	     INNER JOIN MBER mb on(bb.BBS_WRTER = mb.USER_NO)
+  	     where 1=1
+  	     <include refid="search"></include>
+  	     and (bb.BBS_TY = '거래처문의')
+	</select>
+	
+	<!-- 검색조건과 게시글 타입 조건에 해당하는 게시글 데이터 리스트 조회 -->
+	<select id="selectBoardList">
+	/*kr.or.ddit.admin.adminBoardManagement.mapper.IAdminBoardManagementMapper.selectBoardList*/
+	select b.*
+	from(
+    	select a.*, row_number() over (order by a.BBS_WRITNG_DT DESC) rnum
+    	from(
+			select bb.BBS_NO
+		     	 , mb.USER_LOGIN_ID 
+		     	 , mb.USER_NM AS BBS_WRITER_NM
+		     	 , bb.BBS_SJ
+		     	 , bb.BBS_RDCNT
+		     	 , TO_CHAR(bb.BBS_WRITNG_DT, 'YYYY"-"MM"-"DD') AS BBS_WRITNG_DT
+		     	 , bb.BBS_YN
+		      from BBS bb
+		  	 INNER JOIN MBER mb on(bb.BBS_WRTER = mb.USER_NO)
+		 	 where 1=1
+		 	 <include refid="search"></include>
+		  	 <include refid="bbsTy"></include>
+		  	 <include refid="bbsYn"></include>
+		  	 order by bb.BBS_WRITNG_DT DESC
+  	 		) a
+    ) b  
+    <![CDATA[
+    where b.rnum >= #{startRow} and b.rnum <= #{endRow}
+    ]]>
+	</select>
+	
+	<select id="selectBoardDetail" parameterType="kr.or.ddit.vo.BoardVO" resultType="kr.or.ddit.vo.BoardVO">
+		/*kr.or.ddit.admin.adminBoardManagement.mapper.IAdminBoardManagementMapper.selectBoardDetail*/
+		select bs.BBS_SJ
+     		  ,bs.BBS_CN
+      		  ,bs.BBS_YN
+      		  ,TO_CHAR(bs.BBS_WRITNG_DT, 'YYYY-MM-DD') AS BBS_WRITNG_DT
+     		  ,bs.FILE_GROUP_NO
+      		  ,mb.USER_LOGIN_ID
+      		  ,mb.USER_NM AS BBS_WRITER_NM
+      		  ,mb.USER_MBTLNUM
+  		  from bbs bs
+ 		 INNER JOIN MBER mb on(bs.BBS_WRTER = mb.USER_NO)
+ 		 where BBS_NO = #{bbsNo} 
+	</select>
+	
+	<select id="selectAnswerCn" parameterType="kr.or.ddit.vo.BoardVO" resultType="String">
+	/*kr.or.ddit.admin.adminBoardManagement.mapper.IAdminBoardManagementMapper.selectAnswerCn*/
+		select ANSWER_CN
+          from ANSWER
+         where BBS_NO = #{bbsNo} 	
+	</select>
+	
+	<select id="selectBoardFileNm" parameterType="kr.or.ddit.vo.BoardVO" resultType="String">
+	/*kr.or.ddit.admin.adminBoardManagement.mapper.IAdminBoardManagementMapper.selectBoardFileNm*/
+		select FILE_NM
+		  from ATTACHFILE
+		 where FILE_GROUP_NO = #{fileGroupNo} 
+	</select>
+	
+	<update id="boardUpdate" parameterType="kr.or.ddit.vo.BoardVO">
+	/*kr.or.ddit.admin.adminBoardManagement.mapper.IAdminBoardManagementMapper.boardUpdate*/
+		update BBS
+		   set BBS_SJ = #{bbsSj},
+		   	   BBS_CN = #{bbsCn}
+		 where BBS_NO = #{bbsNo}  	   
+	</update>
+	
+	<insert id="boardInsert" parameterType="kr.or.ddit.vo.BoardVO">
+	/*kr.or.ddit.admin.adminBoardManagement.mapper.IAdminBoardManagementMapper.boardInsert*/
+		insert into BBS(BBS_NO, BBS_TY, BBS_SJ,BBS_CN,BBS_WRTER)
+		values(SEQ_BBS.nextval, #{bbsTy}, #{bbsSj}, #{bbsCn}, #{bbsWrter})
+	</insert>
+	
+	<insert id="boardAnswer" parameterType="kr.or.ddit.vo.BoardVO">
+	/*kr.or.ddit.admin.adminBoardManagement.mapper.IAdminBoardManagementMapper.boardAnswer*/	
+		insert into ANSWER(ANSWER_NO, BBS_NO, ANSWER_WRTER, ANSWER_CN)
+		values(seq_answer.nextval, #{bbsNo}, #{answerWrter}, #{answerCn})
+	</insert>
+	
+	<update id="boardUpdateAnswer" parameterType="kr.or.ddit.vo.BoardVO">
+	/*kr.or.ddit.admin.adminBoardManagement.mapper.IAdminBoardManagementMapper.boardUpdateAnswer*/	
+		update ANSWER
+		   set ANSWER_CN = #{answerCn}
+		 where BBS_NO = #{bbsNo}  
+	</update>
+	
+	<!-- 답변 신규 작성후 게시글 답변여부 변경해주기 -->
+	<update id="boardBbsYnUpdate">
+	/*kr.or.ddit.admin.adminBoardManagement.mapper.IAdminBoardManagementMapper.boardBbsYnUpdate*/		
+		update BBS
+		   set BBS_YN = 'Y'
+		 where BBS_NO =  #{bbsNo} 
+	</update>
+	
+	<update id="updateBoardBbsRdcnt" parameterType="kr.or.ddit.vo.BoardVO">
+		update BBS
+		   set BBS_RDCNT = (BBS_RDCNT+1)
+		 where BBS_NO = #{bbsNo}  
+	</update>
+	
+</mapper>

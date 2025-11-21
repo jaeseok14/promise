@@ -1,0 +1,697 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper
+	namespace="kr.or.ddit.admin.adminMember.mapper.IAdminMemberMapper">
+
+	<!-- ========== 공통: 회원 맵(기존 리스트/단건용) ========== -->
+	<resultMap id="MemberMap" type="kr.or.ddit.vo.MemberVO">
+		<id property="userNo" column="USER_NO" />
+		<result property="userNm" column="USER_NM" />
+		<result property="userTelNo" column="USER_TELNO" />
+		<result property="userMbTelNum" column="USER_MBTLNUM" />
+		<result property="userBrthdy" column="USER_BRTHDY" />
+		<result property="userLoginId" column="USER_LOGIN_ID" />
+		<result property="userPassword" column="USER_PASSWORD" />
+		<result property="userEmail" column="USER_EMAIL" />
+		<result property="userSbscrDe" column="USER_SBSCRB_DE" />
+		<result property="userTy" column="USER_TY" />
+		<result property="userSttus" column="USER_STTUS" />
+		<result property="userBassAdres" column="USER_BASS_ADRES" />
+		<result property="userDetailAdres" column="USER_DETAIL_ADRES"/>
+	</resultMap>
+
+	<!-- ========== 약사 상세 ========== -->
+	<resultMap id="PharmDetailMap" type="kr.or.ddit.vo.MemberVO">
+		<!-- 회원 -->
+		<id property="userNo" column="USER_NO" />
+		<result property="userLoginId" column="USER_LOGIN_ID" />
+		<result property="userNm" column="USER_NM" />
+		<result property="userMbTelNum" column="USER_MBTLNUM" />
+		<result property="userEmail" column="USER_EMAIL" />
+		<result property="userBrthdy" column="USER_BRTHDY" />
+		<result property="userBassAdres" column="USER_BASS_ADRES" />
+		<result property="userSbscrDe" column="USER_SBSCRB_DE" />
+		<result property="userSttus" column="USER_STTUS" />
+		<result property="smsYn" column="SMS_YN" />
+		<result property="userDetailAdres"  column="USER_DETAIL_ADRES"/>  
+		<!-- 거래처 -->
+		<result property="bcncNo" column="BCNC_NO" />
+		<result property="bcncCode" column="BCNC_CODE" />
+		<result property="bcncNm" column="BCNC_NM" />
+		<result property="bcncAdres" column="BCNC_ADRES" />
+		<result property="bcncDetailAdres"  column="BCNC_DETAIL_ADRES"/>  
+		<result property="bcncTelno" column="BCNC_TELNO" />
+		<result property="bcncBizrnoNo" column="BCNC_BIZRNO_NO" />
+		<result property="bcncLcnsNo" column="BCNC_LCNS_NO" />
+		<result property="registDe" column="BCNC_REGIST_DE" />
+		<result property="runSttus" column="BCNC_STTUS" />
+		<result property="process" column="BCNC_PROCESS" />
+		<result property="point" column="BCNC_POINT" />
+		<result property="unClAmt" column="BCNC_UNCLAMT" />
+		<result property="bcncLa" column="BCNC_LA" />
+		<result property="bcncLo" column="BCNC_LO" />
+		<result property="bcncParmacstNm" column="BCNC_PARMACST_NM"/>
+		<result property="bcncPoint" column="BCNC_POINT"/>
+		
+		<!-- 총거래금액(추후) -->
+		<result property="totalAmt" column="TOTAL_AMT" />
+	</resultMap>
+
+	<resultMap id="PharmMap" type="kr.or.ddit.vo.MemberVO">
+  		<result property="userNo"       column="USER_NO"/>
+  		<result property="userLoginId"  column="USER_LOGIN_ID"/>
+  		<result property="userNm"       column="OWNER_NM"/>
+  		<result property="userMbTelNum" column="TEL"/>
+  		<result property="bcncNo"       column="BCNC_NO"/>
+  		<result property="bcncCode"     column="BCNC_CODE"/>
+  		<result property="bcncNm"       column="BCNC_NM"/>
+  		<result property="bcncAdres"    column="BCNC_ADRES"/>
+  		<result property="point"        column="POINT"/>
+  		<result property="unClAmt"      column="UNCLAMT"/>
+  		<result property="registDe"     column="REGIST_DE"/>
+  		<result property="runSttus"     column="STTUS"/>
+  		<result property="process"      column="PROCESS"/>
+	</resultMap>
+	
+	
+	
+	<resultMap id="CategoryMap" type="kr.or.ddit.vo.MemberVO">
+	  <id     property="ctgryNo" column="CTGRY_NO"/>
+	  <result property="ctgryNm" column="CTGRY_NM"/>
+	  <result property="checked" column="CHECKED"/>
+	</resultMap>
+	
+	<resultMap id="AdminMap" type="kr.or.ddit.vo.MemberVO">
+	  <id     property="userNo"      column="USER_NO"/>
+	  <result property="userLoginId" column="USER_LOGIN_ID"/>
+	  <result property="userNm"      column="USER_NM"/>
+	  <result property="userMbTelNum" column="USER_MBTLNUM"/>
+	  <result property="userEmail"   column="USER_EMAIL"/>
+	  <result property="userSttus"   column="USER_STTUS"/>
+	  <result property="deptNo"      column="DEPT_NO"/>
+	  <result property="deptNm"      column="DEPT_NM"/>
+	  <result property="ecnyDe"      column="ECNY_DE"/>
+	  <result property="retireDe"    column="RETIRE_DE"/>
+	</resultMap>
+	
+	
+<!-- 관리자 목록 -->
+<select id="selectAdminList" parameterType="map" resultMap="AdminMap">
+  SELECT m.USER_NO, m.USER_LOGIN_ID, m.USER_NM, m.USER_MBTLNUM, m.USER_EMAIL,
+         TRIM(m.USER_STTUS) AS USER_STTUS,
+         e.DEPT_NO, d.DEPT_NM, e.ECNY_DE, e.RETIRE_DE
+  FROM MBER m
+  LEFT JOIN EMP_INFO e ON e.USER_NO = m.USER_NO
+  LEFT JOIN DEPT d     ON d.DEPT_NO = e.DEPT_NO
+  <where>
+    m.USER_TY = 'admin'
+    <if test="status != null and status != ''">
+      AND TRIM(m.USER_STTUS) = TRIM(#{status})
+    </if>
+    <if test="keyword != null and keyword != ''">
+      <choose>
+        <when test="field == 'id'">   AND m.USER_LOGIN_ID LIKE '%'||#{keyword}||'%' </when>
+        <when test="field == 'name'"> AND m.USER_NM      LIKE '%'||#{keyword}||'%' </when>
+        <otherwise>
+          AND (m.USER_LOGIN_ID LIKE '%'||#{keyword}||'%'
+           OR  m.USER_NM      LIKE '%'||#{keyword}||'%')
+        </otherwise>
+      </choose>
+    </if>
+  </where>
+  ORDER BY m.USER_NO DESC
+  <if test="limit != null">
+    OFFSET #{offset} ROWS FETCH NEXT #{limit} ROWS ONLY
+  </if>
+</select>
+
+<select id="countAdminList" parameterType="map" resultType="int">
+  SELECT COUNT(*)
+  FROM MBER m
+  LEFT JOIN EMP_INFO e ON e.USER_NO = m.USER_NO
+  LEFT JOIN DEPT d     ON d.DEPT_NO = e.DEPT_NO
+  <where>
+    m.USER_TY = 'admin'
+    <if test="status != null and status != ''">
+      AND TRIM(m.USER_STTUS) = TRIM(#{status})
+    </if>
+    <if test="keyword != null and keyword != ''">
+      <choose>
+        <when test="field == 'id'">   AND m.USER_LOGIN_ID LIKE '%'||#{keyword}||'%' </when>
+        <when test="field == 'name'"> AND m.USER_NM      LIKE '%'||#{keyword}||'%' </when>
+        <otherwise>
+          AND (m.USER_LOGIN_ID LIKE '%'||#{keyword}||'%'
+           OR  m.USER_NM      LIKE '%'||#{keyword}||'%')
+        </otherwise>
+      </choose>
+    </if>
+  </where>
+</select>
+
+	<select id="selectAdminDetailByUserNo" parameterType="int" resultMap="AdminMap">
+	  SELECT m.USER_NO, m.USER_LOGIN_ID, m.USER_NM, m.USER_MBTLNUM, m.USER_EMAIL,
+	         TRIM(m.USER_STTUS) AS USER_STTUS,
+	         e.DEPT_NO, d.DEPT_NM, e.ECNY_DE, e.RETIRE_DE
+	  FROM MBER m
+	  LEFT JOIN EMP_INFO e ON e.USER_NO = m.USER_NO
+	  LEFT JOIN DEPT d     ON d.DEPT_NO = e.DEPT_NO
+	  WHERE m.USER_NO = #{userNo}
+	</select>
+	
+	
+
+	
+	<update id="updateAdminMember" parameterType="kr.or.ddit.vo.MemberVO">
+	  UPDATE MBER
+	     SET USER_NM      = #{userNm}
+	       , USER_MBTLNUM = #{userMbTelNum}
+	       , USER_EMAIL   = #{userEmail}
+	       , USER_STTUS   = #{userSttus}
+	   WHERE USER_NO      = #{userNo}
+	</update>
+	<update id="upsertEmpInfo" parameterType="kr.or.ddit.vo.MemberVO">
+	  MERGE INTO EMP_INFO e
+	  USING (SELECT #{userNo} AS USER_NO FROM DUAL) s
+	     ON (e.USER_NO = s.USER_NO)
+	  WHEN MATCHED THEN UPDATE SET
+	       e.DEPT_NO  = #{deptNo},
+	       e.ECNY_DE  = #{ecnyDe},
+	       e.RETIRE_DE= #{retireDe}
+	  WHEN NOT MATCHED THEN
+	       INSERT (USER_NO, DEPT_NO, ECNY_DE, RETIRE_DE)
+	       VALUES (s.USER_NO, #{deptNo}, #{ecnyDe}, #{retireDe})
+	</update>
+	
+	<select id="selectDeptAll" resultType="map">
+	  SELECT DEPT_NO, DEPT_NM FROM DEPT ORDER BY DEPT_NO
+	</select>
+	
+	<update id="updateEmpInfo" parameterType="kr.or.ddit.vo.MemberVO">
+  	UPDATE EMP_INFO
+  	<set>
+    	<if test="deptNo != null"> DEPT_NO = #{deptNo}, </if>
+    	<if test="ecnyDe != null and ecnyDe != ''"> ECNY_DE = #{ecnyDe}, </if>
+  	</set>
+ 	 WHERE USER_NO = #{userNo}
+	</update>
+
+	<!-- 퇴사 처리 전용 -->
+	<update id="retireAdmin" parameterType="kr.or.ddit.vo.MemberVO">
+	  UPDATE EMP_INFO
+	     SET RETIRE_DE = #{retireDe}
+	   WHERE USER_NO   = #{userNo}
+	</update>
+	
+<!-- 일반/기본 목록 -->
+<select id="selectMemberList" parameterType="map" resultMap="MemberMap">
+  SELECT
+    USER_NO, USER_NM, USER_TELNO, USER_MBTLNUM,
+    USER_BRTHDY, USER_LOGIN_ID, USER_PASSWORD,
+    USER_EMAIL, USER_SBSCRB_DE, USER_TY,
+    USER_STTUS, USER_BASS_ADRES
+  FROM MBER
+  <where>
+    <if test="userTy != null and userTy != ''">
+      AND USER_TY = #{userTy}
+    </if>
+    <if test="status != null and status != ''">
+      AND TRIM(USER_STTUS) = TRIM(#{status})
+    </if>
+    <if test="keyword != null and keyword != ''">
+      <choose>
+        <when test="field == 'id'">
+          AND USER_LOGIN_ID LIKE '%' || #{keyword} || '%'
+        </when>
+        <when test="field == 'name'">
+          AND USER_NM LIKE '%' || #{keyword} || '%'
+        </when>
+        <otherwise>
+          AND (USER_LOGIN_ID LIKE '%' || #{keyword} || '%'
+            OR USER_NM LIKE '%' || #{keyword} || '%')
+        </otherwise>
+      </choose>
+    </if>
+  </where>
+  ORDER BY USER_NO DESC
+  <if test="limit != null">
+    OFFSET #{offset} ROWS FETCH NEXT #{limit} ROWS ONLY
+  </if>
+</select>
+
+<select id="countMemberList" parameterType="map" resultType="int">
+  SELECT COUNT(*)
+  FROM MBER
+  <where>
+    <if test="userTy != null and userTy != ''">
+      AND USER_TY = #{userTy}
+    </if>
+    <if test="status != null and status != ''">
+      AND TRIM(USER_STTUS) = TRIM(#{status})
+    </if>
+    <if test="keyword != null and keyword != ''">
+      <choose>
+        <when test="field == 'id'">
+          AND USER_LOGIN_ID LIKE '%' || #{keyword} || '%'
+        </when>
+        <when test="field == 'name'">
+          AND USER_NM LIKE '%' || #{keyword} || '%'
+        </when>
+        <otherwise>
+          AND (USER_LOGIN_ID LIKE '%' || #{keyword} || '%'
+            OR USER_NM LIKE '%' || #{keyword} || '%')
+        </otherwise>
+      </choose>
+    </if>
+  </where>
+</select>
+<!-- 약사 목록 -->
+<select id="selectPharmList" parameterType="map" resultMap="PharmMap">
+  SELECT
+    m.USER_NO,
+    m.USER_LOGIN_ID,
+    COALESCE(b.BCNC_PARMACST_NM, m.USER_NM) AS OWNER_NM,
+    COALESCE(m.USER_MBTLNUM, m.USER_TELNO) AS TEL,
+    b.BCNC_NO,
+    b.BCNC_BIZRNO_NO AS BCNC_CODE,
+    b.BCNC_NM,
+    b.BCNC_ADRES,
+    NVL(b.BCNC_POINT, 0) AS POINT,
+    NVL(b.BCNC_UNCLAMT, 0) AS UNCLAMT,
+    b.BCNC_REGIST_DE AS REGIST_DE,
+    b.BCNC_STTUS AS STTUS,
+    b.BCNC_PROCESS AS PROCESS
+  FROM BCNC b
+  JOIN MBER m ON m.USER_NO = b.USER_NO
+  WHERE m.USER_TY = 'pharm'
+  <if test="status != null and status != ''">
+    AND TRIM(b.BCNC_PROCESS) = TRIM(#{status})
+  </if>
+  <if test="keyword != null and keyword != ''">
+    <choose>
+      <when test="field == 'id'">
+        AND m.USER_LOGIN_ID LIKE '%' || #{keyword} || '%'
+      </when>
+      <when test="field == 'name'">
+        AND (b.BCNC_NM LIKE '%' || #{keyword} || '%'
+          OR b.BCNC_PARMACST_NM LIKE '%' || #{keyword} || '%')
+      </when>
+      <otherwise>
+        AND ( m.USER_LOGIN_ID LIKE '%' || #{keyword} || '%'
+           OR b.BCNC_NM LIKE '%' || #{keyword} || '%'
+           OR b.BCNC_PARMACST_NM LIKE '%' || #{keyword} || '%')
+      </otherwise>
+    </choose>
+  </if>
+  ORDER BY b.BCNC_NO DESC
+  <if test="limit != null">
+    OFFSET #{offset} ROWS FETCH NEXT #{limit} ROWS ONLY
+  </if>
+</select>
+
+<select id="countPharmList" parameterType="map" resultType="int">
+  SELECT COUNT(*)
+  FROM BCNC b
+  JOIN MBER m ON m.USER_NO = b.USER_NO
+  WHERE m.USER_TY = 'pharm'
+  <if test="status != null and status != ''">
+    AND TRIM(b.BCNC_PROCESS) = TRIM(#{status})
+  </if>
+  <if test="keyword != null and keyword != ''">
+    <choose>
+      <when test="field == 'id'">
+        AND m.USER_LOGIN_ID LIKE '%' || #{keyword} || '%'
+      </when>
+      <when test="field == 'name'">
+        AND (b.BCNC_NM LIKE '%' || #{keyword} || '%'
+          OR b.BCNC_PARMACST_NM LIKE '%' || #{keyword} || '%')
+      </when>
+      <otherwise>
+        AND ( m.USER_LOGIN_ID LIKE '%' || #{keyword} || '%'
+           OR b.BCNC_NM LIKE '%' || #{keyword} || '%'
+           OR b.BCNC_PARMACST_NM LIKE '%' || #{keyword} || '%')
+      </otherwise>
+    </choose>
+  </if>
+</select>
+
+
+	<!--약사 상세-->
+	<select id="selectPharmDetailByUserNo" parameterType="int" resultMap="PharmDetailMap">
+		SELECT
+		m.USER_NO,
+		m.USER_LOGIN_ID,
+		COALESCE(b.BCNC_PARMACST_NM, m.USER_NM) AS USER_NM,
+		COALESCE(m.USER_MBTLNUM, m.USER_TELNO) AS USER_MBTLNUM,
+		m.USER_EMAIL,
+		m.USER_BASS_ADRES,
+		m.USER_DETAIL_ADRES,   
+		m.USER_SBSCRB_DE AS USER_SBSCRB_DE,
+		TRIM(m.USER_STTUS) AS USER_STTUS,
+		NVL(TRIM(m.SNS_SBSCRB_YN), 'N') AS SMS_YN,
+
+		b.BCNC_NO,
+		b.BCNC_BIZRNO_NO AS BCNC_CODE,
+		b.BCNC_NM,
+		b.BCNC_ADRES,
+		b.BCNC_DETAIL_ADRES,
+		b.BCNC_TELNO,
+		b.BCNC_BIZRNO_NO,
+		b.BCNC_LCNS_NO,
+		b.BCNC_REGIST_DE AS BCNC_REGIST_DE,
+		TRIM(b.BCNC_STTUS) AS BCNC_STTUS,
+		TRIM(b.BCNC_PROCESS) AS BCNC_PROCESS,
+		NVL(b.BCNC_POINT, 0) AS BCNC_POINT,
+		NVL(b.BCNC_UNCLAMT, 0) AS BCNC_UNCLAMT,
+		b.BCNC_LA,
+		b.BCNC_PARMACST_NM AS BCNC_PARMACST_NM,
+		b.BCNC_LO
+
+
+		FROM BCNC b
+		JOIN MBER m ON m.USER_NO = b.USER_NO
+		WHERE m.USER_NO = #{userNo}
+	</select>
+
+
+
+	<!-- 저장(회원 쪽 업데이트) -->
+	<update id="updateMemberForPharm" parameterType="kr.or.ddit.vo.MemberVO">
+	  UPDATE MBER
+	  <set>
+	    <if test="userNm != null and userNm != ''">
+	      USER_NM = #{userNm},
+	    </if>
+	    <if test="userMbTelNum != null and userMbTelNum != ''">
+	      USER_MBTLNUM = #{userMbTelNum},
+	    </if>
+	    <if test="userEmail != null and userEmail != ''">
+	      USER_EMAIL = #{userEmail},
+	    </if>
+	    <if test="userBassAdres != null and userBassAdres != ''">
+	      USER_BASS_ADRES = #{userBassAdres},
+	    </if>
+	    <if test="userSttus != null and userSttus != ''">
+	      USER_STTUS = #{userSttus},
+	    </if>
+	    <if test="smsYn != null and smsYn != ''">
+	      SNS_SBSCRB_YN = #{smsYn},
+	    </if>
+	    <if test="userDetailAdres != null and userDetailAdres != ''">
+	      USER_DETAIL_ADRES = #{userDetailAdres},
+	    </if>
+	    <if test="userBrthdy != null and userBrthdy != ''">
+	      USER_BRTHDY = TO_DATE(#{userBrthdy}, 'YYYYMMDD'),
+	    </if>
+	  </set>
+	  WHERE USER_NO = #{userNo}
+	</update>
+
+	<!-- 저장(거래처 쪽 업데이트) -->
+	<update id="updateBcncBasic" parameterType="kr.or.ddit.vo.MemberVO">
+	  UPDATE BCNC
+	  <set>
+	    <if test="bcncNm != null and bcncNm != ''">
+	      BCNC_NM = #{bcncNm},
+	    </if>
+	    <if test="bcncTelno != null and bcncTelno != ''">
+	      BCNC_TELNO = #{bcncTelno},
+	    </if>
+	    <if test="bcncBizrnoNo != null and bcncBizrnoNo != ''">
+	      BCNC_BIZRNO_NO = #{bcncBizrnoNo},
+	    </if>
+	    <if test="bcncLcnsNo != null and bcncLcnsNo != ''">
+	      BCNC_LCNS_NO = #{bcncLcnsNo},
+	    </if>
+	    <if test="bcncAdres != null and bcncAdres != ''">
+	      BCNC_ADRES = #{bcncAdres},
+	    </if>
+	    <if test="process != null and process != ''">
+	      BCNC_PROCESS = #{process},
+	    </if>
+	    <if test="bcncDetailAdres != null and bcncDetailAdres != ''">
+	      BCNC_DETAIL_ADRES = #{bcncDetailAdres},
+	    </if>
+	    <if test="bcncLa != null"> BCNC_LA = #{bcncLa}, </if>
+	    <if test="bcncLo != null"> BCNC_LO = #{bcncLo}, </if>
+	  </set>
+	  WHERE BCNC_NO = #{bcncNo}
+	</update>
+
+
+
+
+
+
+
+	<select id="selectMemberByNo" parameterType="int"
+		resultMap="MemberMap">
+		SELECT
+		USER_NO, USER_NM, USER_TELNO, USER_MBTLNUM,
+		USER_BRTHDY, USER_LOGIN_ID, USER_PASSWORD,
+		USER_EMAIL, USER_SBSCRB_DE,
+		USER_TY, USER_STTUS, USER_BASS_ADRES,USER_DETAIL_ADRES
+		FROM MBER
+		WHERE USER_NO = #{userNo}
+	</select>
+
+	<select id="countByUserTy" resultType="map">
+		SELECT
+		SUM(CASE WHEN
+		m.USER_TY='user' THEN 1 ELSE 0 END) AS "user",
+		SUM(CASE WHEN
+		m.USER_TY='pharm' THEN 1 ELSE 0 END) AS "pharm",
+		SUM(CASE WHEN
+		m.USER_TY='admin' THEN 1 ELSE 0 END) AS "admin",
+
+		SUM(CASE WHEN
+		m.USER_TY='user' AND TRIM(m.USER_STTUS)='사용' THEN 1 ELSE 0 END)
+		AS
+		"userUse",
+		SUM(CASE WHEN m.USER_TY='user' AND TRIM(m.USER_STTUS)='중지'
+		THEN 1 ELSE 0 END)
+		AS "userStop",
+		SUM(CASE WHEN m.USER_TY='user' AND
+		TRIM(m.USER_STTUS)='탈퇴' THEN 1 ELSE 0 END)
+		AS "userOut",
+
+		SUM(CASE WHEN
+		m.USER_TY='pharm' AND TRIM(b.BCNC_PROCESS)='승인' THEN 1 ELSE 0
+		END) AS
+		"pharmUse",
+		SUM(CASE WHEN m.USER_TY='pharm' AND
+		TRIM(b.BCNC_PROCESS)='대기' THEN 1 ELSE 0
+		END) AS "pharmStop",
+		SUM(CASE
+		WHEN m.USER_TY='pharm' AND TRIM(b.BCNC_PROCESS)='거절' THEN 1 ELSE 0
+		END) AS "pharmOut",
+
+		SUM(CASE WHEN m.USER_TY='admin' AND
+		TRIM(m.USER_STTUS)='사용' THEN 1 ELSE 0 END)
+		AS "adminUse",
+		SUM(CASE WHEN
+		m.USER_TY='admin' AND TRIM(m.USER_STTUS)='중지' THEN 1 ELSE 0 END)
+		AS
+		"adminStop",
+		SUM(CASE WHEN m.USER_TY='admin' AND
+		TRIM(m.USER_STTUS)='탈퇴' THEN 1 ELSE 0 END)
+		AS "adminOut"
+		FROM MBER m
+		LEFT JOIN BCNC b ON b.USER_NO = m.USER_NO
+	</select>
+
+	
+	<select id="selectCategoriesForBcnc" parameterType="int" resultMap="CategoryMap">
+	  SELECT
+	    c.CTGRY_NO,
+	    c.CTGRY_NM,
+	    CASE WHEN s.CTGRY_NO IS NOT NULL THEN 'Y' ELSE 'N' END AS CHECKED
+	  FROM CTGRY c
+	  LEFT JOIN CTGRY_SETUP s
+	    ON s.CTGRY_NO = c.CTGRY_NO
+	   AND s.BCNC_NO   = #{bcncNo}
+	  ORDER BY c.CTGRY_NO
+	</select>
+	
+	<!--저장(기존 매핑 삭제) -->
+	<delete id="deleteCtgrySetupByBcncNo" parameterType="int">
+	  DELETE FROM CTGRY_SETUP WHERE BCNC_NO = #{bcncNo}
+	</delete>
+	
+	<!-- 선택 목록 일괄 삽입-->
+	<insert id="insertCtgrySetupBatch" parameterType="map">
+	  INSERT ALL
+	  <foreach collection="ctgryNos" item="no">
+	    INTO CTGRY_SETUP (BCNC_NO, CTGRY_NO) VALUES (#{bcncNo}, #{no})
+	  </foreach>
+	  SELECT 1 FROM DUAL
+	</insert>
+
+	<!-- AdminMemberMapper.xml -->
+
+	<!-- 단건 UPSERT: 같은 (BCNC_NO, DAY)의 다중행이 있어도 MAX(PK) 1행만 타깃 -->
+	<insert id="upsertBsnTime">
+	  MERGE INTO BSN_TIME t
+	  USING (
+	    SELECT
+	      #{bcncNo} AS BCNC_NO,
+	      #{vo.day} AS DAY,
+	      (
+	        SELECT MAX(BSN_TIME_SN)
+	        FROM BSN_TIME
+	        WHERE BCNC_NO = #{bcncNo}
+	          AND DAY     = #{vo.day}
+	      ) AS TGT_SN
+	    FROM dual
+	  ) s
+	  ON (t.BSN_TIME_SN = s.TGT_SN)
+	  WHEN MATCHED THEN
+	    UPDATE SET
+	      BEGIN_TIME  = #{vo.beginTime},
+	      CLOS_TIME   = #{vo.closTime},
+	      CECK_YN     = #{vo.ceckYn},
+	      BSN_TIME_RM = #{vo.rm}
+	  WHEN NOT MATCHED THEN
+	    INSERT (BSN_TIME_SN, BCNC_NO, DAY, BEGIN_TIME, CLOS_TIME, CECK_YN, BSN_TIME_RM)
+	    VALUES (BSN_TIME_SN_SEQ.NEXTVAL, #{bcncNo}, #{vo.day}, #{vo.beginTime}, #{vo.closTime}, #{vo.ceckYn}, #{vo.rm})
+	</insert>
+	
+	<!-- 여러 요일을 한 번에 처리: 단일 MERGE (오라클 OK) -->
+	<update id="upsertBsnTimeBatch">
+	  MERGE INTO BSN_TIME t
+	  USING (
+	    <if test="list != null and list.size() > 0">
+	      <foreach collection="list" item="it" separator=" UNION ALL ">
+	        SELECT
+	          #{bcncNo}       AS BCNC_NO,
+	          #{it.day}       AS DAY,
+	          #{it.beginTime} AS BEGIN_TIME,
+	          #{it.closTime}  AS CLOS_TIME,
+	          #{it.ceckYn}    AS CECK_YN,
+	          #{it.rm}        AS BSN_TIME_RM
+	        FROM dual
+	      </foreach>
+	    </if>
+	    <if test="list == null or list.size() == 0">
+	      SELECT #{bcncNo} AS BCNC_NO,
+	             CAST(NULL AS VARCHAR2(10))  AS DAY,
+	             CAST(NULL AS VARCHAR2(5))   AS BEGIN_TIME,
+	             CAST(NULL AS VARCHAR2(5))   AS CLOS_TIME,
+	             CAST(NULL AS CHAR(1))       AS CECK_YN,
+	             CAST(NULL AS VARCHAR2(400)) AS BSN_TIME_RM
+	      FROM dual WHERE 1=0
+	    </if>
+	  ) s
+	  ON (
+	    t.BSN_TIME_SN = (
+	      SELECT MAX(x.BSN_TIME_SN)
+	      FROM BSN_TIME x
+	      WHERE x.BCNC_NO = s.BCNC_NO
+	        AND x.DAY     = s.DAY
+	    )
+	  )
+	  WHEN MATCHED THEN
+	    UPDATE SET
+	      BEGIN_TIME  = s.BEGIN_TIME,
+	      CLOS_TIME   = s.CLOS_TIME,
+	      CECK_YN     = s.CECK_YN,
+	      BSN_TIME_RM = s.BSN_TIME_RM
+	  WHEN NOT MATCHED THEN
+	    INSERT (BSN_TIME_SN, BCNC_NO, DAY, BEGIN_TIME, CLOS_TIME, CECK_YN, BSN_TIME_RM)
+	    VALUES (BSN_TIME_SN_SEQ.NEXTVAL, s.BCNC_NO, s.DAY, s.BEGIN_TIME, s.CLOS_TIME, s.CECK_YN, s.BSN_TIME_RM)
+	</update>
+	
+	<select id="selectBsnTimeByBcncNo" resultType="kr.or.ddit.vo.MemberVO">
+	  SELECT
+	    DAY,
+	    BEGIN_TIME AS beginTime,
+	    CLOS_TIME  AS closTime,
+	    CECK_YN    AS ceckYn,
+	    BSN_TIME_RM AS rm
+	  FROM BSN_TIME
+	  WHERE BCNC_NO = #{bcncNo}
+	  ORDER BY
+	    CASE DAY
+	      WHEN '월' THEN 1 WHEN '화' THEN 2 WHEN '수' THEN 3
+	      WHEN '목' THEN 4 WHEN '금' THEN 5 WHEN '토' THEN 6 WHEN '일' THEN 7
+	      ELSE 99
+	    END
+	</select>
+		
+
+
+
+
+
+
+<insert id="insertAdmin" parameterType="kr.or.ddit.vo.MemberVO" useGeneratedKeys="false">
+  <selectKey keyProperty="userNo" resultType="int" order="BEFORE">
+    SELECT SEQ_MBER.NEXTVAL FROM DUAL
+  </selectKey>
+  INSERT INTO MBER(
+    USER_NO, USER_LOGIN_ID, USER_PASSWORD, USER_NM, USER_MBTLNUM,
+    USER_EMAIL, USER_TY, USER_STTUS, USER_SBSCRB_DE
+  ) VALUES(
+    #{userNo}, #{userLoginId}, #{userPassword}, #{userNm}, #{userMbTelNum},
+    #{userEmail}, 'admin', NVL(#{userSttus}, '사용'), TO_CHAR(SYSDATE,'YYYYMMDD')
+  )
+</insert>
+
+<insert id="insertEmpInfo" parameterType="kr.or.ddit.vo.MemberVO">
+  INSERT INTO EMP_INFO(USER_NO, DEPT_NO, ECNY_DE, RETIRE_DE)
+  VALUES(#{userNo}, #{deptNo}, #{ecnyDe}, #{retireDe})
+</insert>
+
+<insert id="upsertAdminAuthorFixed" parameterType="int">
+  MERGE INTO AUTHOR a
+  USING (SELECT #{userNo} AS USER_NO FROM dual) s
+     ON (a.USER_NO = s.USER_NO)
+  WHEN MATCHED THEN
+    UPDATE SET a.AUTHOR = 'ROLE_ADMIN'
+  WHEN NOT MATCHED THEN
+    INSERT (USER_NO, AUTHOR) VALUES (s.USER_NO, 'ROLE_ADMIN')
+</insert>
+
+
+
+
+
+
+
+
+<!--포인트  -->
+<resultMap id="PointDtlMap" type="kr.or.ddit.vo.MemberVO$PointDtl">
+  <id     property="bcncPointDtlsNo" column="BCNC_POINT_DTLS_NO"/>
+  <result property="bcncPointTy"     column="BCNC_POINT_TY"/>
+  <result property="bcncChangePoint" column="BCNC_CHANGE_POINT"/>
+  <result property="bcncPointChangeDt" column="CHANGE_DT_STR"/>
+  <result property="bcncPointDtlsRm" column="BCNC_POINT_DTLS_RM"/>
+  <result property="bcncNo"          column="BCNC_NO"/>
+  <result property="bcncOrderNo"     column="BCNC_ORDER_NO"/>
+  <result property="rtngudNo"        column="RTNGUD_NO"/>
+</resultMap>
+
+<select id="selectPointDtls" resultMap="PointDtlMap">
+  SELECT
+    d.BCNC_POINT_DTLS_NO,
+    d.BCNC_POINT_TY,
+    d.BCNC_CHANGE_POINT,
+    TO_CHAR(d.BCNC_POINT_CHANGE_DT, 'YYYY.MM.DD') AS CHANGE_DT_STR,
+    d.BCNC_POINT_DTLS_RM,
+    d.BCNC_NO,
+    d.BCNC_ORDER_NO,
+    d.RTNGUD_NO
+  FROM BCNC_POINT_DTLS d
+  WHERE d.BCNC_NO = #{bcncNo}
+  ORDER BY d.BCNC_POINT_DTLS_NO DESC
+  OFFSET #{offset} ROWS FETCH NEXT #{limit} ROWS ONLY
+</select>
+
+<select id="countPointDtls" resultType="int">
+  SELECT COUNT(*) FROM BCNC_POINT_DTLS WHERE BCNC_NO = #{bcncNo}
+</select>
+
+
+
+
+
+</mapper>

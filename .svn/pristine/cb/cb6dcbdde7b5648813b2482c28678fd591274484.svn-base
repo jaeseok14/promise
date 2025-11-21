@@ -1,0 +1,753 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
+<!DOCTYPE html>
+<html>
+
+	 <!-- head태그 -->
+	<%@include file="/WEB-INF/views/adminModule/head.jsp" %>
+
+<body>
+
+
+    <span class="wrap">
+		<!-- menu(header) -->
+        <%@include file="/WEB-INF/views/adminModule/header.jsp" %>
+
+
+        <!-- section -->
+        <span class="section_wrap home_wrap">
+            <span class="home_top_wrap">
+                <span class="home_chart_half">
+                    <span class="home_chart_con_top">
+                        <span class="home_chart_con_name">지역별 거래처</span>
+                    </span>
+                    <div class="chart_box"><canvas id="chart1"></canvas></div>
+                </span>
+                <span class="home_chart_half">
+                    <span class="home_chart_con_top">
+                        <span class="home_chart_con_name">년월 매출</span>
+                        <div class="sales_filter">
+                            <select id="yearSelect"></select>
+                            <select id="monthSelect">
+                                <option value="0">전체</option>
+                                <option value="1">1월</option>
+                                <option value="2">2월</option>
+                                <option value="3">3월</option>
+                                <option value="4">4월</option>
+                                <option value="5">5월</option>
+                                <option value="6">6월</option>
+                                <option value="7">7월</option>
+                                <option value="8">8월</option>
+                                <option value="9">9월</option>
+                                <option value="10">10월</option>
+                                <option value="11">11월</option>
+                                <option value="12">12월</option>
+                            </select>
+                        </div>
+                    </span>
+                    <div class="sales_wrap">
+                        <div class="chart_box"><canvas id="salesChart"></canvas></div>
+                    </div>
+                </span>
+            </span>
+            <span class="home_bottom_wrap">
+            <!-- 
+                <span class="home_bottom_calendar_wrap">
+                    <button id="openAddBtn" class="sch_btn">일정 등록</button>
+                    <div id="calendar"></div>
+                </span>
+ 				-->
+ 			<%@include file="/WEB-INF/views/admin/home/schedule.jsp" %>
+ 			
+                <span class="home_bottom_chart_wrap">
+                    <span class="home_bottom_chart_inner">
+                        <span class="home_bottom_chart_con home_bottom_chart_con1">
+                            <span class="home_chart_con_name">보유 품목</span>
+                            <div class="chart_box" style="height:100%; position:relative;">
+                                <canvas id="categoryChart"></canvas>
+                            </div>
+                        </span>
+
+                        <style>
+                            .home_state_wrap{width: 100%; display: inline-block; float: left; height: 100%;}
+                            .home_state{width: calc(33.333% - 6.666px); display: inline-block; float: left; height: 100%; border: 1px solid #ddd; border-radius: 7px; background-color: #fff; margin-right: 10px; padding: 15px 17px;}
+                            .home_state:last-child{margin-right: 0;}
+                            .home_state_name, .home_order_name{width: 100%; display: inline-block; float: left; font-size: 13px; font-weight: 600; height: 13px; line-height: 13px; margin-bottom: 15px;}
+                            .home_state_num, .home_order_num{display: inline-block; color: #e2424a; font-weight: 800; margin-left: 5px;}
+                            .home_state_btn, .home_order_btn{width: 13px; height: 13px; display: inline-block; float: right; line-height: 13px; font-weight: 800; font-size: 18px; cursor: pointer; color: #999; text-align: right;}
+                            .home_state_sub_wrap, .home_order_sub_wrap{width: 100%; display: inline-block; float: left; height: calc(100% - 28px);}
+                            .home_state_sub, .home_order_sub{width: 100%; display: inline-block; float: left; padding: 13px 0; border-top: 1px solid #eee;}
+                            .home_state_sub_name{display: inline-block; float: left; height: 13px; line-height: 13px; font-size: 13px; font-weight: 600; color: #333;}
+                            .home_state_sub_date{display: inline-block; float: right; height: 13px; line-height: 13px; font-size: 12px; color: #666;}
+                            .home_order_wrap{width: 100%; height: 100%; display: inline-block; float: left;}
+                            .home_order{width: calc(50% - 5px); display: inline-block; float: left; height: 100%; border: 1px solid #ddd; border-radius: 7px; background-color: #fff; margin-right: 10px; padding: 15px 17px;}
+                            .home_order:last-child{margin-right: 0;}
+                            .home_order_sub{display: flex;}
+                            .home_order_sub_name{display: inline-block; float: left; flex: 1; font-size: 13px; font-weight: 600; height: 13px; color: #333;}
+                            .home_order_sub_title{display: inline-block; float: left; flex: 6.5; font-size: 13px; line-height: 13px; color: #333; text-align: center;}
+                            .home_order_sub_date{display: inline-block; float: left; flex: 2.5; font-size: 13px;  height: 13px; color: #666; text-align: right;}
+                        </style>
+
+                        <span class="home_bottom_chart_con home_bottom_chart_con2">
+                            <span class="home_state_wrap">
+                                <span class="home_state">
+                                    <span class="home_state_name">일반 문의<span class="home_state_num">10</span><span class="home_state_btn">+</span></span>
+                                    <span class="home_state_sub_wrap">
+                                        <span class="home_state_sub">
+                                            <span class="home_state_sub_name">홍길동</span>
+                                            <span class="home_state_sub_date">2025.08.13</span>
+                                        </span>
+                                        <span class="home_state_sub">
+                                            <span class="home_state_sub_name">이재석</span>
+                                            <span class="home_state_sub_date">2025.08.13</span>
+                                        </span>
+                                        <span class="home_state_sub">
+                                            <span class="home_state_sub_name">박영하</span>
+                                            <span class="home_state_sub_date">2025.08.12</span>
+                                        </span>
+                                        <span class="home_state_sub">
+                                            <span class="home_state_sub_name">김소희</span>
+                                            <span class="home_state_sub_date">2025.08.11</span>
+                                        </span>
+                                        <span class="home_state_sub">
+                                            <span class="home_state_sub_name">김예빈</span>
+                                            <span class="home_state_sub_date">2025.08.10</span>
+                                        </span>
+                                    </span>
+                                </span>
+                                <span class="home_state">
+                                    <span class="home_state_name">약사 문의<span class="home_state_num">7</span><span class="home_state_btn">+</span></span>
+                                    <span class="home_state_sub_wrap">
+                                        <span class="home_state_sub">
+                                            <span class="home_state_sub_name">안주영</span>
+                                            <span class="home_state_sub_date">2025.08.13</span>
+                                        </span>
+                                        <span class="home_state_sub">
+                                            <span class="home_state_sub_name">추승완</span>
+                                            <span class="home_state_sub_date">2025.08.10</span>
+                                        </span>
+                                        <span class="home_state_sub">
+                                            <span class="home_state_sub_name">이재석</span>
+                                            <span class="home_state_sub_date">2025.08.07</span>
+                                        </span>
+                                        <span class="home_state_sub">
+                                            <span class="home_state_sub_name">김지후</span>
+                                            <span class="home_state_sub_date">2025.08.06</span>
+                                        </span>
+                                        <span class="home_state_sub">
+                                            <span class="home_state_sub_name">오형진</span>
+                                            <span class="home_state_sub_date">2025.07.25</span>
+                                        </span>
+                                    </span>
+                                </span>
+                                <span class="home_state">
+                                    <span class="home_state_name">신고<span class="home_state_num">3</span><span class="home_state_btn">+</span></span>
+                                    <span class="home_state_sub_wrap">
+                                        <span class="home_state_sub">
+                                            <span class="home_state_sub_name">추승완</span>
+                                            <span class="home_state_sub_date">2025.08.13</span>
+                                        </span>
+                                        <span class="home_state_sub">
+                                            <span class="home_state_sub_name">추승완</span>
+                                            <span class="home_state_sub_date">2025.08.13</span>
+                                        </span>
+                                        <span class="home_state_sub">
+                                            <span class="home_state_sub_name">추승완</span>
+                                            <span class="home_state_sub_date">2025.08.12</span>
+                                        </span>
+                                    </span>
+                                </span>
+                            </span>
+                        </span>
+                    </span>
+                    <span class="home_bottom_chart_inner">
+                        <span class="home_order_wrap">
+                            <span class="home_order">
+                                <span class="home_order_name">신규 주문 <span class="home_order_num">7</span><span class="home_order_btn">+</span></span>
+                                <span class="home_order_sub_wrap">
+                                    <span class="home_order_sub">
+                                        <span class="home_order_sub_name">추승완</span>
+                                        <span class="home_order_sub_title">텐텐맛 멀티비타민 츄정 5개입 외 2개</span>
+                                        <span class="home_order_sub_date">2025.08.13</span>
+                                    </span>
+                                    <span class="home_order_sub">
+                                        <span class="home_order_sub_name">추승완</span>
+                                        <span class="home_order_sub_title">텐텐맛 멀티비타민 츄정 5개입 외 2개</span>
+                                        <span class="home_order_sub_date">2025.08.13</span>
+                                    </span>
+                                    <span class="home_order_sub">
+                                        <span class="home_order_sub_name">추승완</span>
+                                        <span class="home_order_sub_title">텐텐맛 멀티비타민 츄정 5개입 외 2개</span>
+                                        <span class="home_order_sub_date">2025.08.13</span>
+                                    </span>
+                                    <span class="home_order_sub">
+                                        <span class="home_order_sub_name">추승완</span>
+                                        <span class="home_order_sub_title">텐텐맛 멀티비타민 츄정 5개입 외 2개</span>
+                                        <span class="home_order_sub_date">2025.08.13</span>
+                                    </span>
+                                    <span class="home_order_sub">
+                                        <span class="home_order_sub_name">추승완</span>
+                                        <span class="home_order_sub_title">텐텐맛 멀티비타민 츄정 5개입 외 2개</span>
+                                        <span class="home_order_sub_date">2025.08.13</span>
+                                    </span>
+                                </span>
+                            </span>
+                            <span class="home_order">
+                                <span class="home_order_name">신규 발주 <span class="home_order_num">3</span><span class="home_order_btn">+</span></span>
+                                <span class="home_order_sub_wrap">
+                                    <span class="home_order_sub">
+                                        <span class="home_order_sub_name">박영하</span>
+                                        <span class="home_order_sub_title">대덕인재약국</span>
+                                        <span class="home_order_sub_date">2025.08.13</span>
+                                    </span>
+                                    <span class="home_order_sub">
+                                        <span class="home_order_sub_name">박영하</span>
+                                        <span class="home_order_sub_title">대덕인재약국</span>
+                                        <span class="home_order_sub_date">2025.08.12</span>
+                                    </span>
+                                    <span class="home_order_sub">
+                                        <span class="home_order_sub_name">박영하</span>
+                                        <span class="home_order_sub_title">대덕인재약국</span>
+                                        <span class="home_order_sub_date">2025.08.03</span>
+                                    </span>
+                                </span>
+                            </span>
+                        </span>
+                    </span>
+                </span>
+            </span>
+        </span>
+
+    </span>
+
+
+    <!-- 일정 등록 모달 -->
+    <div id="modalOverlay" class="overlay hidden" aria-hidden="true">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+            <div class="modal-header" id="modalTitle">일정 등록</div>
+
+            <form id="eventForm">
+            <div class="modal-body">
+                <!-- 제목 -->
+                <div class="field">
+                <label class="label" for="titleInput">제목</label>
+                <input id="titleInput" class="input" type="text" placeholder="예: 팀 미팅" required />
+                </div>
+
+                <!-- 내용 -->
+                <div class="field">
+                    <label class="label" for="contentInput">내용</label>
+                    <textarea id="contentInput" class="input" rows="4" placeholder="메모/세부내용(선택)"></textarea>
+                </div>
+
+                <!-- 기간 -->
+                <div class="field" style="display:flex; gap:8px; align-items:center;">
+                <div style="flex:1;">
+                    <label class="label" for="startInput">시작일</label>
+                    <input id="startInput" class="date-input" type="date" required />
+                </div>
+                <div style="flex:1;">
+                    <label class="label" for="endInput">종료일</label>
+                    <input id="endInput" class="date-input" type="date" required />
+                </div>
+                </div>
+
+                <!-- 색상(팔레트 스와치) -->
+                <div class="field">
+                <label class="label">배경색</label>
+                <div id="colorPalette" style="display:flex; gap:8px;">
+                    <!-- 스와치 버튼들 (data-color 로 색 저장) -->
+                    <button type="button" class="swatch" data-color="#183152" aria-label="Deep Navy"></button>
+                    <button type="button" class="swatch" data-color="#6D5B98" aria-label="Plum"></button>
+                    <button type="button" class="swatch" data-color="#4B4FA0" aria-label="Indigo"></button>
+                    <button type="button" class="swatch" data-color="#5A6B7A" aria-label="Steel"></button>
+                    <button type="button" class="swatch" data-color="#3E78B2" aria-label="Ice Blue"></button>
+                </div>
+                <!-- 실제 선택값을 담는 인풋 -->
+                <input id="colorInput" type="hidden" value="#6D5B98" />
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" id="cancelBtn" class="btn btn-ghost">취소</button>
+                <button type="button" id="deleteBtn" class="btn btn-danger hidden">삭제</button>
+                <button type="submit" id="submitBtn" class="btn btn-primary">추가</button>
+            </div>
+            </form>
+        </div>
+    </div>
+
+
+</body>
+<!-- FullCalendar v6 standard bundle (includes daygrid/timegrid/list/interaction) -->
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.19/index.global.min.js"></script>
+<!-- 모든 로케일 (한국어 포함) -->
+<script src="https://cdn.jsdelivr.net/npm/@fullcalendar/core@6.1.19/locales-all.global.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+
+<script>
+/*
+document.addEventListener('DOMContentLoaded', function () {
+  var calendarEl  = document.getElementById('calendar');
+
+  // 모달 & 폼
+  var modalOverlay = document.getElementById('modalOverlay');
+  var openAddBtn   = document.getElementById('openAddBtn');
+  var cancelBtn    = document.getElementById('cancelBtn');
+  var eventForm    = document.getElementById('eventForm');
+  var submitBtn    = document.getElementById('submitBtn');
+  var deleteBtn    = document.getElementById('deleteBtn');
+
+  // 폼 필드
+  var titleInput   = document.getElementById('titleInput');
+  var contentInput = document.getElementById('contentInput');
+  var startInput   = document.getElementById('startInput');
+  var endInput     = document.getElementById('endInput');
+  var colorInput   = document.getElementById('colorInput');
+
+  var isEdit = false;
+  var editingEvent = null;
+
+  function ymd(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+  function plusDays(d,n){ var x=new Date(d); x.setDate(x.getDate()+n); return x; }
+  function selectSwatchByColor(hex){
+    if(!paletteWrap) return;
+    paletteWrap.querySelectorAll('.swatch').forEach(btn=>{
+      btn.classList.toggle('selected', (btn.getAttribute('data-color')||'').toUpperCase()===(hex||'').toUpperCase());
+    });
+  }
+
+  // 팔레트
+  if (paletteWrap){
+    paletteWrap.addEventListener('click', e=>{
+      if(e.target.classList.contains('swatch')){
+        colorInput.value = e.target.getAttribute('data-color');
+        selectSwatchByColor(colorInput.value);
+      }
+    });
+  }
+
+  // 모달
+  function openModalForAdd(dateStr){
+    isEdit=false; editingEvent=null;
+    document.getElementById('modalTitle').textContent='일정 등록';
+    submitBtn.textContent='추가'; deleteBtn.classList.add('hidden');
+
+    var today=dateStr||ymd(new Date());
+    titleInput.value=''; contentInput.value='';
+    startInput.value=today; endInput.value=today;
+    colorInput.value=colorInput.value||'#6D5B98'; selectSwatchByColor(colorInput.value);
+
+    modalOverlay.classList.remove('hidden'); modalOverlay.setAttribute('aria-hidden','false'); titleInput.focus();
+  }
+  function openModalForEdit(event){
+    isEdit=true; editingEvent=event;
+    document.getElementById('modalTitle').textContent='일정 수정';
+    submitBtn.textContent='수정'; deleteBtn.classList.remove('hidden');
+
+    titleInput.value   = event.title || '';
+    contentInput.value = (event.extendedProps && event.extendedProps.content) || '';
+
+    var s = event.start ? ymd(event.start) : ymd(new Date());
+    var e = event.end   ? ymd(plusDays(event.end,-1)) : s; // 배타 end 보정
+    startInput.value=s; endInput.value=e;
+
+    var currentColor = (event.extendedProps && event.extendedProps.color) || event.color || '#6D5B98';
+    colorInput.value=currentColor; selectSwatchByColor(currentColor);
+
+    modalOverlay.classList.remove('hidden'); modalOverlay.setAttribute('aria-hidden','false'); titleInput.focus();
+  }
+  function closeModal(){ modalOverlay.classList.add('hidden'); modalOverlay.setAttribute('aria-hidden','true'); isEdit=false; editingEvent=null; }
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape' && !modalOverlay.classList.contains('hidden')) closeModal(); });
+  modalOverlay.addEventListener('click', e=>{ if(e.target===modalOverlay) closeModal(); });
+
+  // 캘린더
+   var calendar = new FullCalendar.Calendar(calendarEl, {
+  initialView: 'dayGridMonth',
+  locale: 'ko',
+  timeZone: 'local',
+  headerToolbar: { left: 'prev,next today', center: 'title', right: '' },
+
+  // ✅ 핵심: +N 비활성 & 내용 높이
+  height: 'auto',
+  contentHeight: 'auto',
+  expandRows: false,       // 행을 빈 공간에 강제로 맞추지 않음
+  dayMaxEventRows: false,  // "+N" 안 만들기
+  dayMaxEvents: false,
+
+  displayEventTime: false,
+
+  // 시작 셀만 제목, 나머지는 스페이서로 높이 유지 
+  eventContent: function(arg){
+    var el = document.createElement('div');
+    el.style.whiteSpace = 'nowrap';
+    el.style.minHeight = '12px';
+    el.textContent = arg.isStart ? arg.event.title : '\u00A0'; // NBSP
+    return { domNodes: [el] };
+  },
+
+  // 클릭 → 모달 
+  eventClick: function(info){
+    if (info.jsEvent) info.jsEvent.preventDefault();
+    openModalForEdit(info.event); // 네 함수 그대로 사용
+  },
+
+    // 샘플(원하면 삭제)
+    events: [
+      {
+        id:'ex-1',
+        title:'All Day Event',
+        start: ymd(new Date(new Date().getFullYear(), new Date().getMonth(), 1)),
+        allDay:true,
+        color:'#3E78B2',
+        textColor:'#ffffff',
+        extendedProps:{ content:'메모', color:'#3E78B2' }
+      },
+      {
+        id:'ex-2',
+        title:'Long Event',
+        start:'2025-08-07',
+        end:'2025-08-10',  // 7~9일
+        allDay:true,
+        color:'#6D5B98',
+        textColor:'#ffffff',
+        extendedProps:{ content:'설명', color:'#6D5B98' }
+      }
+    ]
+  });
+  calendar.render();
+
+  // 버튼
+  openAddBtn.addEventListener('click', ()=>openModalForAdd(null));
+  cancelBtn.addEventListener('click', ()=>closeModal());
+
+  // 저장(추가/수정)
+  eventForm.addEventListener('submit', function(e){
+    e.preventDefault();
+    var title=titleInput.value.trim();
+    var content=contentInput.value.trim();
+    var startV=startInput.value;
+    var endV=endInput.value;
+    var color=colorInput.value || '#6D5B98';
+    if(!title||!startV||!endV) return;
+
+    var sDate=new Date(startV+'T00:00:00');
+    var eDate=new Date(endV+'T00:00:00');
+    if(eDate<sDate){ var t=sDate; sDate=eDate; eDate=t; startV=ymd(sDate); endV=ymd(eDate); }
+    var fcEndISO = ymd(plusDays(eDate,1)); // 배타 end
+
+    if(isEdit && editingEvent){
+      editingEvent.setProp('title', title);
+      editingEvent.setAllDay(true);
+      editingEvent.setStart(startV);
+      editingEvent.setEnd(fcEndISO);
+      editingEvent.setProp('color', color);
+      editingEvent.setProp('textColor', '#ffffff');
+      editingEvent.setExtendedProp('content', content);
+      editingEvent.setExtendedProp('color', color);
+    } else {
+      calendar.addEvent({
+        title:title,
+        start:startV,
+        end:fcEndISO,
+        allDay:true,
+        color:color,
+        textColor:'#ffffff',
+        extendedProps:{ content:content, color:color }
+      });
+    }
+    closeModal();
+  });
+
+  // 삭제
+  deleteBtn.addEventListener('click', function(){
+    if(!editingEvent) return;
+    if(confirm('이 일정을 삭제할까요?')){
+      editingEvent.remove();
+      closeModal();
+    }
+  });
+});
+
+ */
+</script>
+
+
+
+
+
+<script>
+
+
+
+    const ctx1 = document.getElementById('chart1');
+
+    new Chart(ctx1, {
+        type: 'bar',
+        data: {
+            labels: ['서울', '부산', '대구', '인천', '광주', '대전', '울산', '세종', '경기도', '강원도', '충북', '충남', '전북', '전남', '경북', '경남', '제주도'],
+            datasets: [{
+                label: '거래처 수',
+                data: [12, 15, 3, 5, 2, 3, 3, 5, 2, 3, 5, 2, 3, 3, 5, 2, 3],
+                borderWidth: 1,
+                backgroundColor: 'rgba(24, 49, 82, 0.8)', // 모든 막대 색상
+                borderColor: 'rgba(24, 49, 82, 1)' // 막대 테두리 색상
+            }]
+        },
+        options: {
+            responsive: true, // 부모 크기에 맞춰 다시 그리기
+            maintainAspectRatio: false, // 세로 150px 고정에 맞게
+            plugins: {
+                legend: {
+                    position: 'top', // 위치는 그대로 위쪽
+                    align: 'end' // ← 오른쪽 정렬
+                }
+            },
+            scales: {
+                x: {
+                    ticks: {
+                        autoSkip: true, // 공간 늘어나면 간격 자동 조절
+                        maxRotation: 0, // 글자 기울어짐 방지(원하면 조절)
+                        minRotation: 0
+                    }
+                },
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+    // --- 샘플 데이터
+    function makeDaily(days, min, max) {
+        var arr = [];
+        for (var i = 1; i <= days; i++) {
+            var v = Math.floor(Math.random() * (max - min + 1)) + min;
+            arr.push(v);
+        }
+        return arr;
+    }
+    var salesData = {
+        2024: {
+            1: makeDaily(31, 120000, 600000),
+            2: makeDaily(29, 100000, 450000),
+            3: makeDaily(31, 160000, 700000),
+            4: makeDaily(30, 140000, 620000),
+            5: makeDaily(31, 180000, 820000),
+            6: makeDaily(30, 150000, 650000),
+            7: makeDaily(31, 170000, 760000),
+            8: makeDaily(31, 190000, 880000),
+            9: makeDaily(30, 160000, 700000),
+            10: makeDaily(31, 200000, 920000),
+            11: makeDaily(30, 150000, 650000),
+            12: makeDaily(31, 210000, 980000)
+        },
+        2025: {
+            1: makeDaily(31, 150000, 700000),
+            2: makeDaily(28, 130000, 520000),
+            3: makeDaily(31, 180000, 820000),
+            4: makeDaily(30, 170000, 760000),
+            5: makeDaily(31, 220000, 980000),
+            6: makeDaily(30, 180000, 820000),
+            7: makeDaily(31, 190000, 880000),
+            8: makeDaily(31, 230000, 1020000)
+        }
+    };
+
+    // --- 엘리먼트
+    var yearSelect = document.getElementById('yearSelect');
+    var monthSelect = document.getElementById('monthSelect');
+    var ctx = document.getElementById('salesChart').getContext('2d');
+
+    // --- 년도 옵션 채우기
+    var years = Object.keys(salesData).map(function(y) {
+        return parseInt(y, 10)
+    }).sort(function(a, b) {
+        return a - b
+    });
+    years.forEach(function(y) {
+        var opt = document.createElement('option');
+        opt.value = y;
+        opt.text = y + '년';
+        yearSelect.appendChild(opt);
+    });
+    yearSelect.value = years[years.length - 1]; // 최신년도
+    monthSelect.value = "0"; // 전체
+
+    // --- 초기 월합계 데이터
+    function monthSum(year) {
+        var labels = ["1월", "2월", "3월", "4월", "5월", "6월", "7월", "8월", "9월", "10월", "11월", "12월"];
+        var data = [];
+        for (var m = 1; m <= 12; m++) {
+            var daily = (salesData[year] && salesData[year][m]) ? salesData[year][m] : [];
+            var sum = daily.reduce(function(a, b) {
+                return a + b;
+            }, 0);
+            data.push(sum);
+        }
+        return {
+            labels: labels,
+            data: data
+        };
+    }
+    var init = monthSum(parseInt(yearSelect.value, 10));
+
+    // --- 차트 생성 (초기에 데이터 채워서 생성)
+    var chart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: init.labels,
+            datasets: [{
+                label: '매출액',
+                data: init.data,
+                borderWidth: 1,
+                backgroundColor: 'rgba(109, 91, 152, 0.8)',
+                borderColor: 'rgba(109, 91, 152, 1)'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            // 기본 속도 + 아래→위: X 슬라이드 제거, Y는 0픽셀에서 시작
+            animations: {
+                x: {
+                    duration: 0
+                },
+                y: {
+                    from: function(ctx) {
+                        var yScale = ctx.chart.scales.y;
+                        return yScale ? yScale.getPixelForValue(0) : 0;
+                    }
+                    // duration/easing 미지정 → 기본값 사용
+                }
+            },
+            plugins: {
+                legend: {
+                    position: 'top',
+                    align: 'end'
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            var v = context.parsed.y || 0;
+                            return ' ' + v.toLocaleString('ko-KR') + '원';
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    ticks: {
+                        autoSkip: false,
+                        maxRotation: 0,
+                        minRotation: 0,
+                        callback: function(value) {
+                            const label = this.getLabelForValue(value); // 예: "1월" 또는 "1일"
+                            const isLine = this.chart.config.type === 'line';
+                            if (isLine) {
+                                const num = String(label).match(/\d+/);
+                                return num ? num[0] : label; // 라인일 때는 숫자만
+                            }
+                            return label; // bar일 때는 원래 라벨 그대로
+                        }
+                    }
+                },
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: v => v.toLocaleString('ko-KR')
+                    }
+                }
+            },
+            indexAxis: 'x'
+        }
+    });
+
+    // --- 업데이트
+    function updateChart() {
+        var year = parseInt(yearSelect.value, 10);
+        var month = parseInt(monthSelect.value, 10);
+
+        if (month === 0) {
+            var ms = monthSum(year);
+            chart.config.type = 'bar';
+            chart.data.labels = ms.labels;
+            chart.data.datasets[0].data = ms.data;
+            chart.data.datasets[0].label = year + '년 월 매출 합계';
+            chart.data.datasets[0].backgroundColor = 'rgba(109, 91, 152, 0.8)';
+            chart.data.datasets[0].borderColor = 'rgba(109, 91, 152, 1)';
+            chart.data.datasets[0].fill = false;
+        } else {
+            var dailyArr = (salesData[year] && salesData[year][month]) ? salesData[year][month] : [];
+            var labels2 = [];
+            for (var d = 1; d <= dailyArr.length; d++) {
+                labels2.push(d + "일");
+            }
+            chart.config.type = 'line'; // 원하면 'bar'
+            chart.data.labels = labels2;
+            chart.data.datasets[0].data = dailyArr;
+            chart.data.datasets[0].label = year + '년 ' + month + '월 일별 매출';
+            chart.data.datasets[0].backgroundColor = 'rgba(109, 91, 152, 0.8)';
+            chart.data.datasets[0].borderColor = 'rgba(109, 91, 152, 1)';
+            chart.data.datasets[0].fill = true;
+        }
+        chart.update(); // 기본 애니로 아래→위
+    }
+
+    yearSelect.addEventListener('change', updateChart);
+    monthSelect.addEventListener('change', updateChart);
+
+
+
+    // 카운트 값만 바꿔서 쓰세요
+    const healthCnt = 120; // 건강기능식품
+    const otcCnt = 340; // 일반의약품
+    const rxCnt = 210; // 전문의약품
+
+    const catCtx = document.getElementById('categoryChart').getContext('2d');
+
+    const categoryChart = new Chart(catCtx, {
+        type: 'doughnut', // 원형 차트. 꽉 찬 파이는 'pie'
+        data: {
+            labels: ['건강기능식품', '일반의약품', '전문의약품'],
+            datasets: [{
+                data: [healthCnt, otcCnt, rxCnt],
+                backgroundColor: [
+                    'rgba(109, 91, 152, 0.8)', // 건강기능식품
+                    'rgba(24, 49, 82, 0.8)', // 일반의약품
+                    'rgba(158, 194, 230, 0.8)' // 전문의약품
+                ],
+                borderColor: [
+                    'rgba(109, 91, 152, 1)',
+                    'rgba(24, 49, 82, 1)',
+                    'rgba(158, 194, 230, 1)'
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false, // 컨테이너 높이에 맞춤
+            cutout: '60%', // 도넛 두께 (pie면 필요 X)
+            plugins: {
+                legend: {
+                    position: 'top',
+                    align: 'center',
+                    labels: {
+                        boxWidth: 10, // ← 범례 바의 가로 크기 (기본 ~40)
+                        boxHeight: 10, // ← 세로 크기
+                        padding: 10 // ← 항목 간 간격
+                    }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: (ctx) => ` ${ctx.label}: ${ctx.parsed.toLocaleString('ko-KR')}개`
+                    }
+                }
+            }
+        }
+    });
+</script>
+
+
+</html>

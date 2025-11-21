@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.or.ddit.pharmacist.pharmHome.mapper.IPharmHomeMapper">
+	<resultMap type="kr.or.ddit.vo.BcncVO" id="bcncMap">
+		<id property="bcncNo" column="BCNC_NO"/>
+		<result property="tmprHvofYn" column="TMPR_HVOF_YN"/>
+		<result property="tmprHvofCn" column="TMPR_HVOF_CN"/>
+		<result property="tmprHvofBeginDt" column="TMPR_HVOF_BEGIN_DT"/>
+		<result property="tmprHvofClosDt" column="TMPR_HVOF_CLOS_DT"/>
+		<result property="bcncLa" column="BCNC_LA"/>
+		<result property="bcncLo" column="BCNC_LO"/>
+		<result property="bcncUpdtDe" column="BCNC_UPDT_DE"/>
+		<result property="hldyYn" column="HLDY_YN"/>
+		<result property="bcncDetailAdres" column="BCNC_DETAIL_ADRES"/>
+		<result property="bcncNm" column="BCNC_NM"/>
+		<result property="bcncParmacstNm" column="BCNC_PARMACST_NM"/>
+		<result property="bcncOpbizYmd" column="BCNC_OPBIZ_YMD"/>
+		<result property="bcncSmsYn" column="BCNC_SMS_YN"/>
+		<result property="bcncTelno" column="BCNC_TELNO"/>
+		<result property="bcncTelnoYn" column="BCNC_TELNO_YN"/>
+		<result property="mapYn" column="MAP_YN"/>
+		<result property="bcncAdres" column="BCNC_ADRES"/>
+		<result property="bcncZipNo" column="BCNC_ZIP_NO"/>
+		<result property="bcncSttus" column="BCNC_STTUS"/>
+		<result property="bcncRegistDe" column="BCNC_REGIST_DE"/>
+		<result property="bcncProcess" column="BCNC_PROCESS"/>
+		<result property="bcncLcnsNo" column="BCNC_LCNS_NO"/>
+		<result property="bcncBizrnoNo" column="BCNC_BIZRNO_NO"/>
+		<result property="bcncPoint" column="BCNC_POINT"/>
+		<result property="bcncUnclamt" column="BCNC_UNCLAMT"/>
+		<result property="userNo" column="USER_NO"/>
+		<result property="bcncGradNo" column="BCNC_GRAD_NO"/>
+		<result property="self" column="SELF"/>
+		<association property="member" javaType="kr.or.ddit.security.vo.Member">
+			<result property="userEmail" column="user_email"/>
+		</association>
+	</resultMap>
+	
+	<select id="getBcncVO" parameterType="int" resultType="kr.or.ddit.vo.BcncVO">
+		SELECT /* kr.or.ddit.pharmacist.pharmHome.mapper.IPharmHomeMapper.getBcncVO */
+			b.bcnc_no
+			, b.bcnc_nm
+			, b.bcnc_parmacst_nm
+			, b.bcnc_opbiz_ymd
+			, b.bcnc_sms_yn
+			, b.bcnc_telno
+			, b.bcnc_telno_yn
+			, b.map_yn
+			, b.bcnc_adres
+			, b.bcnc_zip_no
+			, b.bcnc_sttus
+			, b.bcnc_regist_de
+			, b.bcnc_process
+			, b.bcnc_lcns_no
+			, b.bcnc_bizrno_no
+			, b.bcnc_point
+			, b.bcnc_unclamt
+			, b.user_no
+			, b.bcnc_grad_no
+			, b.self
+			, b.tmpr_hvof_yn
+			, b.tmpr_hvof_cn
+			, b.tmpr_hvof_begin_dt
+			, b.tmpr_hvof_clos_dt
+			, b.bcnc_la
+			, b.bcnc_lo
+			, b.bcnc_updt_de
+			, b.hldy_yn
+			, b.bcnc_detail_adres
+			, m.user_email
+		FROM bcnc b
+		INNER JOIN mber m ON (m.user_no = b.user_no)
+		WHERE b.user_no = #{userNo}
+	</select>
+</mapper>

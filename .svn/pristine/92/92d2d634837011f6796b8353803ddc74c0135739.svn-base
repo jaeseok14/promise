@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.or.ddit.admin.adminOrderManagement.mapper.IAdminOrderManagementMapper">
+	
+	<!-- 주문관리 검색 동적 조건 -->
+	<sql id="search">
+		<if test="searchType == '회원번호' and searchWord != null and searchWord != ''">
+   			and uo.USER_NO = #{searchWord}
+  		</if>
+		<if test="searchWord != null and searchType == '주문번호'">
+			and (uo.USER_ORDER_NO like '%'||#{searchWord}||'%')
+		</if>
+		<if test="searchWord != null and searchType == '주문자명'">
+			and (mb.USER_NM like '%'||#{searchWord}||'%')
+		</if>
+	</sql>
+	
+	<!-- 주문 상태 동정 조건 -->
+	<sql id="userOrderSttus">
+		<if test="userOrderSttus == '주문'">
+			and uo.USER_ORDER_STTUS = '주문완료'
+		</if>
+		<if test="userOrderSttus == '취소'">
+			and uo.USER_ORDER_STTUS = '주문취소'
+		</if>
+		<if test="userOrderSttus == '환불'">
+			and uo.USER_ORDER_STTUS = '환불'
+		</if>
+		<if test="userOrderSttus == '배송중'">
+			and uo.USER_ORDER_STTUS = '배송중'
+		</if>
+		<if test="userOrderSttus == '배송완료'">
+			and uo.USER_ORDER_STTUS = '배송완료'
+		</if>
+	</sql>
+	
+	<!-- 검색 조건에 맞는 전체 갯수 -->
+	<select id="selectTotalCount" parameterType="kr.or.ddit.vo.PaginationInfoVO" resultType="int">
+	/*kr.or.ddit.admin.adminOrderManagement.mapper.IAdminOrderManagementMapper.selectTotalCount*/
+		SELECT count(uo.USER_ORDER_NO)
+ 	      FROM USER_ORDER uo
+         INNER JOIN MBER mb on(uo.USER_NO = mb.USER_NO)
+         WHERE 1=1
+         <include refid="search"></include>
+	</select>
+	
+	<!-- 검색 조건에 맞는 주문완료 갯수 -->
+	<select id="selectOrderCheck" parameterType="kr.or.ddit.vo.PaginationInfoVO" resultType="int">
+	/*kr.or.ddit.admin.adminOrderManagement.mapper.IAdminOrderManagementMapper.selectOrderCheck*/
+		SELECT count(uo.USER_ORDER_NO)
+ 	      FROM USER_ORDER uo
+         INNER JOIN MBER mb on(uo.USER_NO = mb.USER_NO)
+         WHERE 1=1
+         <include refid="search"></include>
+         and uo.USER_ORDER_STTUS = '주문완료'
+	</select>
+	
+	<!-- 검색 조건에 맞는 주문취소 갯수 -->
+	<select id="selectOrderCancle" parameterType="kr.or.ddit.vo.PaginationInfoVO" resultType="int">
+	/*kr.or.ddit.admin.adminOrderManagement.mapper.IAdminOrderManagementMapper.selectOrderCancle*/
+		SELECT count(uo.USER_ORDER_NO)
+ 	      FROM USER_ORDER uo
+         INNER JOIN MBER mb on(uo.USER_NO = mb.USER_NO)
+         WHERE 1=1
+         <include refid="search"></include>
+         and uo.USER_ORDER_STTUS = '주문취소'
+	</select>
+	
+	<!-- 검색 조건에 맞는 환불 갯수 -->
+	<select id="selectOrderBack" parameterType="kr.or.ddit.vo.PaginationInfoVO" resultType="int">
+	/*kr.or.ddit.admin.adminOrderManagement.mapper.IAdminOrderManagementMapper.selectOrderBack*/
+		SELECT count(uo.USER_ORDER_NO)
+ 	      FROM USER_ORDER uo
+         INNER JOIN MBER mb on(uo.USER_NO = mb.USER_NO)
+         WHERE 1=1
+         <include refid="search"></include>
+         and uo.USER_ORDER_STTUS = '환불'
+	</select>
+	
+	<!-- 검색 조건에 맞는 배송중 갯수 -->
+	<select id="selectOrderGoing" parameterType="kr.or.ddit.vo.PaginationInfoVO" resultType="int">
+	/*kr.or.ddit.admin.adminOrderManagement.mapper.IAdminOrderManagementMapper.selectOrderGoing*/
+		SELECT count(uo.USER_ORDER_NO)
+ 	      FROM USER_ORDER uo
+         INNER JOIN MBER mb on(uo.USER_NO = mb.USER_NO)
+         WHERE 1=1
+         <include refid="search"></include>
+         and uo.USER_ORDER_STTUS = '배송중'
+	</select>
+	
+	<!-- 검색 조건에 맞는 배송완료 갯수 -->
+	<select id="selectOrderComplete" parameterType="kr.or.ddit.vo.PaginationInfoVO" resultType="int">
+	/*kr.or.ddit.admin.adminOrderManagement.mapper.IAdminOrderManagementMapper.selectOrderComplete*/
+		SELECT count(uo.USER_ORDER_NO)
+ 	      FROM USER_ORDER uo
+         INNER JOIN MBER mb on(uo.USER_NO = mb.USER_NO)
+         WHERE 1=1
+         <include refid="search"></include>
+         and uo.USER_ORDER_STTUS = '배송완료'
+	</select>
+	
+	<!-- 검색 조건과 주문상태 조건에 따른 주문관리 데이터 리스트 -->
+	<select id="selectOrderList" parameterType="kr.or.ddit.vo.PaginationInfoVO" resultType="kr.or.ddit.vo.AdminOrderVO">
+	/*kr.or.ddit.admin.adminOrderManagement.mapper.IAdminOrderManagementMapper.selectOrderList*/
+	SELECT b.*
+	  FROM(
+    	   SELECT a.*, ROW_NUMBER() OVER (ORDER BY a.USER_ORDER_DT DESC) rnum
+    	     FROM(
+			      SELECT uo.USER_ORDER_NO
+       	   				,mb.USER_NM
+       	   				,MAX(pr.PRDUCT_NM) KEEP (DENSE_RANK FIRST ORDER BY uoi.USER_ORDER_ITEM_NO) 
+         					|| CASE 
+          		  			   WHEN COUNT(DISTINCT uoi.PRDUCT_NO) > 1 
+               				   THEN ' 외 ' || (COUNT(DISTINCT uoi.PRDUCT_NO) - 1) || '건'
+           	   				ELSE ''
+        	    			END AS PRDUCT_NM
+      	   				,SUM(uoi.USER_ORDER_QY) AS USER_ORDER_QY
+       	   				,us.USER_SETLE_MTHD
+      	   				,SUM(uoi.PRDLST_SLE_PC * uoi.USER_ORDER_QY) AS ORDER_AMOUNT
+      	  				,(SUM(uoi.PRDLST_SLE_PC * uoi.USER_ORDER_QY) - SUM(uoi.PRDLST_UNTPC * uoi.USER_ORDER_QY)) AS PROFIT
+       	   				,TO_CHAR(uo.USER_ORDER_DT, 'YYYY-MM-DD') AS USER_ORDER_DT
+       	   				,uo.USER_ORDER_STTUS 
+ 	  			    FROM USER_ORDER uo
+     			   INNER JOIN MBER mb on(uo.USER_NO = mb.USER_NO)
+     			   INNER JOIN USER_ORDER_ITEM uoi on(uo.USER_ORDER_NO = uoi.USER_ORDER_NO)
+     			   INNER JOIN PRDUCT pr on(uoi.PRDUCT_NO = pr.PRDUCT_NO)
+     			   INNER JOIN USER_SETLE us on(uo.USER_ORDER_NO = us.USER_ORDER_NO) 
+    			   WHERE 1=1
+     			   <include refid="search"></include>
+     			   <include refid="userOrderSttus"></include>
+     			   GROUP BY uo.USER_ORDER_NO, mb.USER_NM,us.USER_SETLE_MTHD, uo.USER_ORDER_DT, uo.USER_ORDER_STTUS
+	 			   ORDER BY uo.USER_ORDER_DT DESC
+	  			   ) a
+    	  ) b
+      <![CDATA[
+   	  WHERE b.rnum >= #{startRow} and b.rnum <= #{endRow}
+      ]]>
+	</select>
+	
+	<!-- 주문자 기본정보 가져오기 -->
+	<select id="selectAdminOrderData" parameterType="String" resultType="kr.or.ddit.vo.AdminOrderVO">
+		/*kr.or.ddit.admin.adminOrderManagement.mapper.IAdminOrderManagementMapper.selectAdminOrderData*/
+		SELECT mb.USER_NO
+     		  ,mb.USER_NM
+      		  ,mb.USER_MBTLNUM
+     		  ,mb.USER_EMAIL
+      		  ,(ua.USER_BASS_ADRES||'('||ua.USER_ZIP_NO ||')'||', '|| ua.USER_DETAIL_ADRES) AS USER_ADRES
+      		  ,udi.DLVY_REQUST_MATTER
+      		  ,uo.USER_ORDER_STTUS
+      		  ,udi.USER_DLVY_INVC_NO
+     		  ,us.USER_SETLE_MTHD
+      		  ,us.USER_SETLE_NO
+      		  ,TO_CHAR(uo.USER_ORDER_DT, '"주문일 : "YYYY"-"MM"-"DD') AS USER_ORDER_DT
+  		 FROM USER_ORDER uo
+ 		 INNER JOIN MBER mb on(uo.USER_NO = mb.USER_NO)
+ 		 INNER JOIN USER_DLVY_INFO udi on(uo.USER_ORDER_NO = udi.USER_ORDER_NO)
+ 		 INNER JOIN USER_ADRES ua on(ua.USER_ADRES_NO = udi.USER_ADRES_NO)
+ 		 INNER JOIN USER_SETLE us on(us.USER_ORDER_NO = uo.USER_ORDER_NO)
+		WHERE uo.USER_ORDER_NO = #{userOrderNo}
+	</select>
+	
+	<!-- 주문자 반품정보 가져오기 -->
+	<select id="selectRtngudData" parameterType="String" resultType="kr.or.ddit.vo.RtngudVO">
+		/*kr.or.ddit.admin.adminOrderManagement.mapper.IAdminOrderManagementMapper.selectRtngudData*/
+		SELECT RTNGUD_RESN
+      	      ,RTNGUD_STTUS
+      	      ,RTNGUD_RM
+       		  ,TO_CHAR(RTNGUD_REQST_DT, '"반품요청일 : "YYYY"-"MM"-"DD') AS RTNGUD_REQST_DT
+   		  FROM RTNGUD
+  		 WHERE USER_ORDER_NO = #{userOrderNo} 
+	</select>
+	
+	<!-- 주문자 주문취소 정보 가져오기 -->
+	<select id="selectUserOrderCanclDtls" parameterType="String" resultType="kr.or.ddit.vo.UserOrderCanclDtlsVO">
+		/*kr.or.ddit.admin.adminOrderManagement.mapper.IAdminOrderManagementMapper.selectUserOrderCanclDtls*/
+		SELECT USER_CANCL_RESN
+       		  ,USER_CANCL_RESN_CN
+   		  FROM USER_ORDER_CANCL_DTLS
+  		 WHERE USER_ORDER_NO = #{userOrderNo}
+	</select>
+	
+	<!-- 주문자 주문내역 가져오기 -->
+	<select id="selectOrderData" parameterType="String" resultType="kr.or.ddit.vo.OrderDataVO">
+		/*kr.or.ddit.admin.adminOrderManagement.mapper.IAdminOrderManagementMapper.selectOrderData*/
+		SELECT pr.PRDUCT_NM
+      		  ,uoi.USER_ORDER_QY
+     		  ,(uoi.PRDLST_SLE_PC * uoi.USER_ORDER_QY) AS SALEP
+       		  ,SUM(uoi.PRDLST_UNTPC * uoi.USER_ORDER_QY) AS UNITP
+   		  FROM USER_ORDER_ITEM uoi
+  		  INNER JOIN PRDUCT pr on(pr.PRDUCT_NO = uoi.PRDUCT_NO) 
+  		 WHERE USER_ORDER_NO = #{userOrderNo}
+  		 GROUP BY pr.PRDUCT_NM, uoi.USER_ORDER_QY,(uoi.PRDLST_SLE_PC * uoi.USER_ORDER_QY)
+	</select>
+	
+	<!-- 주문상태 수정 -->
+	<update id="updateOrderData" parameterType="kr.or.ddit.vo.AdminOrderVO">
+		/*kr.or.ddit.admin.adminOrderManagement.mapper.IAdminOrderManagementMapper.updateOrderData*/
+		update USER_ORDER
+		   set USER_ORDER_STTUS = #{userOrderSttus}
+		 where USER_ORDER_NO = #{userOrderNo}  
+	</update>
+	
+	<!-- 주문 배송정보 수정 -->
+	<update id="updateDlvyData" parameterType="kr.or.ddit.vo.AdminOrderVO">
+		/*kr.or.ddit.admin.adminOrderManagement.mapper.IAdminOrderManagementMapper.updateDlvyData*/
+		update USER_DLVY_INFO
+		   set USER_DLVY_INVC_NO = #{userDlvyInvcNo},
+		       DLVY_REQUST_MATTER = #{dlvyRequstMatter}
+		 where USER_ORDER_NO = #{userOrderNo}      
+	</update>
+	
+	<!-- 주문 반품상태 수정 -->
+	<update id="updateRtngud" parameterType="kr.or.ddit.vo.RtngudVO">
+		/*kr.or.ddit.admin.adminOrderManagement.mapper.IAdminOrderManagementMapper.updateRtngud*/
+		update RTNGUD
+		   set RTNGUD_STTUS = #{rtngudSttus},
+		       RTNGUD_RM = #{rtngudRm}
+		 where USER_ORDER_NO = #{userOrderNo}      
+	</update>
+	
+</mapper>

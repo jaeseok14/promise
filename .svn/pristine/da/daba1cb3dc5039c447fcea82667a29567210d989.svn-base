@@ -1,0 +1,220 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+    <!DOCTYPE html>
+    <html>
+
+    <!-- head태그 -->
+    <%@include file="/WEB-INF/views/adminModule/head.jsp" %>
+
+        <body>
+
+            <span class="wrap">
+                <!-- menu(header) -->
+                <%@include file="/WEB-INF/views/adminModule/header.jsp" %>
+
+
+
+                    <!-- section -->
+                    <span class="section_wrap">
+                        <span class="section_title_wrap">
+                            <span class="section_title">발주관리</span>
+                            <span class="section_btn_wrap">
+                                <button type="button" class="export_btn" style="margin-right: 0;">
+                                    <span class="export_img"><img
+                                            src="${pageContext.request.contextPath}/resources/admin/img/icon/download.svg"
+                                            alt="Excel 다운로드"></span>
+                                    <span class="export_name">Excel 다운로드</span>
+                                </button>
+                            </span>
+                        </span>
+
+                        <!-- filter -->
+                        <span class="section_filter_wrap">
+                            <span class="section_filter_top">
+                                <span class="main_tab_wrap">
+                                    <span class="main_tab main_tab_on main_tab_all">
+                                        <span class="tab_name">전체</span>
+                                        <span class="tab_num"><span>４</span></span>
+                                    </span>
+                                    <span class="main_tab main_tab1">
+                                        <span class="tab_name">요청</span>
+                                        <span class="tab_num"><span>１</span></span>
+                                    </span>
+                                    <span class="main_tab main_tab1">
+                                        <span class="tab_name">승인</span>
+                                        <span class="tab_num"><span>１</span></span>
+                                    </span>
+                                    <span class="main_tab main_tab3">
+                                        <span class="tab_name">반려</span>
+                                        <span class="tab_num"><span>１</span></span>
+                                    </span>
+                                    <span class="main_tab main_tab2">
+                                        <span class="tab_name">취소</span>
+                                        <span class="tab_num"><span>１</span></span>
+                                    </span>
+                                </span>
+                                <span class="section_search_wrap">
+                                    <span class="search_select_wrap">
+                                        <span class="search_select" id="stype">전체</span>
+                                        <span class="search_option_wrap">
+                                            <span class="search_option">전체</span>
+                                            <span class="search_option">발주번호</span>
+                                            <span class="search_option">거래처명</span>
+                                        </span>
+                                    </span>
+                                    <span class="search_input">
+                                        <input type="text" placeholder="검색어를 입력해주세요" id="sword">
+                                    </span>
+                                    <button type="button" class="search_btn"><img
+                                            src="${pageContext.request.contextPath}/resources/admin/img/icon/search.svg"
+                                            alt="검색"></button>
+                                </span>
+                            </span>
+                        </span>
+
+
+                        <span class="section_table_wrap">
+                            <!-- content -->
+                            <table class="section_table" cellspacing="0" cellpadding="0">
+                                <thead>
+                                    <tr>
+                                        <td class="td_check td_check_all"><input type="checkbox"></td>
+                                        <td class="td_num">No.</td>
+                                        <td class="td_wholePrice">발주번호</td>
+                                        <td class="td_brand">거래처명</td>
+                                        <td class="td_orderer">대표자명</td>
+                                        <td class="td_name">주문제품</td>
+                                        <td class="td_price">총 주문수량</td>
+                                        <td class="td_price">총 금액</td>
+                                        <td class="td_type">결제방식</td>
+                                        <td class="td_price">포인트사용</td>
+                                        <td class="td_date">발주일자</td>
+                                        <td class="td_state">상태</td>
+                                        <td class="td_view">상세보기</td>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="td_check"><input type="checkbox"></td>
+                                        <td class="td_num">4</td>
+                                        <td class="td_wholePrice">PHRAM-ORD-000004</td>
+                                        <td class="td_brand">대덕인재약국</td>
+                                        <td class="td_orderer">박영하</td>
+                                        <td class="td_name">타이레놀 외 15정</td>
+                                        <td class="td_price">150</td>
+                                        <td class="td_price">15,000,000원</td>
+                                        <td class="td_type">카카오페이</td>
+                                        <td class="td_price">100,000pt</td>
+                                        <td class="td_date">2025.07.25</td>
+                                        <td class="td_state"><span class="order_state1">요청</span></td>
+                                        <td class="td_view"><button type="button" onclick="orderingDetail()"><img
+                                                    src="${pageContext.request.contextPath}/resources/admin/img/icon/search.svg"
+                                                    alt="상세보기"></button></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="td_check"><input type="checkbox"></td>
+                                        <td class="td_num">3</td>
+                                        <td class="td_wholePrice">PHRAM-ORD-000003</td>
+                                        <td class="td_brand">대덕인재약국</td>
+                                        <td class="td_orderer">박영하</td>
+                                        <td class="td_name">타이레놀 외 10정</td>
+                                        <td class="td_price">100</td>
+                                        <td class="td_price">10,000,000원</td>
+                                        <td class="td_type">카카오페이</td>
+                                        <td class="td_price">123,000pt</td>
+                                        <td class="td_date">2025.07.25</td>
+                                        <td class="td_state"><span class="order_state2">취소</span></td>
+                                        <td class="td_view"><button type="button" onclick="orderingDetail()"><img
+                                                    src="${pageContext.request.contextPath}/resources/admin/img/icon/search.svg"
+                                                    alt="상세보기"></button></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="td_check"><input type="checkbox"></td>
+                                        <td class="td_num">2</td>
+                                        <td class="td_wholePrice">PHRAM-ORD-000002</td>
+                                        <td class="td_brand">대덕인재약국</td>
+                                        <td class="td_orderer">박영하</td>
+                                        <td class="td_name">타이레놀 외 9정</td>
+                                        <td class="td_price">85</td>
+                                        <td class="td_price">9,000,000원</td>
+                                        <td class="td_type">카카오페이</td>
+                                        <td class="td_price">150,000pt</td>
+                                        <td class="td_date">2025.07.25</td>
+                                        <td class="td_state"><span class="order_state3">반려</span></td>
+                                        <td class="td_view"><button type="button" onclick="orderingDetail()"><img
+                                                    src="${pageContext.request.contextPath}/resources/admin/img/icon/search.svg"
+                                                    alt="상세보기"></button></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="td_check"><input type="checkbox"></td>
+                                        <td class="td_num">1</td>
+                                        <td class="td_wholePrice">PHRAM-ORD-000001</td>
+                                        <td class="td_brand">대덕인재약국</td>
+                                        <td class="td_orderer">박영하</td>
+                                        <td class="td_name">타이레놀</td>
+                                        <td class="td_price">20</td>
+                                        <td class="td_price">1,000,000원</td>
+                                        <td class="td_type">토스페이</td>
+                                        <td class="td_price">0</td>
+                                        <td class="td_date">2025.07.25</td>
+                                        <td class="td_state"><span class="order_state4">승인</span></td>
+                                        <td class="td_view"><button type="button" onclick="orderingDetail()"><img
+                                                    src="${pageContext.request.contextPath}/resources/admin/img/icon/search.svg"
+                                                    alt="상세보기"></button></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </span>
+
+                        <!-- pagingnation -->
+                        <span class="section_page_wrap">
+                            <span class="section_page_inner">
+                                <span class="section_page page_off page_prev">이전</span>
+                                <span class="section_page page_on">1</span>
+                                <span class="section_page">2</span>
+                                <span class="section_page">3</span>
+                                <span class="section_page">4</span>
+                                <span class="section_page">5</span>
+                                <span class="section_page page_next">다음</span>
+                            </span>
+                        </span>
+                    </span>
+            </span>
+
+        </body>
+        <script>
+
+            $(".main_tab").click(function () {
+                $(".main_tab").removeClass("main_tab_on");
+                $(this).addClass("main_tab_on");
+            });
+
+            // 옵션 목록 열기/닫기
+            $(".search_select").click(function () {
+                $(".search_option_wrap").slideToggle();
+            });
+
+            // 옵션 클릭 시 텍스트 반영 + 목록 닫기
+            $(".search_option").click(function () {
+                var selectedText = $(this).text(); // 클릭한 옵션의 텍스트
+                $(".search_select").text(selectedText); // 선택된 텍스트로 변경
+                $(".search_option_wrap").slideUp(); // 옵션 목록 닫기
+            });
+
+            // 전체 체크박스 클릭 시 하위 체크박스 모두 체크/해제
+            $(document).on("change", ".td_check_all input[type='checkbox']", function () {
+                var isChecked = $(this).is(":checked");
+                $(".td_check input[type='checkbox']").prop("checked", isChecked);
+            });
+
+            // 개별 체크박스 상태 변경 시 전체 체크박스 상태 반영
+            $(document).on("change", ".td_check input[type='checkbox']", function () {
+                var total = $(".td_check input[type='checkbox']").length;
+                var checked = $(".td_check input[type='checkbox']:checked").length;
+                $(".td_check_all input[type='checkbox']").prop("checked", total === checked);
+            });
+            function orderingDetail() {
+                location.href = "/admin/orderingDetail";
+            }
+        </script>
+
+    </html>

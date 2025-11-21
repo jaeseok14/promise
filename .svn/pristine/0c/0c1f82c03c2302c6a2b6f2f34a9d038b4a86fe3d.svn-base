@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.or.ddit.user.userPickup.mapper.PickupMapper">
+
+  <!-- TODO: 실제 시퀀스명으로 교체 -->
+  <insert id="insertPickup" parameterType="kr.or.ddit.vo.PickupVO">
+    <selectKey keyProperty="pickupNo" resultType="long" order="BEFORE">
+      SELECT PICKUP_SEQ.NEXTVAL FROM DUAL
+    </selectKey>
+    INSERT INTO PICKUP (
+      PICKUP_NO, USER_NO, BCNC_NO, PICKUP_STTUS, PICKUP_TIME
+    ) VALUES (
+      #{pickupNo}, #{userNo}, #{bcncNo}, #{pickupSttus}, #{pickupTime}
+    )
+  </insert>
+
+  <!-- ✅ 수정본: selectKey 제거, 시퀀스는 VALUES에서 호출 -->
+	<insert id="insertPickupItems">
+	  <foreach collection="items" item="it" separator=";">
+	    INSERT INTO PICKUP_ITEM (
+	      PICKUP_ITEM_NO, PRDUCT_NO, PICKUP_NO, PICKUP_QY
+	    ) VALUES (
+	      PICKUP_ITEM_SEQ.NEXTVAL,  -- ← 여기서 시퀀스 사용
+	      #{it.prductNo},
+	      #{it.pickupNo},
+	      #{it.qty}
+	    )
+	  </foreach>
+	</insert>
+
+
+  <!-- 내 픽업 목록 -->
+  <resultMap id="PickupListMap" type="kr.or.ddit.vo.PickupVO">
+    <id     property="pickupNo"    column="PICKUP_NO"/>
+    <result property="userNo"      column="USER_NO"/>
+    <result property="bcncNo"      column="BCNC_NO"/>
+    <result property="pickupSttus" column="PICKUP_STTUS"/>
+    <result property="pickupTime"  column="PICKUP_TIME"/>
+    <result property="bcncNm"      column="BCNC_NM"/>
+    <result property="bcncAdres"   column="BCNC_ADRES"/>
+    <result property="bcncTelno"   column="BCNC_TELNO"/>
+  </resultMap>
+
+  <select id="selectMyPickups" parameterType="long" resultMap="PickupListMap">
+    SELECT
+      p.PICKUP_NO, p.USER_NO, p.BCNC_NO, p.PICKUP_STTUS, p.PICKUP_TIME,
+      b.BCNC_NM, b.BCNC_ADRES, b.BCNC_TELNO
+    FROM PICKUP p
+    JOIN BCNC b ON b.BCNC_NO = p.BCNC_NO
+    WHERE p.USER_NO = #{userNo}
+    ORDER BY p.PICKUP_NO DESC
+  </select>
+
+  <update id="updatePickupStatus">
+    UPDATE PICKUP
+       SET PICKUP_STTUS = #{to}
+     WHERE PICKUP_NO = #{pickupNo}
+       AND PICKUP_STTUS = #{from}
+  </update>
+
+  <insert id="insertCancelDetails">
+    INSERT INTO PICKUP_CANCL_DTLS (USER_NO, PICKUP_NO, PICKUP_CANCL_RESN)
+    VALUES (#{userNo}, #{pickupNo}, #{reason})
+  </insert>
+
+  <!-- STEP4: MAP_YN='Y' + 승인 + 결제완료 + 모든 선택제품 보유 & 반경필터
+       ※ 좌표 컬럼(LAT/LNG), 상태값 컬럼/값은 DB에 맞게 수정 -->
+  <select id="findPharmaciesHavingAllProducts" resultType="map">
+    SELECT
+      b.BCNC_NO    AS BCNC_NO,
+      b.BCNC_NM    AS BCNC_NM,
+      b.BCNC_ADRES AS BCNC_ADRES,
+      b.BCNC_TELNO AS BCNC_TELNO,
+      b.LAT        AS LAT,
+      b.LNG        AS LNG,
+      (6371 * ACOS(
+          COS(RADIANS(#{lat})) * COS(RADIANS(b.LAT)) *
+          COS(RADIANS(b.LNG) - RADIANS(#{lng})) +
+          SIN(RADIANS(#{lat})) * SIN(RADIANS(b.LAT))
+      )) AS DISTANCE_KM
+    FROM BCNC b
+    WHERE b.MAP_YN = 'Y'
+      AND EXISTS (
+        SELECT 1
+          FROM (
+            SELECT bo.BCNC_NO, COUNT(DISTINCT bod.PRODUCT_NO) CNT
+              FROM BCNC_ORDER_DETAIL bod
+              JOIN BCNC_ORDER bo ON bo.BCNC_ORDER_NO = bod.BCNC_ORDER_NO
+             WHERE bo.BCNC_ORDER_STTUS = '승인'
+               AND bo.SETLE_STTUS      = '결제완료'
+               AND bod.PRODUCT_NO IN
+               <foreach collection="productNos" item="p" open="(" separator="," close=")">
+                 #{p}
+               </foreach>
+             GROUP BY bo.BCNC_NO
+          ) t
+         WHERE t.BCNC_NO = b.BCNC_NO
+           AND t.CNT = 
+             <choose>
+               <when test="productNos != null">#{productNos.size}</when>
+               <otherwise>0</otherwise>
+             </choose>
+      )
+      AND (6371 * ACOS(
+            COS(RADIANS(#{lat})) * COS(RADIANS(b.LAT)) *
+            COS(RADIANS(b.LNG) - RADIANS(#{lng})) +
+            SIN(RADIANS(#{lat})) * SIN(RADIANS(b.LAT))
+          )) &lt;= #{radiusKm}
+    ORDER BY DISTANCE_KM ASC
+    FETCH FIRST 200 ROWS ONLY
+  </select>
+
+</mapper>

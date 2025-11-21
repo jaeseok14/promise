@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.or.ddit.user.shop.mapper.ProductMapper">
+
+  <!-- 상품 목록 조회 -->
+  <select id="searchItems" parameterType="map" resultType="kr.or.ddit.user.shop.vo.ItemSummaryVO">
+    SELECT
+      p.PRDUCT_NO         AS productNo,
+      p.PRDUCT_NM         AS productNm,
+      p.PRDUCT_MAKR       AS productMakr,
+      p.PRDUCT_SLE_PC     AS productSlePc,
+      p.FILE_GROUP_NO     AS fileGroupNo,
+      CASE
+        WHEN p.DETAIL_IMAGE_PATH IS NULL OR p.DETAIL_IMAGE_PATH = '' THEN '/img/img/default_detail.png'
+        WHEN INSTR(p.DETAIL_IMAGE_PATH, '/attachFile/') = 1
+             THEN REPLACE(p.DETAIL_IMAGE_PATH, '/attachFile', '/document/attachfile')
+        ELSE p.DETAIL_IMAGE_PATH
+      END                 AS defaultImagePath,
+      CASE WHEN wl.PRDUCT_NO IS NULL THEN 0 ELSE 1 END AS wished,
+      NVL(rs.avgScore, 0)  AS reviewAvg,
+      NVL(rs.reviewCnt, 0) AS reviewCount
+    FROM PRDUCT p
+    JOIN HTFS h ON h.PRDUCT_NO = p.PRDUCT_NO
+    JOIN SCLAS s ON s.SCLAS_NO = h.SCLAS_NO AND s.MLSFC_NO = 3
+    LEFT JOIN WISH_LIST wl
+      ON wl.PRDUCT_NO = p.PRDUCT_NO
+     AND wl.USER_NO   = #{userNo,jdbcType=NUMERIC}
+    LEFT JOIN (
+      SELECT
+        uoi.PRDUCT_NO              AS PRDUCT_NO,
+        ROUND(AVG(r.REVIEW_SCORE)) AS avgScore,
+        COUNT(1)                   AS reviewCnt
+      FROM REVIEW r
+      JOIN USER_ORDER_ITEM uoi
+        ON uoi.USER_ORDER_ITEM_NO = r.USER_ORDER_ITEM_NO
+      GROUP BY uoi.PRDUCT_NO
+    ) rs ON rs.PRDUCT_NO = p.PRDUCT_NO
+    WHERE 1=1
+      AND (p.PRDUCT_DELETE_YN IS NULL OR p.PRDUCT_DELETE_YN != 'Y')
+      <if test="q != null and q != ''">
+        AND p.PRDUCT_NM LIKE '%' || #{q} || '%'
+      </if>
+      <if test="cate != null and cate != ''">
+        AND s.SCLAS_NM = #{cate}
+      </if>
+    ORDER BY p.PRDUCT_REGIST_DT DESC, p.PRDUCT_NO DESC
+    OFFSET #{offset} ROWS FETCH NEXT #{size} ROWS ONLY
+  </select>
+
+  <!-- 상품 상세 조회 -->
+  <select id="selectItem" parameterType="map" resultType="kr.or.ddit.user.shop.vo.ItemSummaryVO">
+    SELECT
+      p.PRDUCT_NO         AS productNo,
+      p.PRDUCT_NM         AS productNm,
+      p.PRDUCT_MAKR       AS productMakr,
+      p.PRDUCT_SLE_PC     AS productSlePc,
+      p.FILE_GROUP_NO     AS fileGroupNo,
+      CASE
+        WHEN p.DETAIL_IMAGE_PATH IS NULL OR p.DETAIL_IMAGE_PATH = '' THEN '/img/img/default_detail.png'
+        WHEN INSTR(p.DETAIL_IMAGE_PATH, '/attachFile/') = 1
+             THEN REPLACE(p.DETAIL_IMAGE_PATH, '/attachFile', '/document/attachfile')
+        ELSE p.DETAIL_IMAGE_PATH
+      END                 AS defaultImagePath,
+      CASE WHEN wl.PRDUCT_NO IS NULL THEN 0 ELSE 1 END AS wished,
+      NVL(rs.avgScore, 0)  AS reviewAvg,
+      NVL(rs.reviewCnt, 0) AS reviewCount
+    FROM PRDUCT p
+    LEFT JOIN WISH_LIST wl
+      ON wl.PRDUCT_NO = p.PRDUCT_NO
+     AND wl.USER_NO   = #{userNo,jdbcType=NUMERIC}
+    LEFT JOIN (
+      SELECT
+        uoi.PRDUCT_NO              AS PRDUCT_NO,
+        ROUND(AVG(r.REVIEW_SCORE)) AS avgScore,
+        COUNT(1)                   AS reviewCnt
+      FROM REVIEW r
+      JOIN USER_ORDER_ITEM uoi
+        ON uoi.USER_ORDER_ITEM_NO = r.USER_ORDER_ITEM_NO
+      GROUP BY uoi.PRDUCT_NO
+    ) rs ON rs.PRDUCT_NO = p.PRDUCT_NO
+    WHERE p.PRDUCT_NO = #{prductNo,jdbcType=VARCHAR}
+      AND (p.PRDUCT_DELETE_YN IS NULL OR p.PRDUCT_DELETE_YN != 'Y')
+  </select>
+  
+  <select id="selectItemReviews" parameterType="map"
+        resultType="kr.or.ddit.user.shop.vo.ReviewBriefVO">
+  SELECT
+    r.REVIEW_NO                                        AS reviewNo,
+    TO_CHAR(r.REVIEW_DT, 'YYYY-MM-DD')                 AS reviewDt,
+    r.REVIEW_SCORE                                     AS reviewScore,
+    r.REVIEW_CN                                        AS reviewCn,
+    CASE
+      WHEN m.USER_NM IS NULL THEN '익명'
+      WHEN LENGTH(m.USER_NM) <![CDATA[ <= ]]> 1 THEN m.USER_NM
+      ELSE SUBSTR(m.USER_NM,1,1) ||
+           RPAD('*', GREATEST(LENGTH(m.USER_NM)-1, 1), '*')
+    END                                                AS maskedWriter,
+    o.USER_NO                                          AS userNo,
+    r.EXPSR_YN                                         AS expsrYn -- ★ EXPSR_YN 값 조회 추가
+  FROM REVIEW r
+  JOIN USER_ORDER_ITEM i ON i.USER_ORDER_ITEM_NO = r.USER_ORDER_ITEM_NO
+  JOIN USER_ORDER o      ON o.USER_ORDER_NO      = r.USER_ORDER_NO
+  LEFT JOIN MBER m       ON m.USER_NO            = o.USER_NO
+  WHERE i.PRDUCT_NO = #{prductNo,jdbcType=VARCHAR}
+    -- AND r.EXPSR_YN != 0 -- ★★★ 이 라인을 삭제하거나 주석 처리합니다!
+  ORDER BY r.REVIEW_DT DESC
+</select>
+
+  <insert id="insertReviewReport" parameterType="map">
+    INSERT INTO STTEMNT_BBS (
+        STTEMNT_BBS_NO, USER_NO, STTEMNT_TY, 
+        STTEMNT_RESN, STTEMNT_CN, STTEMNT_TRGET_NO, 
+        CNFIRM_YN, STTEMNT_DE
+    ) VALUES (
+        (SELECT NVL(MAX(STTEMNT_BBS_NO), 0) + 1 FROM STTEMNT_BBS),
+        #{userNo}, '리뷰',
+        #{sttemntResn}, #{sttemntCn}, #{sttemntTrgetNo},
+        0, TO_CHAR(SYSDATE, 'YYYYMMDD')
+    )
+  </insert>
+
+  <update id="hideReview" parameterType="long">
+    UPDATE REVIEW
+       SET EXPSR_YN = 0
+     WHERE REVIEW_NO = #{reviewNo}
+  </update>
+
+</mapper>

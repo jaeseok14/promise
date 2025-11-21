@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.or.ddit.user.shop.mapper.WishMapper">
+
+  <!-- 존재 여부 -->
+  <select id="existsWish" resultType="int">
+    SELECT COUNT(1)
+    FROM WISH_LIST
+    WHERE USER_NO   = #{userNo}
+      AND PRDUCT_NO = #{prductNo}
+  </select>
+
+  <!-- 찜 추가 : 시퀀스 사용 -->
+  <insert id="insertWish">
+    INSERT INTO WISH_LIST (WISH_LIST_NO, WISH_LIST_TY, USER_NO, PRDUCT_NO)
+    VALUES (WISH_LIST_NO_SEQ.NEXTVAL, '찜', #{userNo}, #{prductNo})
+  </insert>
+
+  <!-- 찜 해제 -->
+  <delete id="deleteWish">
+    DELETE FROM WISH_LIST
+    WHERE USER_NO   = #{userNo}
+      AND PRDUCT_NO = #{prductNo}
+  </delete>
+
+</mapper>

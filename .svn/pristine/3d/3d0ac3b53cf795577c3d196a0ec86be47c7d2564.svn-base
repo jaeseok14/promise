@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="kr.or.ddit.admin.adminCalendar.mapper.IScheduleMapper">
+
+  <select id="selectScheduleList" resultType="map" parameterType="long">
+    SELECT
+      SCHDUL_SN      AS "id",
+      SCHDUL_NM      AS "title",
+      TO_CHAR(BEGIN_DT, 'YYYY-MM-DD"T"HH24:MI:SS') AS "start",
+      TO_CHAR(CLOS_DT,  'YYYY-MM-DD"T"HH24:MI:SS') AS "end",
+      SCHDUL_COLOR   AS "backgroundColor",
+      SCHDUL_COLOR   AS "color",
+      SCHDUL_CN      AS "content",
+      SCHDUL_TY      AS "schdulTy"
+    FROM SCHDUL
+   WHERE (SCHDUL_TY = '전체' OR (SCHDUL_TY = '개인' AND USER_NO = #{value}))
+    
+  </select>
+  
+  <select id="selectById" parameterType="long" resultType="kr.or.ddit.vo.ScheduleVO">
+    SELECT
+      SCHDUL_SN    AS schdulSn,
+      SCHDUL_NM    AS schdulNm,
+      BEGIN_DT     AS beginDt,
+      CLOS_DT      AS closDt,
+      SCHDUL_CN    AS schdulCn,
+      SCHDUL_COLOR AS schdulColor,
+      SCHDUL_TY    AS schdulTy,
+      USER_NO      AS userNo
+    FROM SCHDUL
+    WHERE SCHDUL_SN = #{id}
+  </select>
+
+
+  <insert id="insertEvent" parameterType="map">
+  INSERT INTO SCHDUL (
+    SCHDUL_SN, SCHDUL_NM, BEGIN_DT, CLOS_DT, SCHDUL_COLOR, SCHDUL_CN, SCHDUL_TY,USER_NO
+  ) VALUES (
+    SEQ_SCHDUL_SN.NEXTVAL,
+    #{p.title},
+    TO_DATE(#{p.start}, 'YYYY-MM-DD"T"HH24:MI:SS'),
+    TO_DATE(#{p.end},   'YYYY-MM-DD"T"HH24:MI:SS'),
+    #{p.color},
+    #{p.content},
+    #{p.schdulTy},
+    #{p.userNo}
+  )
+</insert>
+ <!-- INSERT한 그 PK 값을 컨트롤러에서 다시 쓰고 싶어서 selectById(id)로 해당 레코드를 조회해서 JSON 응답보냄. -->
+<select id="currval" resultType="long"> 
+  SELECT SEQ_SCHDUL_SN.CURRVAL FROM DUAL
+</select>
+
+<update id="updateEvent" parameterType="map">
+  UPDATE SCHDUL
+     SET SCHDUL_NM    = #{p.title},
+         BEGIN_DT     = TO_DATE(#{p.start}, 'YYYY-MM-DD"T"HH24:MI:SS'),
+         CLOS_DT      = TO_DATE(#{p.end},   'YYYY-MM-DD"T"HH24:MI:SS'),
+         SCHDUL_COLOR = #{p.color},
+         SCHDUL_CN    = #{p.content},
+         SCHDUL_TY    = #{p.schdulTy} 
+   WHERE SCHDUL_SN    = #{id}
+</update>
+
+<delete id="deleteEvent" parameterType="long">
+  DELETE FROM SCHDUL WHERE SCHDUL_SN = #{id}
+</delete>
+
+
+
+</mapper>

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.or.ddit.notification.mapper.NtcnMapper">
+  <sql id="ntcnColumns">
+    NTCN_NO      AS ntcnNo,
+    NTCN_RECPTR  AS ntcnRecptr,
+    PATH_URL     AS pathUrl,
+    TO_CHAR(NTCN_DT, 'YYYY"년" MM"월 "DD"일" HH24:MI') AS ntcnDt,
+    NTCN_YN      AS ntcnYn,
+    MSSAGE_CN    AS mssageCn
+  </sql>
+
+  <!-- INSERT: VO 사용 -->
+  <insert id="insert" parameterType="kr.or.ddit.notification.vo.NtcnVO">
+    INSERT INTO NTCN (
+      NTCN_NO, NTCN_RECPTR, PATH_URL, NTCN_YN, MSSAGE_CN
+    ) VALUES (
+      SEQ_NTCN_NO.NEXTVAL, #{ntcnRecptr}, #{pathUrl}, 'N', #{mssageCn}
+    )
+    <selectKey keyProperty="ntcnNo" resultType="int" order="AFTER">
+      SELECT CAST(SEQ_NTCN_NO.CURRVAL AS INT) FROM DUAL
+    </selectKey>
+  </insert>
+
+  <!-- 최근 20건: { receiver } -->
+  <select id="findRecent" parameterType="map" resultType="kr.or.ddit.notification.vo.NtcnVO">
+    SELECT
+      <include refid="ntcnColumns" />
+    FROM NTCN
+    WHERE NTCN_RECPTR = #{receiver}
+    ORDER BY NTCN_DT DESC
+    FETCH FIRST 20 ROWS ONLY
+  </select>
+
+  <!-- 미읽음 카운트: { receiver } -->
+  <select id="countUnread" parameterType="map" resultType="int">
+    SELECT CAST(COUNT(*) AS INT)
+    FROM NTCN
+    WHERE NTCN_RECPTR = #{receiver}
+      AND NTCN_YN = 'N'
+  </select>
+
+  <!-- 읽음 처리: { ntcnNo } -->
+  <update id="markRead" parameterType="map">
+    UPDATE NTCN
+    SET NTCN_YN = 'Y'
+    WHERE NTCN_NO = #{ntcnNo}
+  </update>
+
+
+</mapper>

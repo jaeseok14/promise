@@ -1,0 +1,171 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
+<!DOCTYPE html>
+<html>
+
+				 <!-- head태그 -->
+				<%@include file="/WEB-INF/views/pharmModule/head.jsp" %>
+
+<body>
+
+    <span class="wrap">
+                                 <!-- header -->
+                <%@include file="/WEB-INF/views/pharmModule/header.jsp" %>
+
+        <span class="bottom_wrap">
+            <span class="my_store_wrap">
+                <span class="my_store_inner">
+                    <span class="my_store_top">
+                        <span class="sub_title">내 약국</span>
+                        <span class="my_store_onoff_wrap">
+                            <span class="my_store_onoff_name">지도</span>
+                            <span class="my_store_toggle">
+                                <input type="checkbox" id="my_storeSwitch" checked>
+                                <label for="my_storeSwitch"></label>
+                            </span>
+                        </span>
+                    </span>
+                    
+                    <span class="my_store_section">
+                        <span class="my_store_default_info_wrap">
+                            <span class="my_store_default_top">
+                                <span class="my_store_default_name">약팔이네(추승완)</span>
+                                <span class="my_store_default_phone">042-528-5541</span>
+                            </span>
+                            <span class="my_store_default_addr">대전광역시 중구 계룡로 846</span>
+                        </span>
+                        <span class="my_store_time_container">
+                            <span class="my_store_time_con">
+                                <span class="my_store_time_input_wrap">
+                                    <span class="my_store_time_name">월요일</span>
+                                    <span class="my_store_time_input"><input type="text" placeholder="영업시간 입력"></span>
+                                    <span class="my_store_time_btn">
+                                        <span class="time_toggle">
+                                            <input type="checkbox" id="time_switch1" checked>
+                                            <label for="time_switch1"></label>
+                                        </span>
+                                    </span>
+                                </span>
+                            </span>
+                            <span class="my_store_time_con">
+                                <span class="my_store_time_input_wrap">
+                                    <span class="my_store_time_name">화요일</span>
+                                    <span class="my_store_time_input"><input type="text" placeholder="영업시간 입력"></span>
+                                    <span class="my_store_time_btn">
+                                        <span class="time_toggle">
+                                            <input type="checkbox" id="time_switch2" checked>
+                                            <label for="time_switch2"></label>
+                                        </span>
+                                    </span>
+                                </span>
+                            </span>
+                            <span class="my_store_time_con">
+                                <span class="my_store_time_input_wrap">
+                                    <span class="my_store_time_name">수요일</span>
+                                    <span class="my_store_time_input"><input type="text" placeholder="영업시간 입력"></span>
+                                    <span class="my_store_time_btn">
+                                        <span class="time_toggle">
+                                            <input type="checkbox" id="time_switch3" checked>
+                                            <label for="time_switch3"></label>
+                                        </span>
+                                    </span>
+                                </span>
+                            </span>
+                            <span class="my_store_time_con">
+                                <span class="my_store_time_input_wrap">
+                                    <span class="my_store_time_name">목요일</span>
+                                    <span class="my_store_time_input"><input type="text" placeholder="영업시간 입력"></span>
+                                    <span class="my_store_time_btn">
+                                        <span class="time_toggle">
+                                            <input type="checkbox" id="time_switch4" checked>
+                                            <label for="time_switch4"></label>
+                                        </span>
+                                    </span>
+                                </span>
+                            </span>
+                            <span class="my_store_time_con">
+                                <span class="my_store_time_input_wrap">
+                                    <span class="my_store_time_name">금요일</span>
+                                    <span class="my_store_time_input"><input type="text" placeholder="영업시간 입력"></span>
+                                    <span class="my_store_time_btn">
+                                        <span class="time_toggle">
+                                            <input type="checkbox" id="time_switch5" checked>
+                                            <label for="time_switch5"></label>
+                                        </span>
+                                    </span>
+                                </span>
+                            </span>
+                            <span class="my_store_time_con">
+                                <span class="my_store_time_input_wrap">
+                                    <span class="my_store_time_name">토요일</span>
+                                    <span class="my_store_time_input"><input type="text" placeholder="영업시간 입력"></span>
+                                    <span class="my_store_time_btn">
+                                        <span class="time_toggle">
+                                            <input type="checkbox" id="time_switch6" checked>
+                                            <label for="time_switch6"></label>
+                                        </span>
+                                    </span>
+                                </span>
+                            </span>
+                            <span class="my_store_time_con">
+                                <span class="my_store_time_input_wrap">
+                                    <span class="my_store_time_name">일요일</span>
+                                    <span class="my_store_time_input"><input type="text" placeholder="영업시간 입력"></span>
+                                    <span class="my_store_time_btn">
+                                        <span class="time_toggle">
+                                            <input type="checkbox" id="time_switch7" checked>
+                                            <label for="time_switch7"></label>
+                                        </span>
+                                    </span>
+                                </span>
+                            </span>
+                        </span>
+                        <span class="my_store_category_wrap">
+                            <span class="my_store_category_top">
+                                <span class="my_store_category_title">카테고리</span>
+                                <span class="my_store_category_sub">최대 5개까지 선택가능합니다</span>
+                            </span>
+                            <span class="my_store_category_tab_wrap">
+                                <span class="category_tab category_tab_on">감기·해열·진통</span>
+                                <span class="category_tab">소화기계</span>
+                                <span class="category_tab">피부질환</span>
+                                <span class="category_tab">알레르기</span>
+                                <span class="category_tab">상처·외상</span>
+                                <span class="category_tab category_tab_on">눈·귀</span>
+                                <span class="category_tab">영양제</span>
+                                <span class="category_tab">근육·관절 통증 완화</span>
+                                <span class="category_tab category_tab_on">구강·치아</span>
+                                <span class="category_tab category_tab_on">여성용 의약품</span>
+                                <span class="category_tab">심혈관계 질환</span>
+                                <span class="category_tab category_tab_on">당뇨병 치료제</span>
+                                <span class="category_tab">정신·신경계 치료제</span>
+                                <span class="category_tab">호흡기계 질환</span>
+                                <span class="category_tab">소화기계 질환</span>
+                                <span class="category_tab">감염증 치료제</span>
+                                <span class="category_tab">호르몬제</span>
+                                <span class="category_tab">항암제</span>
+                                <span class="category_tab">비뇨기계 질환 치료제</span>
+                                <span class="category_tab">면역억제제</span>
+                                <span class="category_tab">마약성 진통제</span>
+                            </span>
+                        </span>
+                    </span>
+
+                </span>
+            </span>
+        </span>
+    </span>
+
+    
+</body>
+<script src="./js/index.js"></script>
+
+<script>
+    
+    $(".sub_page").click(function(){
+        $(".sub_page").removeClass("sub_page_on");
+        $(this).addClass("sub_page_on");
+    });
+</script>
+
+</html>

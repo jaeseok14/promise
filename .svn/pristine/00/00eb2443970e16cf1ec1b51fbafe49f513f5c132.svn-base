@@ -1,0 +1,139 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
+<!DOCTYPE html>
+<html>
+
+	 <!-- head태그 -->
+	<%@include file="/WEB-INF/views/adminModule/head.jsp" %>
+
+<body>
+
+    <span class="wrap">
+                   		<!-- menu(header) -->
+        <%@include file="/WEB-INF/views/adminModule/header.jsp" %>
+
+
+        <!-- section -->
+        <span class="section_wrap">
+            <span class="section_title_wrap">
+                <span class="section_title">2025년 8월 11일 매출현황</span>
+                <span class="section_btn_wrap">
+                    <button type="button" class="export_btn">
+                        <span class="export_img"><img src="${pageContext.request.contextPath}/resources/admin/img/icon/download.svg" alt="Excel 다운로드"></span>
+                        <span class="export_name">Excel 다운로드</span>
+                    </button>
+                </span>
+            </span>
+            
+            <style>
+                
+            </style>
+                 
+            <span class="section_table_wrap">
+                <!-- content -->
+                <table class="section_table" cellspacing="0" cellpadding="0">
+                    <colgroup>
+                        <col style="width:150px">
+                        <col>
+                        <col style="width:150px">
+                        <col style="width:150px">
+                        <col style="width:150px">
+                        <col style="width:150px">
+                        <col style="width:150px">
+                        <col style="width:150px">
+                        <col style="width:80px">
+                    </colgroup>
+                    <thead>
+                        <tr>
+                            <td>주문번호</td>
+                            <td>주문자</td> 
+                            <td>주문합계</td>
+                            <td>카카오페이</td> 
+                            <td>토스</td> 
+                            <td>포인트입금</td>
+                            <td>기타</td>
+                            <td>주문취소</td>
+                            <td class="td_view">주문상세</td>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>2025081116193500</td>
+                            <td>홍길동</td> 
+                            <td>60,000</td>
+                            <td>0</td> 
+                            <td>20,000</td> 
+                            <td>20,000</td>
+                            <td>0</td>
+                            <td class="td_notpay">0</td>
+                            <td class="td_view"><button type="button" onclick="orderDetail()"><img src="${pageContext.request.contextPath}/resources/admin/img/icon/search.svg" alt="상세보기"></button></td>
+                        </tr>
+                        <tr>
+                            <td>2025081116193500</td>
+                            <td>홍길동</td> 
+                            <td>60,000</td>
+                            <td>0</td> 
+                            <td>20,000</td> 
+                            <td>20,000</td>
+                            <td>0</td>
+                            <td class="td_notpay">0</td>
+                            <td class="td_view"><button type="button" onclick="orderDetail()"><img src="${pageContext.request.contextPath}/resources/admin/img/icon/search.svg" alt="상세보기"></button></td>
+                        </tr>
+                        <tr>
+                            <td>2025081116193500</td>
+                            <td>홍길동</td> 
+                            <td>60,000</td>
+                            <td>0</td> 
+                            <td>20,000</td> 
+                            <td>20,000</td>
+                            <td>0</td>
+                            <td class="td_notpay">0</td>
+                            <td class="td_view"><button type="button" onclick="orderDetail()"><img src="${pageContext.request.contextPath}/resources/admin/img/icon/search.svg" alt="상세보기"></button></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <span class="sale_total_wrap">
+                    <table class="section_table" cellspacing="0" cellpadding="0">
+                        <colgroup>
+                            <col style="width:150px">
+                            <col >
+                            <col style="width:150px">
+                            <col style="width:150px">
+                            <col style="width:150px">
+                            <col style="width:150px">
+                            <col style="width:150px">
+                            <col style="width:150px">
+                            <col style="width:80px">
+                        </colgroup>
+                        <tbody>
+                            <tr>
+                                <td>합계</td>
+                                <td>9</td> 
+                                <td>180,000</td>
+                                <td>0</td> 
+                                <td>60,000</td> 
+                                <td>60,000</td>
+                                <td>0</td>
+                                <td class="td_notpay">0</td>
+                                <td>-</td>
+                            </tr>
+                        </tbody>
+                    </table>                    
+                </span>
+            </span>
+                 
+                 
+        </span>
+    </span>
+
+
+</body>
+
+<script>
+    
+    function orderDetail() {
+        location.href = "/admin/orderDetail";
+    }
+</script>
+
+</html>

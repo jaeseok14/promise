@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.or.ddit.user.userquestion.mapper.IUserQuestionMapper">
+	
+	<resultMap type="HashMap" id=""></resultMap>
+	
+	<!-- 새로운 파일그룹번호를 시퀀스로 해서 가져오는 쿼리 -->
+	<select id="selectNewGroupNo" resultType="int">
+		select /*kr.or.ddit.admin.adminDrugManagement.mapper.IAdminDrugManagementMapper.selectNewGroupNo*/
+			   seq_file_group_no.nextval
+		  from dual
+	</select>
+	
+	<!-- 새로운 첨부파일을 저장하는 쿼리 -->
+	<insert id="insertUserQuestionFile" parameterType="kr.or.ddit.vo.AttachfileVO">
+		/*kr.or.ddit.admin.adminDrugManagement.mapper.IAdminDrugManagementMapper.insertUserQuestionFile*/
+		insert into ATTACHFILE(
+			FILE_GROUP_NO, FILE_NO, FILE_NM, FILE_SIZE, FILE_FANCYSIZE, FILE_MIME, FILE_SAVE_PATH
+		)values(
+			#{groupNo}, SEQ_FILE_NO.nextval, #{fileName}, #{fileSize}, #{fileFancysize}, #{fileMime},
+			#{fileSavepath}
+		)
+	</insert>
+	
+	<insert id="insertUserQuestion" parameterType="kr.or.ddit.vo.BoardVO">
+		insert into BBS(
+			BBS_NO, BBS_TY, BBS_SJ, BBS_CN, BBS_WRTER, FILE_GROUP_NO, BBS_YN
+		)values(
+			SEQ_BBS.nextval, #{bbsTy}, #{bbsSj}, #{bbsCn}, #{bbsWrter}, #{fileGroupNo}, 'N'
+		)
+	</insert>
+	
+	<select id="selectUserBoardList" parameterType="int" resultType="kr.or.ddit.vo.BoardVO">
+		SELECT BBS_NO
+      		  ,BBS_WRTER
+      		  ,BBS_SJ
+      		  ,BBS_CN
+      		  ,TO_CHAR(BBS_WRITNG_DT, 'YYYY"년"MM"월"DD"일" HH24:MI') AS BBS_WRITNG_DT
+     		  ,BBS_STTUS,BBS_YN
+    		  ,FILE_GROUP_NO
+ 		 FROM BBS
+	    WHERE BBS_WRTER = #{userNo}
+	    ORDER BY BBS_WRITNG_DT DESC
+	</select>
+	
+	<select id="selectBoardAnswer" parameterType="int" resultType="kr.or.ddit.vo.AnswerVO">
+		SELECT aw.BBS_NO
+     		  ,aw.ANSWER_NO
+      		  ,aw.ANSWER_WRTER
+      		  ,md.USER_NM AS ANSWER_WRITER_NM
+      		  ,aw.ANSWER_CN
+      		  ,TO_CHAR(aw.ANSWER_WRITNG_DT, 'YYYY"년"MM"월"DD"일"') as ANSWER_WRITNG_DT
+  		  FROM ANSWER aw
+ 		 INNER JOIN MBER md ON(aw.ANSWER_WRTER = md.USER_NO) 
+		 WHERE BBS_NO = #{bbsNo}
+	</select>
+	
+	<select id="selectUserQuetionFileNm" parameterType="int" resultType="String">
+		SELECT FILE_NM
+		  FROM ATTACHFILE
+		 WHERE FILE_GROUP_NO = #{fileGroupNo}
+	</select>
+	
+</mapper>

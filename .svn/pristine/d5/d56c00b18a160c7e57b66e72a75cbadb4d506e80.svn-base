@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.or.ddit.pharmacist.pharmacistPayMiss.mapper.IPharmacistPayMissMapper">
+	
+	<select id="selectPayMissData" parameterType="int" resultType="kr.or.ddit.pharmacist.pharmacistPayMiss.vo.PharmacistPayMissVO">
+		SELECT bo.BCNC_ORDER_NO
+       		  ,bsd.BCNC_SETLE_DETAIL_NO
+       		  ,MAX(pr.PRDUCT_NM) KEEP (DENSE_RANK FIRST ORDER BY bod.BCNC_ORDER_DETAIL_NO) 
+         					     || CASE 
+          		  			   		 	WHEN COUNT(DISTINCT bod.PRDUCT_NO) > 1 
+               				   			THEN ' 외 ' || (COUNT(DISTINCT bod.PRDUCT_NO) - 1) || '건'
+           	   							ELSE ''
+        	    					 END AS PRDUCT_NM
+       		  ,bsd.BCNC_SETLE_MTHD
+       		  ,bsd.SETLE_PC
+       		  ,TO_CHAR(bsd.BCNC_SETLE_DT,'YYYY-MM-DD') AS BCNC_SETLE_DT
+  		  FROM BCNC_SETLE bs
+ 		 INNER JOIN BCNC_ORDER bo ON(bs.BCNC_ORDER_NO = bo.BCNC_ORDER_NO)
+ 		 INNER JOIN BCNC_ORDER_DETAIL bod ON(bo.BCNC_ORDER_NO = bod.BCNC_ORDER_NO)
+ 		 INNER JOIN BCNC_SETLE_DETAIL bsd ON(bs.BCNC_SETLE_NO = bsd.BCNC_SETLE_NO)
+ 		 INNER JOIN PRDUCT pr ON(bod.PRDUCT_NO = pr.PRDUCT_NO) 
+ 		 WHERE bs.BCNC_SETLE_STTUS = '미결제'
+   		   AND bsd.BCNC_SETLE_MTHD = '후불결제'
+   		   AND (bo.BCNC_ORDER_STTUS = '요청' OR bo.BCNC_ORDER_STTUS = '승인')
+   		   AND bo.BCNC_NO = (SELECT BCNC_NO
+                       		   FROM BCNC
+                      		  WHERE USER_NO = #{userNo})
+ 		 group by bo.BCNC_ORDER_NO, bsd.BCNC_SETLE_MTHD, bsd.SETLE_PC, bsd.BCNC_SETLE_DT,bsd.BCNC_SETLE_DETAIL_NO
+		 order by bsd.BCNC_SETLE_DT 
+	</select>
+	
+	<update id="updateBcncSetleDetail" parameterType="map">
+		update BCNC_SETLE_DETAIL
+		   set BCNC_SETLE_MTHD = 
+		   <if test="method == 'kakao'">
+		   '카카오페이'
+		   </if>
+		   <if test="method == 'tose'">
+		   '토스'
+		   </if>
+		 where BCNC_SETLE_DETAIL_NO = #{bcncSetleDetailNo}  					
+	</update>
+	
+	<update id="updateBcncSetle" parameterType="map">
+		update BCNC_SETLE
+		   set BCNC_SETLE_STTUS = '결제완료'
+		 where BCNC_ORDER_NO = #{bcncOrderNo}  
+	</update>
+	
+	<update id="updateBcncOrder" parameterType="map">
+		update BCNC_ORDER
+		   set SETLE_STTUS = '결제완료'
+		 where BCNC_ORDER_NO = #{bcncOrderNo}  
+	</update>
+	
+	<insert id="insertUnclamtHist" parameterType="map">
+		insert into UNCLAMT_HIST(UNCLAMT_HIST_NO, UNCLAMT_HIST_TY, UNCLAMT_CHANGE_AMOUNT, BCNC_NO, BCNC_ORDER_NO)
+		values(SEQ_UNCLAMT_HIST.nextval, '발주', -#{setlePc}, (select bcnc_no from bcnc where user_no = #{userNo}), #{bcncOrderNo})
+	</insert>
+	
+	<update id="updateBcncMiss" parameterType="map">
+		update BCNC
+   		   set BCNC_UNCLAMT = BCNC_UNCLAMT - #{amount}	
+   		 where BCNC_NO = (select bcnc_no from bcnc where user_no = #{userNo})  	
+	</update>
+</mapper>

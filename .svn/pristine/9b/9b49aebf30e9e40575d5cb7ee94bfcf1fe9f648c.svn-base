@@ -1,0 +1,229 @@
+{/*<c:forEach items="${bcncOrderDetailList}" var="bcncOrderDetailVO">
+    <span class="delivery_con delivery_con_shortage">
+        <span class="delivery_info">
+            <input type="hidden" class="td_prduct_no" value="${bcncOrderDetailVO.prductNo}" />
+            <input type="hidden" class="dlivy_remain_qty" value="${bcncOrderDetailVO.bcncOrderQy}" />
+            <span class="delivery_id">
+                품목기준코드 ${bcncOrderDetailVO.mdcinSn}
+                <span class="delivery_num_name">수량</span>
+            </span>
+            <span class="delivery_name">
+                ${bcncOrderDetailVO.prductNm}
+                <span class="delivery_num">
+                    ${bcncOrderDetailVO.bcncOrderQy}
+                </span>
+            </span>
+        </span>
+        <span class="delivery_btn" data-prduct-no="${bcncOrderDetailVO.prductNo}">출고 진행할 창고와 재고를 선택해주세요.</span>
+        <span class="delivery_storage_info_wrap">
+            <span class="delivery_storage_info">
+                <span class="delivery_storage_info_name">대전 HUB</span>
+                <span class="delivery_storage_info_num">80</span>
+            </span>
+            <span class="delivery_storage_info">
+                <span class="delivery_storage_info_name">세종 HUB</span>
+                <span class="delivery_storage_info_num">10</span>
+            </span>
+            <span class="delivery_storage_info">
+                <span class="delivery_storage_info_name">용인 HUB</span>
+                <span class="delivery_storage_info_num">10</span>
+            </span> 
+        </span>
+        <span class="delivery_info_notice">발주요청 수량보다 선택된 출고수량이 적습니다!</span>
+    </span>
+</c:forEach>*/}
+
+// 출고지 선택 버튼 클릭
+$(".delivery_btn").click(async function () {
+    // 팝업 데이터 초기화
+    clearPopupData();
+
+    // 팝업 타이틀, hidden값 세팅
+    const prductNo = $(this).data("prduct-no");
+    const prductNm = $(this).siblings('.delivery_info').find('.delivery_name').contents().filter(function () {
+        return this.nodeType === 3;
+    }).text().trim();
+    const popupTitle = "'" + prductNm + "' 출고지 설정";
+
+    // hidden: 선택해야하는 남은 출고수량 dlivyRemainQty 세팅
+    const dlivyRemainQty = $(this).siblings('.delivery_info').find('.dlivy_remain_qty').val();
+
+    $("#storage_popup_prduct_no").val(prductNo);
+    $(".storage_popup_title").text(popupTitle);
+    $("#storage_popup_remain_qty").val(dlivyRemainQty);
+
+    const bcncOrderQy = $(this).siblings('.delivery_info').find('.dlivy_dlivy_qty').val();
+    if (bcncOrderQy === dlivyRemainQty) {
+        const dataList = await getInvntryListByDlivyQyForEarliestExpiry({ prductNo: prductNo, requiredQy: dlivyRemainQty });
+        renderAllocatedInvntryList(dataList);
+    } else {
+        const dataList = JSON.parse(sessionStorage.getItem('allocatedInvntryList?prductNo=' + prductNo));
+        renderAllocatedInvntryList(dataList);
+    }
+    // 창고목록 이벤트 핸들러 호출 - return : 첫번째 창고번호 or null
+    const wrhousNo = await handleWrhousList({ prductNo });
+
+    // 재고목록 이벤트 핸들러 호출
+    handleInvntryList({ wrhousNo, prductNo });
+
+    // 출고지 선택 팝업 열기
+    $(".storage_popup").show();
+});
+// 출고지 선택 팝업-창고 탭 클릭 -> 창고번호와 제품번호로 비동기요청 -> 응답 데이터 렌더링
+$(".storage_popup_tab_wrap").on("click", ".storage_popup_tab", async function () {
+    // 클릭한 탭 활성화
+    $(".storage_popup_tab").removeClass("storage_popup_tab_on");
+    $(this).addClass("storage_popup_tab_on");
+
+    // 매개변수 세팅
+    const prductNo = $("#storage_popup_prduct_no").val();
+    const wrhousNo = $(this).data("wrhous-no");
+
+    // 재고목록 이벤트 핸들러 호출
+    handleInvntryList({ wrhousNo, prductNo });
+
+});
+// X버튼 출고지 선택 팝업 닫기
+$(".storage_popup_close").click(function () {
+    $(".storage_popup").hide();
+    clearPopupData();
+});
+// 설정하기 버튼 출고지 선택 내용 반영 및 팝업 닫기
+$(".storage_popup_btn").click(function () {
+    // 선택된 재고 목록에서 출고수량 입력된 항목들만 추출해서 상세화면에 반영
+    // 선택된 창고의 재고 정보 상세화면에 반영
+    $(".storage_popup").hide();
+    /*
+    <span class="storage_popup">
+        <span class="storage_popup_top">
+            <span class="storage_popup_title">'어린이타이레놀산160밀리그램' 출고지 설정</span>
+            <input type="hidden" id="storage_popup_prduct_no" />
+            <input type="hidden" id="storage_popup_remain_qty" />
+            <span class="storage_popup_img storage_popup_close">
+                <img src="${pageContext.request.contextPath}/resources/admin/img/icon/cancle.svg" alt="닫기">
+            </span>
+        </span>
+        <span class="storage_popup_tab_wrap" id="storage_popup_tab_wrap">
+            <span class="storage_popup_tab storage_popup_tab_on">
+                <span class="storage_popup_name">대전 HUB</span>
+                <span class="storage_popup_addr">대전광역시 대덕구 회덕동 신탄진로 1</span>
+            </span>
+            <span class="storage_popup_tab">
+                <span class="storage_popup_name">용인 HUB</span>
+                <span class="storage_popup_addr">경기도 용인시 처인구 원삼면 미평리 507-2</span>
+            </span>
+        </span>
+        <span class="storage_popup_table_wrap">
+            <span class="storage_popup_table">
+                <span class="delivery_check_table_wrap">
+                    <table class="delivery_check_table" cellspacing="0" cellpadding="0">
+                        <thead>
+                            <tr>
+                                <td class="td_name">로트번호 / 유효기간</td>
+                                <td class="td_qty">보유수량</td>
+                                <td class="td_qty">출고수량</td>
+                                <td class="td_btn">선택</td>
+                            </tr>
+                        </thead>
+                    </table>
+                </span>
+                <span class="delivery_check_table_wrap">
+                    <table class="delivery_check_table" cellspacing="0" cellpadding="0">
+                        <tbody id="delivery_check_tbody">
+                            <tr>
+                                <td class="td_name">20271225 / 2025.10.15</td>
+                                <td class="td_qty">100</td>
+                                <td class="td_qty"><input type="text" placeholder="수량기입"></td>
+                                <td class="td_btn"><button type="button"><img
+                                            src="${pageContext.request.contextPath}/resources/admin/img/icon/delivery.svg"
+                                            alt="출고선택"></button></td>
+                            </tr>
+                            <tr>
+                                <td class="td_name">20271225 / 2025.10.15</td>
+                                <td class="td_qty">100</td>
+                                <td class="td_qty"><input type="text" placeholder="수량기입"></td>
+                                <td class="td_btn"><button type="button"><img
+                                            src="${pageContext.request.contextPath}/resources/admin/img/icon/delivery.svg"
+                                            alt="출고선택"></button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </span>
+            </span>
+        </span>
+        <span class="storage_popup_select_wrap" id="storage_popup_select_wrap">
+            <span class="storage_popup_select">
+                <span class="storage_popup_select_sub">대전 HUB / 20271225 / 60개</span>
+                <span class="storage_popup_select_delete"><span><img
+                            src="${pageContext.request.contextPath}/resources/admin/img/icon/cancle_w.svg"
+                            alt="취소"></span></span>
+            </span>
+            <span class="storage_popup_select">
+                <span class="storage_popup_select_sub">대전 HUB / 20271012 / 20개</span>
+                <span class="storage_popup_select_delete"><span><img
+                            src="${pageContext.request.contextPath}/resources/admin/img/icon/cancle_w.svg"
+                            alt="취소"></span></span>
+            </span>
+        </span>
+        <span class="storage_popup_btn"><span>설정하기</span></span>
+    </span>
+    
+    <span class="storage_popup_select">
+        <input type="hidden" class="storage_popup_select_lot_no" value="${invntryVO.lotNo}" />
+        <input type="hidden" class="storage_popup_select_choosed_qy" value="${invntryVO.allocQy}" />
+        <input type="hidden" class="storage_popup_select_wrhous_nm" value="${invntryVO.wrhousNm}" />
+        <span class="storage_popup_select_sub">${invntryVO.wrhousNm} / ${invntryVO.lotNo} / ${invntryVO.allocQy}개</span>
+        <span class="storage_popup_select_delete">
+            <span>
+                <img src="${contextPath}/resources/admin/img/icon/cancle_w.svg" alt="취소">
+            </span>
+        </span>
+    </span>
+    */
+    // dataList: [
+    //     {
+    //         wrhousNo,
+    //         wrhousNm,
+    //         lotNo,
+    //         invntryUseTmlmtDe,
+    //         invntryQy,
+    //         allocQy
+    //     }
+    // ]
+    const prductNo = $("#storage_popup_prduct_no").val();
+    const dataList = [];
+    $("#storage_popup_select_wrap .storage_popup_select").each(function () {
+        const lotNo = $(this).find(".storage_popup_select_lot_no").val();
+        const allocQy = $(this).find(".storage_popup_select_choosed_qy").val();
+        const wrhousNm = $(this).find(".storage_popup_select_sub").text().split(" / ")[0];
+        dataList.push({ lotNo: lotNo, allocQy: allocQy, wrhousNm: wrhousNm });
+    });
+    // 선택된 출고지 재고 목록 세션스토리지에 저장
+    sessionStorage.setItem('allocatedInvntryList?prductNo=' + prductNo, JSON.stringify(dataList));
+    clearPopupData();
+});
+// 배송상태 옵션 목록 열기/닫기
+$(".input_con_select").click(function () {
+    $(".input_con_option_wrap").slideToggle();
+});
+
+// 배송상태 옵션 클릭 시 텍스트 반영 + 목록 닫기
+$(".input_con_option").click(function () {
+    var selectedText = $(this).text(); // 클릭한 옵션의 텍스트
+    $(".input_con_select").text(selectedText); // 선택된 텍스트로 변경
+    $(".input_con_option_wrap").slideUp(); // 옵션 목록 닫기
+});
+
+async function handleWrhousList({ prductNo }) {
+    // 제품번호로 창고 목록 비동기 요청 - return : 창고목록
+    const wrhousList = await getWrhousListByPrductNo({ prductNo });
+    // 창고 목록 렌더링 및 첫번째 창고 UI 활성화 - return = 창고목록 ? 첫번째 창고번호 : null
+    return renderWrhousList(wrhousList);
+}
+
+async function handleInvntryList({ wrhousNo, prductNo }) {
+    // 창고번호와 제품번호로 재고 목록 비동기 요청 - return = 재고목록
+    const invntryList = await getInvntryListByWrhousNo({ prductNo: prductNo, wrhousNo: wrhousNo });
+    // 재고 목록 렌더링
+    renderInvntryList(invntryList);
+}

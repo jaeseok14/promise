@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="kr.or.ddit.user.shop.mapper.BestMapper">
+
+  <select id="selectBestProducts" resultType="kr.or.ddit.user.shop.vo.BestVO">
+    SELECT *
+    FROM (
+      SELECT p.PRDUCT_NO     as prductNo,
+             p.PRDUCT_NM     as prductNm,
+             p.PRDUCT_MAKR   as prductMakr,
+             p.PRDUCT_SLE_PC as prductSlePc,
+             p.FILE_GROUP_NO as fileGroupNo,
+             NVL(AVG(r.REVIEW_SCORE),0) AS avgScore,
+             COUNT(r.REVIEW_NO)         AS reviewCount,
+             MAX(r.REVIEW_DT)           AS latestReview
+      FROM   PRDUCT p
+             JOIN USER_ORDER_ITEM oi ON p.PRDUCT_NO = oi.PRDUCT_NO
+             JOIN REVIEW r           ON oi.USER_ORDER_ITEM_NO = r.USER_ORDER_ITEM_NO
+      WHERE  p.PRDUCT_DELETE_YN = 'N'
+      GROUP BY p.PRDUCT_NO, p.PRDUCT_NM, p.PRDUCT_MAKR, p.PRDUCT_SLE_PC, p.FILE_GROUP_NO
+    )
+    ORDER BY avgScore DESC, reviewCount DESC, latestReview DESC
+    FETCH FIRST 6 ROWS ONLY
+  </select>
+
+</mapper>

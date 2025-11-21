@@ -1,0 +1,21 @@
+package kr.or.ddit.vo;
+
+import java.sql.Date;
+
+import lombok.Getter;
+import lombok.Setter;
+import lombok.ToString;
+
+@Getter
+@Setter
+@ToString
+public class BcncOrderVO {
+	private int bcncOrderNo; /* 발주번호 */
+	private Date bcncOrderDt; /* 발주일시 */
+	private String bcncOrderSttus; /* 발주상태 : 입력/승인/ 반려/출하/마감 등 */
+	private String bcncOrderRequstCn; /* 요청내용 */
+	private int setleTotamt; /* 결제총액 */
+	private String setleSttus; /* 미결제/결제완료 */
+	private int bcncNo; /* 거래처번호 */
+	private int atmcOrderNo; /* 자동발주번호 */
+}

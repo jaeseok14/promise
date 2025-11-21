@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper
+	namespace="kr.or.ddit.admin.adminStorage.mapper.IAdminStorageMapper">
+	<!-- <resultMap type="kr.or.ddit.vo.WrhousVO" id="storageMap"> -->
+	<!-- <id property="wrhousNo" column="wrhous_no"/> -->
+	<!-- <result property="wrhousNo" column="wrhous_no" /> -->
+	<!-- <result property="wrhousNm" column="wrhous_nm" /> -->
+	<!-- <result property="wrhousBassAdres" column="wrhous_bass_adres" /> -->
+	<!-- <result property="wrhousDetailAdres" column="wrhous_detail_adres" /> -->
+	<!-- <result property="wrhousZip" column="wrhous_zip" /> -->
+	<!-- <result property="wrhousSttus" column="wrhous_sttus" /> -->
+	<!-- <result property="wrhousRm" column="wrhous_rm" /> -->
+	<!-- <result property="wrhousAr" column="wrhous_ar" /> -->
+	<!-- <result property="userNo" column="user_no" /> -->
+	<!-- <result property="userNm" column="user_nm" /> -->
+	<!-- <result property="userTelno" column="user_telno"/> -->
+	<!-- </resultMap> -->
+	<select id="getStorageCount"
+		parameterType="kr.or.ddit.vo.PaginationInfoVO" resultType="int">
+		/* kr.or.ddit.admin.adminStorage.mapper.IAdminStorageMapper.getStorageCount */
+		SELECT
+			count(wrhous_no)
+		FROM wrhous w LEFT JOIN mber m ON (w.user_no = m.user_no)
+		WHERE 1=1
+		<if test='tabName != "전체"'>AND wrhous_bass_adres LIKE #{tabName}||'%'</if>
+		<if test='searchType == "전체"  and searchWord != null and searchWord.trim().length > 0'>
+			AND ( wrhous_nm LIKE '%'||#{searchWord}||'%'
+				OR user_nm LIKE	'%'||#{searchWord}||'%'
+			)
+		</if>
+		<if	test='searchType == "창고명"  and searchWord != null and searchWord.trim().length > 0'>
+			AND wrhous_nm LIKE '%'||#{searchWord}||'%'</if>
+		<if test='searchType == "관리자명"  and searchWord != null and searchWord.trim().length > 0'>
+			AND user_nm LIKE '%'||#{searchWord}||'%'</if>
+
+	</select>
+	<select id="getStorageList"
+		parameterType="kr.or.ddit.vo.PaginationInfoVO"
+		resultType="kr.or.ddit.vo.WrhousVO">
+		<!-- resultMap="storageMap"> -->
+		/* kr.or.ddit.admin.adminStorage.mapper.IAdminStorageMapper.getStorageList */
+		SELECT b.*
+		FROM (SELECT a.*, ROW_NUMBER() OVER(ORDER BY a.wrhous_no) rnum
+				FROM (	SELECT
+							wrhous_no, wrhous_nm, wrhous_bass_adres,
+							wrhous_detail_adres, wrhous_zip,
+							wrhous_sttus, wrhous_rm, wrhous_ar,
+							w.user_no, wrhous_de, user_nm,
+							user_mbtlnum
+						FROM wrhous w LEFT JOIN mber m ON (w.user_no = m.user_no)
+						WHERE 1=1
+						<if test='tabName != "전체"'>AND wrhous_bass_adres LIKE #{tabName}||'%'</if>
+						<if test='searchType == "전체"  and searchWord != null and searchWord.trim().length > 0'>
+							AND ( wrhous_nm LIKE '%'||#{searchWord}||'%'
+							OR user_nm LIKE	'%'||#{searchWord}||'%'	)
+						</if>
+						<if test='searchType == "창고명"  and searchWord != null and searchWord.trim().length > 0'>
+							AND wrhous_nm LIKE '%'||#{searchWord}||'%'</if>
+						<if test='searchType == "관리자명"  and searchWord != null and searchWord.trim().length > 0'>
+							AND user_nm LIKE '%'||#{searchWord}||'%'</if>
+						<!-- order by wrhous_no -->
+						) a ) b
+		WHERE rnum &gt;= #{startRow}
+		AND rnum &lt;= #{endRow}
+	</select>
+
+	<insert id="addStorage" parameterType="kr.or.ddit.vo.WrhousVO"
+		useGeneratedKeys="true">
+		/* kr.or.ddit.admin.adminStorage.mapper.IAdminStorageMapper.addStorage */
+		<selectKey resultType="int" keyProperty="wrhousNo"
+			order="BEFORE">
+			SELECT seq_wrhous.NEXTVAL FROM DUAL
+		</selectKey>
+		INSERT INTO wrhous
+		<trim prefix="(" suffix=")" suffixOverrides=",">
+			wrhous_no,
+			<if test="wrhousNm != null and wrhousNm.trim().length > 0">wrhous_nm,</if>
+			<if	test="wrhousBassAdres != null and wrhousBassAdres.trim().length > 0">wrhous_bass_adres,</if>
+			<if	test="wrhousDetailAdres != null and wrhousDetailAdres.trim().length > 0">wrhous_detail_adres,</if>
+			<if test="wrhousZip != null and wrhousZip.trim().length > 0">wrhous_zip,</if>
+			<if test="wrhousSttus != null and wrhousSttus.trim().length > 0">wrhous_sttus,</if>
+			<if test="wrhousRm != null and wrhousRm.trim().length > 0">wrhous_rm,</if>
+			<if test="wrhousAr != null and wrhousAr.trim().length > 0">wrhous_ar,</if>
+			<if test="userNo != null and userNo != 0">user_no,</if>
+			wrhous_de
+		</trim>
+		VALUES
+		<trim prefix="(" suffix=")" suffixOverrides=",">
+			#{wrhousNo},
+			<if test="wrhousNm != null and wrhousNm.trim().length > 0">#{wrhousNm},</if>
+			<if	test="wrhousBassAdres != null and wrhousBassAdres.trim().length > 0">#{wrhousBassAdres},</if>
+			<if	test="wrhousDetailAdres != null and wrhousDetailAdres.trim().length > 0">#{wrhousDetailAdres},</if>
+			<if test="wrhousZip != null and wrhousZip.trim().length > 0">#{wrhousZip},</if>
+			<if test="wrhousSttus != null and wrhousSttus.trim().length > 0">#{wrhousSttus},</if>
+			<if test="wrhousRm != null and wrhousRm.trim().length > 0">#{wrhousRm},</if>
+			<if test="wrhousAr != null and wrhousAr.trim().length > 0">#{wrhousAr},</if>
+			<if test="userNo != null and userNo != 0">#{userNo},</if>
+			TO_CHAR(SYSDATE,'yyyymmdd')
+		</trim>
+	</insert>
+
+	<select id="getStorage" parameterType="int"
+		resultType="kr.or.ddit.vo.WrhousVO">
+		/* kr.or.ddit.admin.adminStorage.mapper.IAdminStorageMapper.getStorage */
+		SELECT
+			wrhous_no
+			, wrhous_nm
+			, wrhous_bass_adres
+			, wrhous_detail_adres
+			, wrhous_zip
+			, wrhous_sttus
+			, wrhous_rm
+			, wrhous_ar
+			, w.user_no
+			, wrhous_de
+			, user_nm
+			, user_mbtlnum
+		FROM wrhous w LEFT JOIN mber m ON (w.user_no = m.user_no)
+		WHERE wrhous_no = #{wrhousNo}
+	</select>
+
+	<update id="updStorage" parameterType="kr.or.ddit.vo.WrhousVO">
+	/* kr.or.ddit.admin.adminStorage.mapper.IAdminStorageMapper.updStorage */
+		UPDATE wrhous
+		<set>
+		    <if test="wrhousNm != null and wrhousNm.trim().length > 0">wrhous_nm = #{wrhousNm},</if>
+		    <if test="wrhousBassAdres != null and wrhousBassAdres.trim().length > 0">wrhous_bass_adres = #{wrhousBassAdres},</if>
+		    <if test="wrhousDetailAdres != null and wrhousDetailAdres.trim().length > 0">wrhous_detail_adres = #{wrhousDetailAdres},</if>
+		    <if test="wrhousZip != null and wrhousZip.trim().length > 0">wrhous_zip = #{wrhousZip},</if>
+		    <if test="wrhousSttus != null and wrhousSttus.trim().length > 0">wrhous_sttus = #{wrhousSttus},</if>
+		    <if test="wrhousRm != null and wrhousRm.trim().length > 0">wrhous_rm = #{wrhousRm},</if>
+		    <if test="wrhousAr != null and wrhousAr.trim().length > 0">wrhous_ar = #{wrhousAr},</if>
+		    <if test="userNo != null and userNo > 0">user_no = #{userNo},</if>
+		    <if test="wrhousDe != null and wrhousDe.trim().length > 0">wrhous_de = #{wrhousDe},</if>
+		</set>
+		WHERE wrhous_no = #{wrhousNo}
+	</update>
+
+	<delete id="delStorage" parameterType="int">
+	/* kr.or.ddit.admin.adminStorage.mapper.IAdminStorageMapper.delStorage */
+		DELETE FROM wrhous
+		WHERE wrhous_no = #{wrhousNo}
+	</delete>
+
+	<resultMap type="kr.or.ddit.vo.SectorVO" id="sectorMap">
+		<id property="sectorSn" column="SECTOR_SN" />
+		<result property="sectorNm" column="SECTOR_NM" />
+		<result property="sectorTyNo" column="SECTOR_TY_NO" />
+		<result property="wrhousNo" column="WRHOUS_NO" />
+		<result property="sectorAr" column="SECTOR_AR" />
+		<association property="sectorTyVO" javaType="kr.or.ddit.vo.SectorTyVO">
+			<result property="sectorTyNm" column="SECTOR_TY_NM" />
+			<result property="sectorTyNo" column="SECTOR_TY_NO" />
+			<result property="lwetTp" column="LWET_TP" />
+			<result property="topTp" column="TOP_TP" />
+		</association>
+	</resultMap>
+	<select id="getSectorList" parameterType="int"
+		resultMap="sectorMap">
+		/* kr.or.ddit.admin.adminStorage.mapper.IAdminStorageMapper.getSectorList */
+		SELECT
+			sector_sn
+			, sector_nm
+			, s.sector_ty_no
+			, wrhous_no
+			, sector_ar
+			, sector_ty_nm
+			, lwet_tp
+			, top_tp
+		FROM sector	s LEFT JOIN sector_ty st ON (s.sector_ty_no = st.sector_ty_no)
+		WHERE wrhous_no = #{wrhousNo}
+		ORDER BY s.sector_ty_no, sector_nm
+	</select>
+	
+	<select id="getSectorTyList" resultType="kr.or.ddit.vo.SectorTyVO">
+		/* kr.or.ddit.admin.adminStorage.mapper.IAdminStorageMapper.getSectorTyList */
+		SELECT
+			sector_ty_no
+			, sector_ty_nm
+			, lwet_tp
+			, top_tp
+		FROM sector_ty
+		ORDER BY sector_ty_nm
+	</select>
+
+	<update id="updSector" parameterType="kr.or.ddit.vo.SectorVO">
+		/* kr.or.ddit.admin.adminStorage.mapper.IAdminStorageMapper.updSector */
+		UPDATE  
+		    sector
+		/* .trim().length() > 0는 문자열 전용 test 문입니다. 다른 타입의 경우 test 문을 변경해주세요. */
+		SET
+		<trim prefixOverrides=",">
+		    <if test="sectorNm != null and sectorNm.trim().length() > 0">, sector_nm = #{sectorNm}</if>
+		    <if test="sectorTyNo != null and sectorTyNo.trim().length() > 0">, sector_ty_no = #{sectorTyNo}</if>
+		    <if test="sectorAr != null and sectorAr.trim().length() > 0">, sector_ar = #{sectorAr}</if>
+		</trim>
+		WHERE sector_sn = #{sectorSn}
+	</update>
+	
+	<insert id="addSector" parameterType="kr.or.ddit.vo.SectorVO">
+	/* kr.or.ddit.admin.adminStorage.mapper.IAdminStorageMapper.addSector */
+		<selectKey resultType="int" keyProperty="sectorSn" order="BEFORE">
+		    SELECT seq_sector.NEXTVAL FROM DUAL
+		</selectKey>
+		
+		INSERT INTO sector (
+		    sector_sn
+		    <if test="sectorNm != null and sectorNm.trim().length() > 0">, sector_nm</if>
+		    <if test="sectorTyNo != null and sectorTyNo.trim().length() > 0">, sector_ty_no</if>
+		    <if test="wrhousNo != null and wrhousNo > 0">, wrhous_no</if>
+		    <if test="sectorAr != null and sectorAr.trim().length() > 0">, sector_ar</if>
+		) VALUES (
+		    #{sectorSn}
+		    <if test="sectorNm != null and sectorNm.trim().length() > 0">, #{sectorNm}</if>
+		    <if test="sectorTyNo != null and sectorTyNo.trim().length() > 0">, #{sectorTyNo}</if>
+		    <if test="wrhousNo != null and wrhousNo > 0">, #{wrhousNo}</if>
+		    <if test="sectorAr != null and sectorAr.trim().length() > 0">, #{sectorAr}</if>
+		)
+	</insert>
+	
+	<delete id="delSector" parameterType="int">
+	/* kr.or.ddit.admin.adminStorage.mapper.IAdminStorageMapper.delSector */
+		DELETE FROM sector
+		WHERE sector_sn = #{sectorSn}
+	</delete>
+	
+	<select id="getAdminList" resultType="kr.or.ddit.security.vo.Member">
+	/* kr.or.ddit.admin.adminStorage.mapper.IAdminStorageMapper.getAdminList */
+		SELECT
+			m.user_no
+			, user_nm
+			, user_mbtlnum
+			, dept_nm
+		FROM mber m
+		INNER JOIN emp_info e ON (m.user_no =e.user_no)
+		LEFT JOIN dept d on (d.dept_no = e.dept_no)
+		WHERE user_ty = 'admin'
+	</select>
+</mapper>

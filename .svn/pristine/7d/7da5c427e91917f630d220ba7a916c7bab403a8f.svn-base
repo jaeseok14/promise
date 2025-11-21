@@ -1,0 +1,333 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
+<!DOCTYPE html>
+<html>
+
+				 <!-- head태그 -->
+				<%@include file="/WEB-INF/views/pharmModule/head.jsp" %>
+
+<body>
+
+    <span class="wrap">
+                                                 <!-- header -->
+                <%@include file="/WEB-INF/views/pharmModule/header.jsp" %>
+
+        <span class="bottom_wrap">
+            <span class="pickup_wrap">
+                <span class="pickup_top_wrap">
+                    <span class="pickup_title">오늘픽업</span>                        
+                    <span class="ordering_filter_wrap pickup_filter_wrap">
+                        <span class="ordering_filter_state_wrap">
+                            <span class="ordering_filter_state ordering_filter_state_new ordering_filter_state_on">
+                                <span class="ordering_filter_state_name">신규/처리중</span>
+                                <span class="ordering_filter_state_num"><span>3</span></span>
+                            </span>
+                            <span class="ordering_filter_state ordering_filter_state_finish">
+                                <span class="ordering_filter_state_name">완료</span>
+                                <span class="ordering_filter_state_num"><span>95</span></span>
+                            </span>
+                        </span>
+                        <span class="ordering_filter_tab_wrap">
+                            <span class="ordering_filter_tab">오늘</span>
+                            <span class="ordering_filter_tab">1개월</span>
+                            <span class="ordering_filter_tab ordering_filter_tab_reset ordering_filter_tab_on">3개월</span>
+                            <span class="ordering_filter_tab">6개월</span>
+                            <span class="ordering_filter_tab ordering_filter_tab_write">직접입력</span>
+                        </span>
+                        <span class="ordering_filter_date_wrap">
+                            <span class="ordering_filter_date_input"><input type="text" id="datepicker1" autocomplete="off" placeholder="검색 시작일"></span>
+                            <span class="ordering_filter_date_input"><input type="text" id="datepicker2" autocomplete="off" placeholder="검색 종료일"></span>
+                        </span>
+                    </span>
+                    <span class="pickup_onoff_wrap">
+                        <span class="pickup_onoff_name">픽업가능</span>
+                        <span class="pickup_toggle">
+                            <input type="checkbox" id="pickupSwitch" checked>
+                            <label for="pickupSwitch"></label>
+                        </span>
+                    </span>
+                </span>
+            </span>
+            
+            <span class="pickup_list_wrap">
+                <span class="pickup_left">
+                    <span class="pickup_list_container">
+                        <span class="pickup_list_con pickup_list_con_ing pickup_list_con_on">
+                            <span class="pickup_list_left">
+                                <span class="pickup_list_date">2025년 8월 26일 15:36</span>
+                                <span class="pickup_list_title">타이레놀 외 2건</span>
+                                <span class="pickup_list_info">
+                                    <span class="pickup_list_name">이재석</span>
+                                    <span class="pickup_list_time">16:30 픽업</span>
+                                </span>
+                            </span>
+                            <span class="pickup_list_right">
+                                <span class="pickup_list_state">접수</span>
+                            </span>
+                        </span>
+                        <span class="pickup_list_con pickup_list_con_end">
+                            <span class="pickup_list_left">
+                                <span class="pickup_list_date">2025년 8월 26일 14:12</span>
+                                <span class="pickup_list_title">게보린 외 2건</span>
+                                <span class="pickup_list_info">
+                                    <span class="pickup_list_name">박영하</span>
+                                    <span class="pickup_list_time">16:00 픽업</span>
+                                </span>
+                            </span>
+                            <span class="pickup_list_right">
+                                <span class="pickup_list_state">완료</span>
+                            </span>
+                        </span>
+                        <span class="pickup_list_con pickup_list_con_cancle">
+                            <span class="pickup_list_left">
+                                <span class="pickup_list_date">2025년 8월 26일 14:09</span>
+                                <span class="pickup_list_title">게보린 외 12건</span>
+                                <span class="pickup_list_info">
+                                    <span class="pickup_list_name">박영하</span>
+                                    <span class="pickup_list_time">16:00 픽업</span>
+                                </span>
+                            </span>
+                            <span class="pickup_list_right">
+                                <span class="pickup_list_state">취소</span>
+                            </span>
+                        </span>
+                    </span>
+                </span>
+                <span class="pickup_right">
+                    <span class="pickup_list_sub">
+                        <span class="pickup_mo_btn"><span></span></span>
+                        <span class="pickup_list_sub_tel"><img src="./img/icon/call_w.svg" alt="전화걸기"></span>
+                        <span class="pickup_list_sub_code">PICK-PHARM4-0000096</span>
+                        <span class="pickup_list_sub_date">접수일자 2025년 8월 26일 15:36</span>
+                        <span class="pickup_list_sub_bottom">
+                            <span class="pickup_list_sub_info_wrap">
+                                <span class="pickup_list_sub_info_title">신청자정보</span>
+                                <span class="pickup_list_sub_info_container">
+                                    <span class="pickup_list_sub_info_con">
+                                        <span class="pickup_list_sub_info_name">이름</span>
+                                        <span class="pickup_list_sub_info_content">이재석</span>
+                                    </span>
+                                    <span class="pickup_list_sub_info_con">
+                                        <span class="pickup_list_sub_info_name">핸드폰번호</span>
+                                        <span class="pickup_list_sub_info_content">010-5445-4662</span>
+                                    </span>
+                                    <span class="pickup_list_sub_info_con">
+                                        <span class="pickup_list_sub_info_name">픽업시간</span>
+                                        <span class="pickup_list_sub_info_content">16:30</span>
+                                    </span>
+                                </span>
+                            </span>
+                            <span class="pickup_list_sub_item_wrap">
+                                <span class="pickup_list_sub_item_title">픽업 리스트</span>
+                                <span class="pickup_list_sub_item_container">
+                                    <span class="pickup_list_sub_item_con">
+                                        <span class="pickup_list_sub_item_name">[202200658] 우먼스타이레놀정</span>
+                                        <span class="pickup_list_sub_item_num">5개</span>
+                                        <span class="pickup_list_sub_item_btn">준비중</span>
+                                    </span>
+                                    <span class="pickup_list_sub_item_con">
+                                        <span class="pickup_list_sub_item_name">[202201300] 타이레놀산 500mg</span>
+                                        <span class="pickup_list_sub_item_num">5개</span>
+                                        <span class="pickup_list_sub_item_btn">준비중</span>
+                                    </span>
+                                    <span class="pickup_list_sub_item_con">
+                                        <span class="pickup_list_sub_item_name">[200906877] 스트렙실허니앤레몬트로키</span>
+                                        <span class="pickup_list_sub_item_num">10개</span>
+                                        <span class="pickup_list_sub_item_btn">준비중</span>
+                                    </span>
+                                </span>
+                                <span class="pickup_btn_wrap">
+                                    <span class="pickup_btn_inner">
+                                        <span class="pickup_btn pickup_btn_cancle">픽업취소</span>
+                                        <span class="pickup_btn pickup_btn_ready">픽업준비완료</span>
+                                        <span class="pickup_btn pickup_btn_finish">픽업완료</span>
+                                    </span>
+                                </span>
+                            </span>
+                        </span>
+                    </span>
+                </span>
+            </span>
+        </span>
+    </span>
+
+    
+    
+    <span class="popup_wrap pickup_ready_popup">
+        <span class="popup_text_wrap">픽업준비가 완료되어 알림을 보내겠습니까?</span>
+        <span class="popup_btn_wrap">
+            <span class="popup_btn no_btn">아니오</span>
+            <span class="popup_btn ok_btn">예</span>
+        </span>
+    </span>
+
+    <span class="popup_wrap pickup_finish_popup">
+        <span class="popup_text_wrap">픽업이 완료되어 해당건을 종료하시겠습니까?</span>
+        <span class="popup_btn_wrap">
+            <span class="popup_btn no_btn">아니오</span>
+            <span class="popup_btn ok_btn">예</span>
+        </span>
+    </span>
+
+    <span class="popup_wrap pickup_cancle_popup">
+        <span class="popup_text_wrap">해당 픽업을 취소하시겠습니까?
+            <span class="popup_text_notice">고객과 원활한 소통없이 취소가 누적되면
+                해당 서비스 이용이 제재될 수 있습니다</span>
+        </span>
+        <span class="popup_btn_wrap">
+            <span class="popup_btn no_btn">아니오</span>
+            <span class="popup_btn ok_btn">예</span>
+        </span>
+    </span>
+
+
+</body>
+
+<script src="./js/index.js"></script>
+<script>
+    // 모바일 
+var mqPickup = window.matchMedia("(max-width: 1024px)");
+
+function openPickupSheet(){
+  $(".pickup_right").addClass("is-open");
+  $("body").addClass("no-scroll");
+}
+function closePickupSheet(){
+  $(".pickup_right").removeClass("is-open");
+  $("body").removeClass("no-scroll");
+}
+
+// 리스트 클릭 → 모바일일 때만 상세창 열림
+$(document).on("click", ".pickup_list_con", function(){
+  $(".pickup_list_con").removeClass("pickup_list_con_on");
+  $(this).addClass("pickup_list_con_on");
+
+  if(mqPickup.matches){
+    openPickupSheet();
+  }
+});
+
+// 상단 핸들바 클릭 → 닫힘
+$(document).on("click", ".pickup_mo_btn", function(){
+  closePickupSheet();
+});
+
+
+
+
+    // 픽업선택
+    $(".pickup_list_con").click(function(){
+        $(".pickup_list_con").removeClass("pickup_list_con_on");
+        $(this).addClass("pickup_list_con_on");
+    });
+
+    // 픽업취소
+    $(".pickup_btn_cancle").click(function(){
+        $(".pickup_cancle_popup").show();
+    });
+    $(".pickup_cancle_popup .no_btn").click(function(){
+        $(".pickup_cancle_popup").hide();
+    });
+    $(".pickup_cancle_popup .ok_btn").click(function(){
+        $(".pickup_cancle_popup").hide();
+        $(".pickup_btn_cancle").toggleClass("pickup_btn_on");
+    });
+
+    // 픽업준비완료
+    $(".pickup_btn_ready").click(function(){
+        $(".pickup_ready_popup").show();
+    });
+    $(".pickup_ready_popup .no_btn").click(function(){
+        $(".pickup_ready_popup").hide();
+    });
+    $(".pickup_ready_popup .ok_btn").click(function(){
+        $(".pickup_ready_popup").hide();
+        $(".pickup_btn_ready").toggleClass("pickup_btn_on");
+    });
+    
+    // 픽업완료
+    $(".pickup_btn_finish").click(function(){
+        $(".pickup_finish_popup").show();
+    });
+    $(".pickup_finish_popup .no_btn").click(function(){
+        $(".pickup_finish_popup").hide();
+    });
+    $(".pickup_finish_popup .ok_btn").click(function(){
+        $(".pickup_finish_popup").hide();
+        $(".pickup_btn_finish").toggleClass("pickup_btn_on");
+    });
+
+    $(".ordering_filter_tab_wrap").hide();
+    $(".ordering_filter_state_new").click(function(){
+        $(".ordering_filter_state").removeClass("ordering_filter_state_on");
+        $(this).addClass("ordering_filter_state_on");
+        $(".ordering_filter_tab_wrap").hide();
+        $(".ordering_filter_date_wrap").hide();
+        $(".ordering_filter_tab").removeClass("ordering_filter_tab_on");
+        $(".ordering_filter_tab_reset").addClass("ordering_filter_tab_on");
+    });
+    $(".ordering_filter_state_finish").click(function(){
+        $(".ordering_filter_state").removeClass("ordering_filter_state_on");
+        $(this).addClass("ordering_filter_state_on");
+        $(".ordering_filter_tab_wrap").show();
+    });
+
+    $(".ordering_filter_tab").click(function(){
+        // 모든 탭의 선택 효과 해제
+        $(".ordering_filter_tab").removeClass("ordering_filter_tab_on");
+        // 현재 클릭된 탭만 선택
+        $(this).addClass("ordering_filter_tab_on");
+
+        // 조건 분기
+        if($(this).hasClass("ordering_filter_tab_write")) {
+            $(".ordering_filter_date_wrap").show();   // ✅ 직접입력 클릭 → 보이기
+        } else {
+            $(".ordering_filter_date_wrap").hide();   // ✅ 다른거 클릭 → 숨기기
+        }
+    });
+</script>
+
+<!-- 달력 -->
+<script>
+    $(function () {
+  // 공통 기본 옵션
+  var options = {
+    dateFormat: "yy년 m월 d일",  // 원하는 형식
+    changeMonth: false,
+    changeYear: false
+  };
+
+  // 시작일
+  $("#datepicker1").datepicker($.extend({}, options, {
+    onClose: function (selectedDate) {
+      if (selectedDate) {
+        // 1번 선택 시 → 2번 최소 날짜 제한
+        $("#datepicker2").datepicker("option", "minDate", selectedDate);
+      }
+    }
+  }));
+
+  // 종료일
+  $("#datepicker2").datepicker($.extend({}, options, {
+    onClose: function (selectedDate) {
+      if (selectedDate) {
+        // 2번 선택 시 → 1번 최대 날짜 제한
+        $("#datepicker1").datepicker("option", "maxDate", selectedDate);
+      }
+    }
+  }));
+});
+</script>
+<script>
+$(document).on("click", ".pickup_list_sub_item_btn", function() {
+  if ($(this).hasClass("pickup_done")) {
+    // 다시 원래 상태로
+    $(this).removeClass("pickup_done").text("대기중");
+  } else {
+    // 준비완료 상태로
+    $(this).addClass("pickup_done").text("준비완료");
+  }
+});
+</script>
+
+</html>

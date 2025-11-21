@@ -1,0 +1,267 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
+<!DOCTYPE html>
+<html>
+
+	 <!-- head태그 -->
+	<%@include file="/WEB-INF/views/adminModule/head.jsp" %>
+
+<body>
+
+
+    <span class="wrap">
+               		<!-- menu(header) -->
+        <%@include file="/WEB-INF/views/adminModule/header.jsp" %>
+
+
+        <!-- section -->
+        <span class="section_wrap">
+            <span class="section_title_wrap">
+                <span class="section_title">발추관리</span> 
+                <span class="order_state_info_wrap">
+                    <span class="order_state_info order_state_info1 order_state_info_on">요청</span>
+                    <span class="order_state_info order_state_info2">취소</span>
+                    <span class="order_state_info order_state_info3">반려</span>
+                    <span class="order_state_info order_state_info4">승인</span>
+                </span>
+                <span class="section_btn_wrap">
+                    <button type="button" class="add_btn" onclick="location.href='ordering_list.html'">저장</button>
+                </span>
+            </span>
+            
+            <span class="section_info_wrap">
+                <span class="drug_info_wrap">
+                    <span class="drug_info_top">
+                        <span class="drug_info_code">ORDER NUM : ORD-000005</span>
+                        <span class="drug_info_date">발주일자 : 2025년 7월 25일 </span>
+                    </span>
+                    <span class="input_container_wrap">
+                        <span class="input_title">발주자 정보</span>
+                        <span class="input_container">
+                            <span class="input_con input_con_full input_con_read">
+                                <span class="input_con_name">회원번호 (약사)</span>
+                                <span class="input_con_sub"><input type="text" placeholder="회원번호" value="PHRAM-ORD-000003" readonly></span>
+                            </span>
+                            <span class="input_con input_con_full input_con_read">
+                                <span class="input_con_name">요청자명</span>
+                                <span class="input_con_sub"><input type="text" placeholder="요청자명" value="박영하" readonly></span>
+                            </span>
+                            <span class="input_con input_con_full input_con_read">
+                                <span class="input_con_name">약국명</span>
+                                <span class="input_con_sub"><input type="text" placeholder="약국명" value="대덕인재약국" readonly></span>
+                            </span>
+                            <span class="input_con input_con_full input_con_read">
+                                <span class="input_con_name">연락처</span>
+                                <span class="input_con_sub"><input type="text" placeholder="연락처" value="010-5445-4662" readonly></span>
+                            </span>
+                            <span class="input_con input_con_full input_con_read">
+                                <span class="input_con_name">이메일</span>
+                                <span class="input_con_sub"><input type="text" placeholder="이메일" value="gangvin_6519@naver.com" readonly></span>
+                            </span>
+                            <span class="input_con input_con_full input_con_read">
+                                <span class="input_con_name">주소</span>
+                                <span class="input_con_sub"><input type="text" placeholder="주소" value="대전광역시 중구 계룡로 846, 3-4층" readonly></span>
+                            </span>
+                        </span>                        
+                        <span class="input_text_container input_con_read">
+                            <span class="input_text_con input_con_full" style="margin-bottom: 0;">
+                                <span class="input_con_name">발주요청사항</span>
+                                <span class="input_text_sub">
+                                    <textarea placeholder="내용을 입력해주세요" readonly>재고가 떨어진지 몰라 급하게 발주합니다.
+최대한 빠르게 출고 부탁드립니다.
+                                    </textarea>
+                                </span>
+                            </span>
+                        </span>
+                    </span>
+
+                    <span class="input_container_wrap ordering_request">
+                        <span class="input_title">발주 정보<span class="auto_delivery" style="display: inline-block; float: right;  color: #da0000">자동발주 매월 15일</span></span>                        
+                        <span class="order_list_wrap">
+                            <span class="input_con_name">발주내역<span class="order_list_num">ORDER NUM : ORD-000004</span></span>                            
+                            <span class="order_list_container">
+                                <span class="order_list_container_inner">
+                                    <span class="order_list_con">
+                                        <span class="order_list_con_inner">
+                                            <span class="order_list_con_name">[202005623] 어린이타이레놀산160밀리그램 X 100</span>
+                                            <span class="order_list_con_sub"><span class="unit_price">(단가:개당 500원 X 100 = 50,000원)</span> 100,000원</span>
+                                        </span>
+                                        <span class="storage_stock_wrap">
+                                            <span class="storage_stock">보유수량 : 355</span>
+                                            <span class="storage_stock_state">출고가능</span>
+                                        </span>
+                                    </span>
+                                    <span class="order_list_con">
+                                        <span class="order_list_con_inner">
+                                            <span class="order_list_con_name">[202106092] 타이레놀정500밀리그람 X 100</span>
+                                            <span class="order_list_con_sub"><span class="unit_price">(단가:개당 500원 X 100 = 50,000원)</span> 100,000원</span>
+                                        </span>
+                                        <span class="storage_stock_wrap storage_stock_empty">
+                                            <span class="storage_stock">보유수량 : 95</span>
+                                            <span class="storage_stock_state">재고부족</span>
+                                        </span>
+                                    </span>
+                                    <span class="order_list_con">
+                                        <span class="order_list_con_inner">
+                                            <span class="order_list_con_name">[202106954] 타이레놀콜드-에스정 X 100</span>
+                                            <span class="order_list_con_sub"><span class="unit_price">(단가:개당 500원 X 100 = 50,000원)</span> 100,000원</span>
+                                        </span>
+                                        <span class="storage_stock_wrap">
+                                            <span class="storage_stock">보유수량 : 250</span>
+                                            <span class="storage_stock_state">출고가능</span>
+                                        </span>
+                                    </span>
+                                    <span class="order_list_con">
+                                        <span class="order_list_con_inner">
+                                            <span class="order_list_con_name">[202200407] 타이레놀8시간이알서방정 X 100</span>
+                                            <span class="order_list_con_sub"><span class="unit_price">(단가:개당 500원 X 100 = 50,000원)</span> 100,000원</span>
+                                        </span>
+                                        <span class="storage_stock_wrap">
+                                            <span class="storage_stock">보유수량 : 750</span>
+                                            <span class="storage_stock_state">출고가능</span>
+                                        </span>
+                                    </span>
+                                    <span class="order_list_con">
+                                        <span class="order_list_con_inner">
+                                            <span class="order_list_con_name">[202200525] 어린이타이레놀현탁액 X 100</span>
+                                            <span class="order_list_con_sub"><span class="unit_price">(단가:개당 500원 X 100 = 50,000원)</span> 100,000원</span>
+                                        </span>
+                                        <span class="storage_stock_wrap">
+                                            <span class="storage_stock">보유수량 : 855</span>
+                                            <span class="storage_stock_state">출고가능</span>
+                                        </span>
+                                    </span>
+                                    <span class="order_list_con">
+                                        <span class="order_list_con_inner">
+                                            <span class="order_list_con_name">[202200658] 우먼스타이레놀정 X 100</span>
+                                            <span class="order_list_con_sub"><span class="unit_price">(단가:개당 500원 X 100 = 50,000원)</span> 100,000원</span>
+                                        </span>
+                                        <span class="storage_stock_wrap">
+                                            <span class="storage_stock">보유수량 : 436</span>
+                                            <span class="storage_stock_state">출고가능</span>
+                                        </span>
+                                    </span>
+                                    <span class="order_list_con">
+                                        <span class="order_list_con_inner">
+                                            <span class="order_list_con_name">[202201300] 타이레놀산500밀리그램 X 100</span>
+                                            <span class="order_list_con_sub"><span class="unit_price">(단가:개당 500원 X 100 = 50,000원)</span> 100,000원</span>
+                                        </span>
+                                        <span class="storage_stock_wrap">
+                                            <span class="storage_stock">보유수량 : 124</span>
+                                            <span class="storage_stock_state">출고가능</span>
+                                        </span>
+                                    </span>                                    
+                                </span>
+                                <span class="order_list_con order_list_total">
+                                    <span class="order_list_con_name">총 수량</span>
+                                    <span class="order_list_con_sub">700개</span>
+                                </span>
+                                <span class="order_list_con order_list_total_price">
+                                    <span class="order_list_con_name">포인트사용</span>
+                                    <span class="order_list_con_sub">100,000원</span>
+                                </span>
+                                <span class="order_list_con order_list_total_price">
+                                    <span class="order_list_con_name">총 결제금액</span>
+                                    <span class="order_list_con_sub">500,000원</span>
+                                </span>
+                                <span class="order_list_con order_list_profit">
+                                    <span class="order_list_con_name">영업이익(판매가 - 단가)</span>
+                                    <span class="order_list_con_sub">200,000원</span>
+                                </span>
+                                <span class="order_list_con order_list_total order_list_profit">
+                                    <span class="order_list_con_name">미수금 금액</span>
+                                    <span class="order_list_con_sub">100,000원</span>
+                                </span>
+                            </span>                            
+                        </span>
+                        <span class="input_container">       
+                            <span class="input_con input_con_full input_con_read">
+                                <span class="input_con_name">결제방식</span>
+                                <span class="input_con_sub"><input type="text" placeholder="결제방식" value="카카오페이" readonly></span>
+                            </span>       
+                            <span class="input_con input_con_full input_con_read">
+                                <span class="input_con_name">취소사유</span>
+                                <span class="input_con_sub"><input type="text" placeholder="취소사유" value="발주 정보 오류 (수량/약품명/거래처)" readonly></span>                                                                
+                                <span class="input_con_memo">수량을 잘못 기입하였습니다.
+                                    다시 발주 요청하겠습니다.</span>
+                            </span>                 
+                        </span>
+                    </span>
+                    <span class="input_container_wrap ordering_check">
+                        <span class="input_title">처리 정보</span>
+                        <span class="input_container">       
+                            <span class="input_con input_con_full">
+                                <span class="input_con_name">처리상태<span>반려처리일 : 2025년 7월 26일</span></span>
+                                <span class="input_con_tab_wrap">
+                                    <span class="input_con_tab ordering_cancle">반려</span>
+                                    <span class="input_con_tab ordering_approval">승인</span>
+                                </span>
+                                <span class="input_text_sub ordering_cancle_sub">
+                                    <textarea placeholder="반려 내용을 입력해주세요.">우먼스타이레놀정의 현재 재고수량이 50개만 보유중이라 재고 부족으로 요청하신 발주 내용을 반려합니다.
+해당 약품의 수량을 수정하여 다시 신청해주시거나 빠른시일내개 재고준비가 완료되면 알려드리겠습니다.
+번거롭게해드려 죄송합니다.</textarea>
+                                </span>
+                                <span class="return_btn ordering_return_btn">처리</span>
+                            </span>               
+                        </span>
+                    </span>
+                </span>
+            </span>
+        </span>
+    </span>
+    
+    <!-- 승인/반료에 대한 팝업 -->
+    <span class="text_popup text_popup_cancle">
+        <span class="text_popup_sub">발주 반려를 처리하시겠습니까?</span>
+        <span class="text_popup_btn_wrap">
+            <span class="text_popup_btn text_popup_btn_cancle">취소</span>
+            <span class="text_popup_btn text_popup_btn_result">확인</span>
+        </span>
+    </span>
+    
+    <span class="text_popup text_popup_check">
+        <span class="text_popup_sub">발주 승인을 처리하시겠습니까?</span>
+        <span class="text_popup_btn_wrap">
+            <span class="text_popup_btn text_popup_btn_cancle">취소</span>
+            <span class="text_popup_btn text_popup_btn_result">확인</span>
+        </span>
+    </span>
+    
+    <span class="text_popup text_popup_result">
+        <span class="text_popup_sub">발주 승인이 완료되었습니다.
+            출고를 준비해주세요!</span>
+        <span class="text_popup_btn_wrap">
+            <span class="text_popup_btn text_popup_btn_full text_popup_btn_result">확인</span>
+        </span>
+    </span>
+
+</body>
+<script>
+    $(".ordering_cancle").click(function(){
+        $(".input_con_tab").removeClass("input_con_tab_on");
+        $(this).addClass("input_con_tab_on");
+        $(".ordering_cancle_sub").show();
+    });
+    $(".ordering_approval").click(function(){
+        $(".input_con_tab").removeClass("input_con_tab_on");
+        $(this).addClass("input_con_tab_on");
+        $(".ordering_cancle_sub").hide();
+    });
+
+
+    // 옵션 목록 열기/닫기
+    $(".input_con_select").click(function() {
+        $(".input_con_option_wrap").slideToggle();
+    });
+
+    // 옵션 클릭 시 텍스트 반영 + 목록 닫기
+    $(".input_con_option").click(function() {
+        var selectedText = $(this).text(); // 클릭한 옵션의 텍스트
+        $(".input_con_select").text(selectedText); // 선택된 텍스트로 변경
+        $(".input_con_option_wrap").slideUp(); // 옵션 목록 닫기
+    });
+
+</script>
+
+
+</html>

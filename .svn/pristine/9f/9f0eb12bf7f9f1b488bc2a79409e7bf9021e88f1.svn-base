@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.or.ddit.admin.adminStorage.mapper.IAdminMedicineMapper">
+	<sql id="searchCondition">
+		<if test='pagination.searchType == "약품명"  and pagination.searchWord != null and pagination.searchWord.trim().length > 0'>
+			AND prduct_nm LIKE '%'||#{pagination.searchWord}||'%'
+		</if>
+		<if test='pagination.searchType == "약품번호"  and pagination.searchWord != null and pagination.searchWord.trim().length > 0'>
+			AND i.prduct_no LIKE '%'||#{pagination.searchWord}||'%'
+		</if>
+	</sql>
+	
+	<select id="getMedicineCount" parameterType="kr.or.ddit.vo.InvntryVO" resultType="int">
+		/* kr.or.ddit.admin.adminStorage.mapper.IAdminMedicineMapper.getMedicineCount */
+		SELECT COUNT(DISTINCT i.prduct_no)
+		FROM invntry i
+		left join prduct p on (i.prduct_no = p.prduct_no) 
+		WHERE sector_sn = #{sectorSn}
+		<include refid="searchCondition" />
+	</select>
+	
+	<select id="getMedicineList" parameterType="kr.or.ddit.vo.PaginationInfoVO" resultType="kr.or.ddit.vo.StorageMdcinVO">
+	/* kr.or.ddit.admin.adminStorage.mapper.IAdminMedicineMapper.getMedicineList */
+		SELECT b.*
+		FROM	(SELECT a.*, ROW_NUMBER() OVER(ORDER BY a.prduct_no) rnum
+				FROM	(SELECT
+							i.prduct_no
+							, mdcin_sn
+							, prduct_nm
+							, SUM(invntry_qy) AS total_qy
+						FROM invntry i
+						LEFT JOIN mdcin m on ( m.prduct_no = i.prduct_no )
+						LEFT JOIN prduct p on ( p.prduct_no = i.prduct_no )
+						WHERE i.sector_sn = #{sectorSn}
+						<include refid="searchCondition" />
+						GROUP BY i.prduct_no, mdcin_sn, prduct_nm
+						) a ) b
+		WHERE rnum &gt;= #{pagination.startRow}
+		AND rnum &lt;= #{pagination.endRow}
+	</select>
+	
+	<select id="getWrhousngMdcinList" parameterType="String" resultType="kr.or.ddit.vo.WrhousngVO">
+	/* kr.or.ddit.admin.adminStorage.mapper.IAdminMedicineMapper.getWrhousNgMdcinList */
+		SELECT b.*
+		FROM	(SELECT a.*, ROW_NUMBER() OVER(ORDER BY a.prduct_nm) rnum
+				FROM	(SELECT
+							wrhousng_no
+							, w.prduct_no
+							, prduct_nm
+						FROM wrhousng w
+						LEFT JOIN prduct p ON (w.prduct_no = p.prduct_no)
+						WHERE prduct_nm LIKE '%'||#{prductNm}||'%') a ) b
+		WHERE rnum &gt;= 1 AND rnum &lt;= 10
+	</select>
+	
+	<insert id="addInvntry" parameterType="kr.or.ddit.vo.InvntryVO">
+		/* kr.or.ddit.admin.adminStorage.mapper.IAdminMedicineMapper.addInvntry */
+		<selectKey resultType="int" keyProperty="lotNo" order="BEFORE">
+		    SELECT seq_invntry.NEXTVAL FROM DUAL
+		</selectKey>
+		INSERT INTO invntry (
+		    lot_no
+		    <if test="wrhousngNo != null and wrhousngNo > 0">, wrhousng_no</if>
+		    <if test="invntryUseTmlmtDe != null and invntryUseTmlmtDe.trim().length() > 0">, invntry_use_tmlmt_de</if>
+		    <if test="invntryQy != null and invntryQy > 0">, invntry_qy</if>
+		    <if test="prductNo != null and prductNo.trim().length() > 0">, prduct_no</if>
+		    <if test="sectorSn != null and sectorSn > 0">, sector_sn</if>
+		) VALUES (
+		    #{lotNo}
+		    <if test="wrhousngNo != null and wrhousngNo > 0">, #{wrhousngNo}</if>
+		    <if test="invntryUseTmlmtDe != null and invntryUseTmlmtDe.trim().length() > 0">, #{invntryUseTmlmtDe}</if>
+		    <if test="invntryQy != null and invntryQy > 0">, #{invntryQy}</if>
+		    <if test="prductNo != null and prductNo.trim().length() > 0">, #{prductNo}</if>
+		    <if test="sectorSn != null and sectorSn > 0">, #{sectorSn}</if>
+		)
+	</insert>
+	
+	<select id="getWrhousngVOList" parameterType="Map" resultType="kr.or.ddit.vo.WrhousngVO">
+		/* kr.or.ddit.admin.adminStorage.mapper.IAdminMedicineMapper.getWrhousngVOList */
+		SELECT
+			wrhousng_no
+			, wrhousng_dt
+		FROM wrhousng
+		WHERE prduct_no = #{prductNo}
+		ORDER BY wrhousng_no DESC
+	</select>
+	
+	<select id="getInvntryList" parameterType="Map" resultType="kr.or.ddit.vo.InvntryVO">
+		/* kr.or.ddit.admin.adminStorage.mapper.IAdminMedicineMapper.getInvntryList */
+		SELECT
+			lot_no
+			, w.wrhousng_no
+			, w.wrhousng_dt
+			, invntry_use_tmlmt_de
+			, invntry_qy
+		FROM invntry i
+		INNER JOIN wrhousng w ON (i.wrhousng_no = w.wrhousng_no)
+		WHERE sector_sn = #{sectorSn}
+		AND i.prduct_no = #{prductNo}
+		ORDER BY invntry_use_tmlmt_de
+	</select>
+	
+	<delete id="delInvntry" parameterType="kr.or.ddit.vo.InvntryVO">
+		/* kr.or.ddit.admin.adminStorage.mapper.IAdminMedicineMapper.delInvntry */
+		DELETE FROM invntry
+		WHERE lot_no = #{lotNo}
+		AND wrhousng_no = #{wrhousngNo}
+	</delete>
+
+	<update id="updInvntry" parameterType="kr.or.ddit.vo.InvntryVO">
+		/* kr.or.ddit.admin.adminStorage.mapper.IAdminMedicineMapper.updInvntry */
+		UPDATE
+		    invntry
+		SET
+		<trim prefixOverrides=",">
+		    <if test="invntryUseTmlmtDe != null and invntryUseTmlmtDe.trim().length() > 0">, invntry_use_tmlmt_de = #{invntryUseTmlmtDe}</if>
+		    <if test="invntryQy != null and invntryQy > 0">, invntry_qy = #{invntryQy}</if>
+		    <if test="prductNo != null and prductNo.trim().length() > 0">, prduct_no = #{prductNo}</if>
+		    <if test="sectorSn != null and sectorSn > 0">, sector_sn = #{sectorSn}</if>
+		</trim>
+		WHERE lot_no = #{lotNo}
+		AND wrhousng_no = #{wrhousngNo}
+	</update>
+</mapper>

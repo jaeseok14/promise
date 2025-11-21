@@ -1,0 +1,103 @@
+function renderWrhousList(wrhousList) {
+    const storagePopupTabWrap = $(".storage_popup_tab_wrap");
+    storagePopupTabWrap.empty(); // 기존 내용 초기화
+    let html = '';
+    if (wrhousList && Array.isArray(wrhousList) && wrhousList.length > 0) {
+        let wrhousNo = wrhousList[0].wrhousNo; // 첫번째 창고번호
+        wrhousList.forEach((wrhous, index) => {
+            html += `
+            <span class="storage_popup_tab ${index == 0 ? 'storage_popup_tab_on' : ''}" data-wrhous-no="${wrhous.wrhousNo}">
+                <span class="storage_popup_name">${wrhous.wrhousNm}</span>
+                <span class="storage_popup_addr">${wrhous.wrhousBassAdres}</span>
+            </span>
+        `;
+        });
+        storagePopupTabWrap.html(html);
+        return wrhousNo;
+    } else {
+        html = `
+            <span class="storage_popup_tab storage_popup_tab_on">
+                <span class="storage_popup_name">창고 없음</span>
+                <span class="storage_popup_addr">재고 보유 창고가 존재하지 않습니다.</span>
+            </span>
+        `;
+        storagePopupTabWrap.html(html);
+        return null;
+    }
+}
+function renderInvntryList(invntryList) {
+    const deliveryCheckTbody = $("#delivery_check_tbody");
+    deliveryCheckTbody.empty(); // 기존 내용 초기화
+    let html = '';
+    if (invntryList && Array.isArray(invntryList) && invntryList.length > 0) {
+        invntryList.forEach(invntry => {
+            const useTmlmtDeFormatted = invntry.invntryUseTmlmtDe ? invntry.invntryUseTmlmtDe.substring(0, 4) + "-" + invntry.invntryUseTmlmtDe.substring(4, 6) + "-" + invntry.invntryUseTmlmtDe.substring(6, 8) : "";
+            html += `
+                <tr>
+                    <td class="td_name">${invntry.lotNo} / ${useTmlmtDeFormatted}</td>
+                    <td class="td_qty">${invntry.invntryQy}</td>
+                    <td class="td_qty"><input type="text" placeholder="수량기입" value="" class="td_choosed_qy"></td>
+                    <td class="td_btn">
+                        <button type="button " data-lot-no="${invntry.lotNo}" data-wrhousng-no="${invntry.wrhousngNo}">
+                            <img src="${contextPath}/resources/admin/img/icon/delivery.svg" alt="출고선택">
+                        </button>
+                    </td>
+                </tr>
+            `;
+        });
+    } else {
+        html = `
+            <tr>
+                <td colspan="4" class="td_name">재고가 존재하지 않습니다.</td>
+            </tr>
+        `;
+    }
+    deliveryCheckTbody.html(html);
+}
+function renderAllocatedInvntryList(dataList) {
+    // dataList: [
+    //     {
+    //         wrhousNo,
+    //         wrhousNm,
+    //         lotNo,
+    //         invntryUseTmlmtDe,
+    //         invntryQy,
+    //         allocQy
+    //     }
+    // ]
+    const storagePopupSelectWrap = $("#storage_popup_select_wrap");
+    storagePopupSelectWrap.empty();
+    let html = '';
+    if (dataList && Array.isArray(dataList) && dataList.length > 0) {
+        dataList.forEach(invntryVO => {
+            html += `
+                <span class="storage_popup_select">
+                    <input type="hidden" class="storage_popup_select_lot_no" value="${invntryVO.lotNo}" />
+                    <input type="hidden" class="storage_popup_select_choosed_qy" value="${invntryVO.allocQy}" />
+                    <span class="storage_popup_select_sub">${invntryVO.wrhousNm} / ${invntryVO.lotNo} / ${invntryVO.allocQy}개</span>
+                    <span class="storage_popup_select_delete">
+                        <span>
+                            <img src="${contextPath}/resources/admin/img/icon/cancle_w.svg" alt="취소">
+                        </span>
+                    </span>
+                </span>
+            `;
+            storagePopupSelectWrap.html(html);
+        });
+    }
+}
+function clearPopupData() {
+    // 창고 탭 초기화
+    $(".storage_popup_title").text("");
+    $("#storage_popup_prduct_no").val("");
+    $("#storage_popup_remain_qty").val("");
+    $("#storage_popup_tab_wrap").html("");
+    const tbodyHtml = `
+            <tr>
+                <td colspan="4" class="td_name">재고가 존재하지 않습니다.</td>
+            </tr>
+        `;
+    $("#delivery_check_tbody").html(tbodyHtml);
+    $("#storage_popup_select_wrap").html("");
+}
+

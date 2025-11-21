@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.or.ddit.pharmacist.pharmHomeChart.mapper.IPharmHomeChartMapper">
+
+	<select id="selectOrderChart" parameterType="int" resultType="kr.or.ddit.vo.PharmOrderChartVO">
+	
+		SELECT /*kr.or.ddit.pharmacist.pharmHomeChart.mapper.IPharmHomeChartMapper.selectOrderChart*/
+			   TO_CHAR(bo.BCNC_ORDER_DT, 'YYYY') AS year
+			  ,TO_CHAR(bo.BCNC_ORDER_DT, 'MM') AS month
+			  ,COUNT(DISTINCT bo.BCNC_ORDER_NO) AS count
+			  ,SUM(PRDLST_SLE_PC * BCNC_ORDER_QY) AS pay
+  		  FROM BCNC bc
+ 		 INNER JOIN BCNC_ORDER bo ON(bc.BCNC_NO = bo.BCNC_NO)
+ 		 INNER JOIN BCNC_ORDER_DETAIL bod ON(bo.BCNC_ORDER_NO = bod.BCNC_ORDER_NO)
+ 		 WHERE bc.USER_NO = #{userNo}
+ 		 GROUP BY TO_CHAR(bo.BCNC_ORDER_DT, 'YYYY'), TO_CHAR(bo.BCNC_ORDER_DT, 'MM')
+		 ORDER BY month
+	
+	</select>
+
+	<select id="selectSetleData" parameterType="int" resultType="kr.or.ddit.vo.PharmOrderChartVO">
+		SELECT /*kr.or.ddit.pharmacist.pharmHomeChart.mapper.IPharmHomeChartMapper.selectSetleData*/
+			   COUNT(bs.BCNC_SETLE_NO) AS payresultcnt
+			 , bo.SETLE_STTUS AS payresultstr
+  		  FROM BCNC_SETLE bs
+ 		 INNER JOIN BCNC bc ON(bs.BCNC_NO = bc.BCNC_NO)
+ 		 INNER JOIN BCNC_ORDER bo ON(bs.BCNC_ORDER_NO = bo.BCNC_ORDER_NO) 
+ 		 WHERE bc.BCNC_NO = (SELECT BCNC_NO
+                       		   FROM BCNC
+                      		  WHERE USER_NO = 274)
+   		   AND bo.BCNC_ORDER_STTUS = '승인'
+ 		 GROUP BY bo.SETLE_STTUS
+	</select>
+
+</mapper>

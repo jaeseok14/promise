@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.or.ddit.user.userPickup.mapper.PickupMapper">
+
+  <!-- VO 전체 매핑(+ items 컬렉션) -->
+  <resultMap id="pickupMap" type="kr.or.ddit.vo.PickupVO">
+    <id     property="pickupNo"    column="pickup_no"/>
+    <result property="userNo"      column="user_no"/>
+    <result property="bcncNo"      column="bcnc_no"/>
+
+    <result property="pickupSttus" column="pickup_sttus"/>
+    <result property="pickupTime"  column="pickup_time"/>
+
+    <result property="bcncNm"      column="bcnc_nm"/>
+    <result property="bcncAdres"   column="bcnc_adres"/>
+    <result property="bcncTelno"   column="bcnc_telno"/>
+
+    <collection property="items" ofType="kr.or.ddit.vo.PickupVO$Item">
+      <result property="prductNo" column="prduct_no"/>
+      <result property="prductNm" column="prduct_nm"/>
+      <result property="pickupQy" column="pickup_qy"/>
+    </collection>
+  </resultMap>
+
+  <insert id="insertPickup" parameterType="map">
+    <selectKey keyProperty="pickupNo" resultType="int" order="BEFORE">
+      SELECT SEQ_PICKUP.NEXTVAL FROM DUAL
+    </selectKey>
+    INSERT INTO PICKUP (PICKUP_NO, USER_NO, BCNC_NO, PICKUP_TIME)
+    VALUES (
+      #{pickupNo},
+      #{userNo},
+      #{bcncNo},
+      TO_DATE(#{pickupTime, jdbcType=VARCHAR}, 'YYYY-MM-DD HH24:MI')
+    )
+  </insert>
+
+  <insert id="insertPickupItem" parameterType="map">
+    INSERT INTO PICKUP_ITEM (
+      PICKUP_ITEM_NO, PRDUCT_NO, PICKUP_NO, PICKUP_QY
+    ) VALUES (
+      SEQ_PICKUP_ITEM.NEXTVAL,
+      #{prductNo},
+      #{pickupNo},
+      #{pickupQy}
+    )
+  </insert>
+
+	<select id="selectPickupList" resultMap="pickupMap">
+	  SELECT
+	    a.pickup_no,
+	    a.user_no,
+	    a.bcnc_no,
+	    a.pickup_sttus,
+	    a.pickup_time,     
+	    b.bcnc_nm,
+	    b.bcnc_adres,
+	    b.bcnc_telno,
+	    d.prduct_no,
+	    d.prduct_nm,
+	    c.pickup_qy
+	  FROM pickup a
+	  JOIN bcnc b        ON b.bcnc_no  = a.bcnc_no
+	  JOIN pickup_item c ON c.pickup_no = a.pickup_no
+	  JOIN prduct d      ON d.prduct_no = c.prduct_no
+	  WHERE a.user_no = #{userNo}
+	  ORDER BY a.pickup_reqst_dt DESC, a.pickup_no DESC, d.prduct_nm
+	</select>
+
+	<update id="updatePickupSttus" parameterType="map">
+		update PICKUP
+		set pickup_sttus='픽업취소'
+		where pickup_no=#{pickupNo}
+	</update>
+
+	<insert id="insertCancel" parameterType="map">	
+		INSERT INTO PICKUP_CANCL_DTLS
+		(
+		  	USER_NO, PICKUP_NO, PICKUP_CANCL_RESN
+		)
+		VALUES(
+		    #{userNo},#{pickupNo},#{reason}
+		)
+	</insert>
+
+</mapper>

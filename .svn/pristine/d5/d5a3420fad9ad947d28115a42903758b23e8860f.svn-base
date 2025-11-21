@@ -1,0 +1,19 @@
+package kr.or.ddit.vo;
+
+import lombok.Getter;
+import lombok.Setter;
+import lombok.ToString;
+
+@Getter
+@Setter
+@ToString
+public class AttachfileVO {
+	
+	private int groupNo;
+	private int fileNo;
+	private String fileName;
+	private long fileSize;
+	private String fileFancysize;
+	private String fileMime;
+	private String fileSavepath;
+}

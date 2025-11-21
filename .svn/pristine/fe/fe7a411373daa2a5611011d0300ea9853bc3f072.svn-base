@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper	namespace="kr.or.ddit.admin.adminOrdering.mapper.IAdminOrderingMapper">
+	<!-- <resultMap type="kr.or.ddit.vo.BcncOrderVO" id="baseBcncOrderMap"> -->
+
+	<!-- </resultMap> -->
+	<resultMap type="kr.or.ddit.vo.BcncOrderVO" id="bcncOrderMap">
+		<id property="bcncOrderNo" column="BCNC_ORDER_NO"/>
+		<result property="bcncOrderDt" column="BCNC_ORDER_DT"/>
+		<result property="bcncOrderSttus" column="BCNC_ORDER_STTUS"/>
+		<result property="bcncOrderRequstCn" column="BCNC_ORDER_REQUST_CN"/>
+		<result property="setleTotamt" column="SETLE_TOTAMT"/>
+		<result property="setleSttus" column="SETLE_STTUS"/>
+		<result property="bcncNo" column="BCNC_NO"/>
+		<result property="atmcOrderNo" column="ATMC_ORDER_NO"/>
+		<association property="bcncVO" javaType="kr.or.ddit.vo.BcncVO">
+			<result property="bcncNm" column="BCNC_NM"/>
+			<result property="bcncParmacstNm" column="BCNC_PARMACST_NM"/>
+		</association>
+		<association property="bcncSetleVO" javaType="kr.or.ddit.vo.BcncSetleVO">
+			<id property="bcncSetleNo" column="BCNC_SETLE_NO"/>		
+		</association>
+	</resultMap>
+
+	<select id="getTotalCount" parameterType="Map" resultType="int">
+		SELECT /* kr.or.ddit.admin.adminOrdering.mapper.IAdminOrderingMapper.getTotalCount */
+			COUNT(bo.bcnc_order_no)
+		FROM bcnc_order bo
+		INNER JOIN bcnc b on(b.bcnc_no = bo.bcnc_no)
+		WHERE 1=1
+		<if test='tabName != "전체"'>AND bcnc_order_sttus = #{tabName}</if>
+		<if test='searchType == "발주번호"  and searchWord != null and searchWord != 0'>
+			AND o.bcnc_order_no LIKE '%'||#{searchWord}||'%'</if>
+		<if test='searchType == "거래처명"  and searchWord != null and searchWord != ""'>
+			AND b.bcncNm LIKE '%'||#{searchWord}||'%'</if>
+	</select>
+
+	<select id="getBcncOrderList"
+		parameterType="kr.or.ddit.vo.PaginationInfoVO"
+		resultMap="bcncOrderMap">
+		<include refid="CommonMapper.pagingHeader" />
+		SELECT /* kr.or.ddit.admin.adminOrdering.mapper.IAdminOrderingMapper.getBcncOrderList */
+			bo.bcnc_order_no
+			, bcnc_order_dt
+			, bcnc_order_sttus
+			, bo.bcnc_no
+			, bcnc_nm
+			, bcnc_parmacst_nm
+			, bcnc_setle_no
+		FROM bcnc_order bo
+		LEFT JOIN bcnc b ON (bo.bcnc_no = b.bcnc_no)
+		LEFT JOIN bcnc_setle bs ON (bo.bcnc_order_no = bs.bcnc_order_no)
+		WHERE 1=1
+		<if test='tabName != "전체"'>AND bcnc_order_sttus = #{tabName}</if>
+		<if test='searchType == "발주번호"  and searchWord != null and searchWord != 0'>
+			AND bo.bcnc_order_no LIKE '%'||#{searchWord}||'%'</if>
+		<if test='searchType == "거래처명"  and searchWord != null and searchWord != ""'>
+			AND b.bcncNm LIKE '%'||#{searchWord}||'%'</if>
+		ORDER BY bcnc_order_dt
+		<include refid="CommonMapper.pagingFooter" />
+	</select>
+	<select id="getBcncOrderDetailList" parameterType="int"
+		resultType="kr.or.ddit.vo.BcncOrderDetailVO">
+		SELECT /* kr.or.ddit.admin.adminOrdering.mapper.IAdminOrderingMapper.getBcncOrderDetailList */
+			bcnc_order_qy
+			, prdlst_sle_pc
+			, bod.prduct_no
+			, prduct_nm
+		FROM bcnc_order_detail bod
+		INNER JOIN prduct p ON (p.prduct_no = bod.prduct_no)
+		WHERE bcnc_order_no = #{bcncOrderNo}
+	</select>
+	<select id="getBcncSetleDetailList" parameterType="int"
+		resultType="kr.or.ddit.vo.BcncSetleDetailVO">
+		SELECT /* kr.or.ddit.admin.adminOrdering.mapper.IAdminOrderingMapper.getBcncSetleDetailList */
+			bcnc_setle_mthd
+			, setle_pc
+		FROM bcnc_setle_detail bsd
+		INNER JOIN bcnc_setle bs on (bs.bcnc_setle_no = bsd.bcnc_setle_no)
+		WHERE bcnc_order_no = #{bcncOrderNo}
+		ORDER BY bcnc_setle_mthd DESC
+	</select>
+</mapper>

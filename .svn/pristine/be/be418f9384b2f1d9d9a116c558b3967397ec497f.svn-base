@@ -1,0 +1,140 @@
+package kr.or.ddit.admin.adminDelivery.service;
+
+import java.sql.Date;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
+
+import kr.or.ddit.admin.adminDelivery.mapper.IAdminDeliveryMapper;
+import kr.or.ddit.exception.NoDataFoundException;
+import kr.or.ddit.util.ParamMap;
+import kr.or.ddit.vo.BcncOrderDetailVO;
+import kr.or.ddit.vo.DlivyVO;
+import kr.or.ddit.vo.PaginationInfoVO;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+@Service
+@Transactional(rollbackFor = Exception.class)
+public class AdminDeliveryServiceImpl implements IAdminDeliveryService {
+	
+	@Autowired
+	private IAdminDeliveryMapper iAdminDeliveryMapper;
+	
+	@Override
+	public List<DlivyVO> getDlivyList(ParamMap param) {
+		String noDataExMsg = "조회 조건에 해당하는 발주 요청건이 존재하지 않습니다.";
+		String patialConExMsg = "조회 중 일부 목록에 데이터 누락이 존재합니다.";
+		// 파라미터 조회
+		PaginationInfoVO<DlivyVO> pagingVO = new PaginationInfoVO<>();
+		String searchWord = param.getString("searchWord");
+		String searchType = param.getString("searchType");
+		String startDeStr = param.getString("startDe");
+		String endDeStr = param.getString("endDe");
+
+		// String -> sql.Date 변환
+		LocalDate localStartDate = LocalDate.parse(startDeStr, DateTimeFormatter.ofPattern("yyyy-MM-dd"));
+		LocalDate localEndDate = LocalDate.parse(endDeStr, DateTimeFormatter.ofPattern("yyyy-MM-dd"));
+		LocalDate localEndDatePlusOneDay = localEndDate.plusDays(1);
+		Date startDe = Date.valueOf(localStartDate);
+		Date endDePlusOneDay = Date.valueOf(localEndDatePlusOneDay);
+		param.put("startDe", startDe);
+		param.put("endDePlusOneDay", endDePlusOneDay);
+
+		// 검색 조건에 따른 데이터 개수 조회
+		int totalRecord = 0;
+		if (!StringUtils.hasText(searchWord)) {
+			totalRecord = iAdminDeliveryMapper.getTotalCount(param);
+		} else if ("출고번호".equals(searchType)) {
+			totalRecord = iAdminDeliveryMapper.getTotalCountSearchByDlivyNo(param);
+		} else if ("거래처명".equals(searchType)) {
+			totalRecord = iAdminDeliveryMapper.getTotalCountSearchByBcncNm(param);
+		} else if ("대표자명".equals(searchType)) {
+			totalRecord = iAdminDeliveryMapper.getTotalCountSearchByBcncParmacstNm(param);
+		} else if ("배송주소".equals(searchType)) {
+			totalRecord = iAdminDeliveryMapper.getTotalCountSearchByBcncAdres(param);
+		} 
+		if (totalRecord == 0) {
+			throw new NoDataFoundException(noDataExMsg);
+		}
+		pagingVO.setCurrentPage(param.getInteger("page"));
+		pagingVO.setTotalRecord(totalRecord);
+		// 로직 처리
+		// 예외 처리
+		param.put("pagination", pagingVO);
+		List<DlivyVO> dataList = new ArrayList<>();
+		if (!StringUtils.hasText(searchWord)) {
+			dataList = iAdminDeliveryMapper.getDlivyList(param);
+		} else if ("출고번호".equals(searchType)) {
+			dataList = iAdminDeliveryMapper.getDlivyListSearchByDlivyNo(param);
+		} else if ("거래처명".equals(searchType)) {
+			dataList = iAdminDeliveryMapper.getDlivyListSearchByBcncNm(param);
+		} else if ("대표자명".equals(searchType)) {
+			dataList = iAdminDeliveryMapper.getDlivyListSearchByBcncParmacstNm(param);
+		} else if ("배송주소".equals(searchType)) {
+			dataList = iAdminDeliveryMapper.getDlivyListSearchByBcncAdres(param);
+		}
+		if (dataList == null || dataList.size() == 0) {
+			throw new NoDataFoundException(noDataExMsg);
+		}
+		String pagingHtml = pagingVO.getPagingHTML();
+		param.put("pagingHtml", pagingHtml);
+//	param.put("pagingVO", pagingVO);
+		// 결과 반환
+		return dataList;
+	}
+
+	@Override
+	public Map<String, Object> getDlivyTabCount(Map<String, Object> param) {
+		ParamMap count = ParamMap.init();
+		String searchType = param.get("stype").toString();
+		String searchWord = param.get("sword").toString();
+		String startDeStr = param.get("startDe").toString();
+		String endDeStr = param.get("endDe").toString();
+		
+		// String -> sql.Date 변환
+		LocalDate localStartDate =LocalDate.parse(startDeStr, DateTimeFormatter.ofPattern("yyyy-MM-dd")); 
+		LocalDate localEndDate =LocalDate.parse(endDeStr, DateTimeFormatter.ofPattern("yyyy-MM-dd")); 
+		LocalDate localEndDatePlusOneDay = localEndDate.plusDays(1);
+		Date startDe = Date.valueOf(localStartDate);
+		Date endDePlusOneDay = Date.valueOf(localEndDatePlusOneDay);
+		param.put("startDe", startDe);
+		param.put("endDePlusOneDay", endDePlusOneDay);
+
+		param.put("searchWord", searchWord);
+		
+		if(!StringUtils.hasText(searchWord)) {
+			count = iAdminDeliveryMapper.getDlivyCounts(param);
+		} else if("출고번호".equals(searchType)) {
+			count = iAdminDeliveryMapper.getDlivyCountsSearchByDlivyNo(param);
+		} else if("거래처명".equals(searchType)) {
+			count = iAdminDeliveryMapper.getDlivyCountsSearchByBcncNm(param);
+		} else if("대표자명".equals(searchType)) {
+			count = iAdminDeliveryMapper.getDlivyCountsSearchByBcncParmacstNm(param);
+		} else if("배송주소".equals(searchType)) {
+			count = iAdminDeliveryMapper.getDlivyCountsSearchByBcncAdres(param);
+		} 
+		
+		return count;
+	}
+
+	@Override
+	public ParamMap getDlivyVO(int dlivyNo) {
+		ParamMap param = ParamMap.init();
+		DlivyVO dlivyVO = iAdminDeliveryMapper.getDlivyVO(dlivyNo);
+		param.put("dlivyVO", dlivyVO);
+		int bcncOrderNo = dlivyVO.getDlivyRequstNo();
+		List<BcncOrderDetailVO> bcncOrderDetailList = iAdminDeliveryMapper.getBcncOrderDetailList(bcncOrderNo);
+		param.put("bcncOrderDetailList", bcncOrderDetailList);
+		
+		return param;
+	}
+
+}

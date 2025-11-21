@@ -1,0 +1,146 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
+<!DOCTYPE html>
+<html>
+
+				 <!-- head태그 -->
+				<%@include file="/WEB-INF/views/pharmModule/head.jsp" %>
+
+<body>
+
+    <span class="wrap">
+                                                 <!-- header -->
+                <%@include file="/WEB-INF/views/pharmModule/header.jsp" %>
+
+        <span class="bottom_wrap">
+            <span class="point_wrap">
+                <span class="point_inner">
+                    <span class="point_top">
+                        <span class="sub_title_wrap">
+                            <span class="sub_title sub_title1 sub_title_on">포인트충전</span>
+                            <span class="sub_title sub_title2">포인트내역</span>
+                        </span>
+                        <span class="mypoint">
+                            <span class="mypoint_name">내 포인트</span>
+                            <span class="mypoint_num">50,000,000 pt</span>
+                        </span>
+                    </span>
+                    <span class="point_section point_section1">
+                        <span class="sub_text">충전하신 포인트는 발주 진행 시 결제수단으로 사용됩니다.
+                            자동발주를 이용하실 경우, 매월 지정된 결제일에 충전된 포인트에서 자동으로 차감됩니다.</span>
+                        <span class="point_charge_wrap">
+                            <span class="point_charge_input"><input type="text" placeholder="충전할 금액을 입력해주세요"></span>
+                            <span class="point_charge_tab_wrap">
+                                <span class="point_charge_tab">+10만</span>
+                                <span class="point_charge_tab">+50만</span>
+                                <span class="point_charge_tab">+100만</span>
+                                <span class="point_charge_tab">+500만</span>
+                                <span class="point_charge_tab">+1000만</span>
+                            </span>
+                        </span>
+                        <span class="point_charge_type_wrap">
+                            <span class="point_charge_type">카카오페이</span>
+                            <span class="point_charge_type">토스페이</span>
+                        </span>    
+                        <span class="point_charge_btn">충전하기</span>                    
+                    </span>
+                    <span class="point_section point_section2">
+                        <span class="point_list_tab_wrap">
+                            <span class="point_list_tab point_list_tab1 point_list_tab_on">전체</span>
+                            <span class="point_list_tab point_list_tab2">충전</span>
+                            <span class="point_list_tab point_list_tab3">사용</span>
+                            <span class="point_list_tab point_list_tab4">환불/취소</span>
+                        </span>   
+                        <span class="point_list_wrap">
+                            <span class="point_list point_minus">
+                                <span class="point_list_left">
+                                    <span class="point_list_date">2025년 8월 24일 15:35</span>
+                                    <span class="point_list_name">환불/취소</span>
+                                </span>
+                                <span class="point_list_right">
+                                    <span class="point_list_price">-1,000,000pt</span>
+                                </span>
+                            </span>
+                            <span class="point_list point_add">
+                                <span class="point_list_left">
+                                    <span class="point_list_date">2025년 8월 23일 15:35</span>
+                                    <span class="point_list_name">포인트 충전</span>
+                                </span>
+                                <span class="point_list_right">
+                                    <span class="point_list_price">+1,000,000pt</span>
+                                </span>
+                            </span>
+                            <span class="point_list point_minus">
+                                <span class="point_list_left">
+                                    <span class="point_list_date">2025년 8월 21일 15:35</span>
+                                    <span class="point_list_name">발주</span>
+                                </span>
+                                <span class="point_list_right">
+                                    <span class="point_list_price">-100,000pt</span>
+                                </span>
+                            </span>
+                            <span class="point_list point_minus">
+                                <span class="point_list_left">
+                                    <span class="point_list_date">2025년 8월 20일 15:35</span>
+                                    <span class="point_list_name">포인트 충전</span>
+                                </span>
+                                <span class="point_list_right">
+                                    <span class="point_list_price">+100,000pt</span>
+                                </span>
+                            </span>
+                        </span>   
+                        <span class="sub_pagination_wrap">
+                            <span class="sub_pagination_inner">
+                                <span class="sub_page_prev"><img src="${pageContext.request.contextPath}/resources/pharmacist/img/icon/prev.svg" alt="이전"></span>
+                                <span class="sub_page sub_page_on">1</span>
+                                <span class="sub_page">2</span>
+                                <span class="sub_page">3</span>
+                                <span class="sub_page">4</span>
+                                <span class="sub_page">5</span>
+                                <span class="sub_page_next"><img src="${pageContext.request.contextPath}/resources/pharmacist/img/icon/next.svg" alt="다음"></span>
+                            </span>
+                        </span>
+                    </span>
+                </span>
+            </span>
+        </span>
+    </span>
+
+    
+
+</body>
+
+<script src="${pageContext.request.contextPath}/resources/pharmacist/js/index.js"></script>
+<script>
+    $(".point_section1").show()
+    $(".sub_title1").click(function(){
+        $(".sub_title").removeClass("sub_title_on");
+        $(this).addClass("sub_title_on");
+        $(".point_section").hide()
+        $(".point_section1").show()
+    });
+    $(".sub_title2").click(function(){
+        $(".sub_title").removeClass("sub_title_on");
+        $(this).addClass("sub_title_on");
+        $(".point_section").hide()
+        $(".point_section2").show()
+        $(".point_list_tab").removeClass("point_list_tab_on");
+        $("point_list_tab1").addClass("point_list_tab_on");
+    });
+
+    $(".point_charge_type").click(function(){
+        $(".point_charge_type").removeClass("point_charge_type_on");
+        $(this).addClass("point_charge_type_on");
+    });
+    $(".point_list_tab").click(function(){
+        $(".point_list_tab").removeClass("point_list_tab_on");
+        $(this).addClass("point_list_tab_on");
+    });
+    $(".sub_page").click(function(){
+        $(".sub_page").removeClass("sub_page_on");
+        $(this).addClass("sub_page_on");
+    });
+</script>
+
+
+</html>

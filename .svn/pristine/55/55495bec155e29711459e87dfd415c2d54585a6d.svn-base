@@ -1,0 +1,175 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
+<!DOCTYPE html>
+<html>
+
+	 <!-- head태그 -->
+	<%@include file="/WEB-INF/views/adminModule/head.jsp" %>
+
+<body>
+
+
+    <span class="wrap">
+       	<!-- menu(header) -->
+        <%@include file="/WEB-INF/views/adminModule/header.jsp" %>
+
+
+        <!-- section -->
+        <span class="section_wrap map_section_wrap">
+            <span class="section_title_wrap">
+                <span class="section_title">약국지도</span> 
+                <span class="section_search_wrap" style="overflow: hidden;">
+                    <span class="search_input"><input type="text" placeholder="약국코드를 입력해주세요"></span>
+                    <button type="button" class="search_btn"><img src="${pageContext.request.contextPath}/resources/admin/img/icon/search.svg" alt="검색"></button>
+                </span>
+            </span>
+
+            <span class="map_wrap">
+                <span class="map_background"><img src="${pageContext.request.contextPath}/resources/admin/img/img/map.png" alt="지도"></span>
+                <span class="my_navi_btn"><img src="${pageContext.request.contextPath}/resources/admin/img/icon/target.svg" alt="내 위치"></span>
+                <span class="mark_container">
+                    <span class="mark_con mark_con1">
+                        <span class="mark_con_img">
+                            <img src="${pageContext.request.contextPath}/resources/admin/img/icon/mark.svg" class="mark_off" alt="마커">
+                            <img src="${pageContext.request.contextPath}/resources/admin/img/icon/mark_on.svg" class="mark_on" alt="마커">
+                        </span>
+                    </span>
+                    <span class="mark_con mark_con2">
+                        <span class="mark_con_img">
+                            <img src="${pageContext.request.contextPath}/resources/admin/img/icon/mark.svg" class="mark_off" alt="마커">
+                            <img src="${pageContext.request.contextPath}/resources/admin/img/icon/mark_on.svg" class="mark_on" alt="마커">
+                        </span>
+                    </span>
+                    <span class="mark_con mark_con3 mark_con_on">
+                        <span class="mark_con_img">
+                            <img src="${pageContext.request.contextPath}/resources/admin/img/icon/mark.svg" class="mark_off" alt="마커">
+                            <img src="${pageContext.request.contextPath}/resources/admin/img/icon/mark_on.svg" class="mark_on" alt="마커">
+                        </span>
+                    </span>
+                    <span class="mark_con mark_con4">
+                        <span class="mark_con_img">
+                            <img src="${pageContext.request.contextPath}/resources/admin/img/icon/mark.svg" class="mark_off" alt="마커">
+                            <img src="${pageContext.request.contextPath}/resources/admin/img/icon/mark_on.svg" class="mark_on" alt="마커">
+                        </span>
+                    </span>
+                </span>
+                <span class="map_info_wrap">
+                    <span class="map_info_title_wrap">
+                        <span class="map_info_title">대전일반약국</span>                                                           
+                        <span class="toggle_btn toggle_btn_on">
+                            <span class="toggle_circle"></span>
+                        </span>
+                    </span>
+                    <span class="map_info_container">
+                        <span class="map_info_con map_info_con_num">거래처코드 15326541</span>
+                        <span class="map_info_con map_info_con_address">대전광역시 중구 계룡로 846</span>
+                        <span class="map_info_con map_info_con_phone">010-5445-4662</span>
+                        <span class="map_info_con">
+                            <span class="map_info_time_wrap">
+                                <span class="map_info_time_state map_info_time_state_on">영업중</span>
+                                <span class="map_info_time">11:30 ~ 21:30<span class="map_info_time_holiday">(매주 월요일 휴무)</span></span>
+                            </span>                            
+                        </span>
+                    </span>
+                    <span class="map_info_item_wrap">
+                        <span class="section_table_wrap map_section_table_wrap1">
+                            <!-- content -->
+                            <table class="section_table" cellspacing="0" cellpadding="0">
+                                <thead>
+                                    <tr>
+                                        <td class="td_id">의약품코드</td>
+                                        <td class="td_name">의약품명</td>  
+                                        <td class="td_check">출력</td>
+                                    </tr>
+                                </thead>
+                            </table>
+                        </span>
+                        <span class="section_table_wrap map_section_table_wrap2">
+                            <!-- content -->
+                            <table class="section_table" cellspacing="0" cellpadding="0">
+                                <tbody>
+                                    <tr>
+                                        <td class="td_id">1253112</td>
+                                        <td class="td_name">아파용약</td>  
+                                        <td class="td_check"><input type="checkbox" checked></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="td_id">1253112</td>
+                                        <td class="td_name">아파용약</td>  
+                                        <td class="td_check"><input type="checkbox" checked></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="td_id">1253112</td>
+                                        <td class="td_name">아파용약</td>  
+                                        <td class="td_check"><input type="checkbox"></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="td_id">1253112</td>
+                                        <td class="td_name">아파용약</td>  
+                                        <td class="td_check"><input type="checkbox" checked></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="td_id">1253112</td>
+                                        <td class="td_name">아파용약</td>  
+                                        <td class="td_check"><input type="checkbox" checked></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="td_id">1253112</td>
+                                        <td class="td_name">아파용약</td>  
+                                        <td class="td_check"><input type="checkbox" checked></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="td_id">1253112</td>
+                                        <td class="td_name">아파용약</td>  
+                                        <td class="td_check"><input type="checkbox" checked></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="td_id">1253112</td>
+                                        <td class="td_name">아파용약</td>  
+                                        <td class="td_check"><input type="checkbox" checked></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="td_id">1253112</td>
+                                        <td class="td_name">아파용약</td>  
+                                        <td class="td_check"><input type="checkbox" checked></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="td_id">1253112</td>
+                                        <td class="td_name">아파용약</td>  
+                                        <td class="td_check"><input type="checkbox" checked></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="td_id">1253112</td>
+                                        <td class="td_name">아파용약</td>  
+                                        <td class="td_check"><input type="checkbox" checked></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="td_id">1253112</td>
+                                        <td class="td_name">아파용약</td>  
+                                        <td class="td_check"><input type="checkbox" checked></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </span>
+                    </span>
+                </span>
+            </span>
+            
+        </span>
+    </span>
+
+
+</body>
+<script>
+ 
+
+$(document).ready(function() {
+  $(".toggle_btn").on("click", function () {
+    $(this).toggleClass("toggle_btn_on");
+  });
+});
+
+</script>
+
+
+</html>

@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.or.ddit.user.userOrder.mapper.UserOrderMapper">
+
+  <resultMap id="OrderMap" type="kr.or.ddit.user.userOrder.vo.OrderVO">
+    <id     property="userOrderNo"       column="USER_ORDER_NO"/>
+    <result property="userOrderSttus"    column="USER_ORDER_STTUS"/>
+    <result property="userOrderDt"       column="USER_ORDER_DT"/>
+    <result property="totalAmount"       column="TOTAL_AMOUNT"/>
+
+    <!-- ✅ 추가: 상태 기준일(있으면 사용, 없으면 서비스에서 userOrderDt 사용) -->
+    <result property="userOrderSttusDt"  column="USER_ORDER_STTUS_DT"/>
+  </resultMap>
+
+  <select id="selectOrders" resultMap="OrderMap">
+    SELECT
+      uo.USER_ORDER_NO,
+      NVL(
+        MAX(
+          CASE
+            WHEN r.RTNGUD_STTUS = '승인' THEN '반품승인'
+            WHEN r.RTNGUD_STTUS = '거절' THEN '반품반려'
+            ELSE uo.USER_ORDER_STTUS
+          END
+        ),
+        MAX(uo.USER_ORDER_STTUS)   -- ORA-00979 방지용
+      ) AS USER_ORDER_STTUS,
+
+      uo.USER_ORDER_DT,
+      NVL(SUM(NVL(uoi.PRDLST_SLE_PC,0) * NVL(uoi.USER_ORDER_QY,0)), 0) AS TOTAL_AMOUNT,
+
+      /* ✅ 추가: 상태 기준일
+         - 반품계열 상태면 RTNGUD 요청일(마지막 건) 사용
+         - 그 외에는 주문일자를 기본값으로 사용 (서비스에서 최종 판단 시 fallback 용) */
+      NVL(
+        MAX(
+          CASE
+            WHEN r.RTNGUD_STTUS IN ('승인','거절','반품요청') THEN r.RTNGUD_REQST_DT
+            ELSE NULL
+          END
+        ),
+        uo.USER_ORDER_DT
+      ) AS USER_ORDER_STTUS_DT
+
+    FROM USER_ORDER uo
+    LEFT JOIN USER_ORDER_ITEM uoi
+      ON uo.USER_ORDER_NO = uoi.USER_ORDER_NO
+    LEFT JOIN (
+      SELECT rr.USER_ORDER_NO, MAX(rr.RTNGUD_NO) AS RTNGUD_NO
+        FROM RTNGUD rr
+       GROUP BY rr.USER_ORDER_NO
+    ) last_r
+      ON last_r.USER_ORDER_NO = uo.USER_ORDER_NO
+    LEFT JOIN RTNGUD r
+      ON r.RTNGUD_NO = last_r.RTNGUD_NO
+    WHERE uo.USER_NO = #{userNo}
+    GROUP BY uo.USER_ORDER_NO, uo.USER_ORDER_DT
+    ORDER BY uo.USER_ORDER_DT DESC
+  </select>
+
+  <select id="selectOrderItems" resultType="kr.or.ddit.user.userOrder.vo.OrderItemVO">
+    SELECT
+      uoi.USER_ORDER_ITEM_NO         AS userOrderItemNo,
+      uoi.PRDUCT_NO                  AS productNo,
+      p.PRDUCT_NM                    AS productNm,
+      NVL(uoi.USER_ORDER_QY, 0)      AS qty,
+      NVL(uoi.PRDLST_SLE_PC, 0)      AS unitPrice,
+      p.FILE_GROUP_NO                AS fileGroupNo,
+      NVL(uoi.REVIEW_YN, 0)          AS reviewYn
+    FROM USER_ORDER_ITEM uoi
+    JOIN USER_ORDER uo
+      ON uo.USER_ORDER_NO = uoi.USER_ORDER_NO
+     AND uo.USER_NO       = #{userNo}
+    JOIN PRDUCT p
+      ON p.PRDUCT_NO = uoi.PRDUCT_NO
+    WHERE uoi.USER_ORDER_NO = #{orderNo}
+    ORDER BY uoi.USER_ORDER_ITEM_NO
+  </select>
+
+  <insert id="insertReturnMaster">
+    INSERT INTO RTNGUD (
+      RTNGUD_NO, RTNGUD_RESN, RTNGUD_REQST_DT, RTNGUD_STTUS,
+      RTNGUD_TY, RTNGUD_REQUST_NO, RTNGUD_RM, BCNC_ORDER_NO, USER_ORDER_NO
+    ) VALUES (
+      RTNGUD_SEQ.NEXTVAL, #{reason}, SYSDATE, '반품요청',
+      '주문', NULL, #{reasonDetail}, NULL, #{orderNo}
+    )
+  </insert>
+
+  <update id="updateOrderStatusToReturnRequested">
+    UPDATE USER_ORDER
+       SET USER_ORDER_STTUS = '환불'
+     WHERE USER_NO       = #{userNo}
+       AND USER_ORDER_NO = #{orderNo}
+  </update>
+
+</mapper>

@@ -1,0 +1,363 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
+<!DOCTYPE html>
+<html>
+
+				 <!-- head태그 -->
+				<%@include file="/WEB-INF/views/pharmModule/head.jsp" %>
+
+<body>
+
+    <span class="wrap">
+                                                 <!-- header -->
+                <%@include file="/WEB-INF/views/pharmModule/header.jsp" %>
+
+        <span class="bottom_wrap">
+            <span class="ordering_wrap">
+                <span class="ordering_pay_info_wrap">
+                    <span class="ordering_pay_info">
+                        <span class="ordering_pay_info_name">총 발주건수</span>
+                        <span class="ordering_pay_info_price">95건</span>
+                    </span>
+                    <span class="ordering_pay_info">
+                        <span class="ordering_pay_info_name">배송중</span>
+                        <span class="ordering_pay_info_price">3건</span>
+                    </span>
+                    <span class="ordering_pay_info">
+                        <span class="ordering_pay_info_name">미수금 금액</span>
+                        <span class="ordering_pay_info_price non_deposit">370,000원</span>
+                    </span>
+                    <span class="ordering_pay_info">
+                        <span class="ordering_pay_info_name">총 결제금액</span>
+                        <span class="ordering_pay_info_price">15,600,000원</span>
+                    </span>
+                </span>
+                <span class="ordering_list_wrap">
+                    <span class="ordering_list_top">
+                        <span class="ordering_list_title">발주 리스트 (95)</span>
+                        <a href="${pageContext.request.contextPath}/pharmacist/ordering/write" class="ordering_list_add_btn">발주신청</a>
+                    </span>
+                    <span class="ordering_filter_wrap">
+                        <span class="ordering_filter_inner">
+                            <span class="ordering_filter_state_wrap">
+                                <span class="ordering_filter_state ordering_filter_state_on">
+                                    <span class="ordering_filter_state_name">전체</span>
+                                    <span class="ordering_filter_state_num"><span>95</span></span>
+                                </span>
+                                <span class="ordering_filter_state">
+                                    <span class="ordering_filter_state_name">신청</span>
+                                    <span class="ordering_filter_state_num"><span>3</span></span>
+                                </span>
+                                <span class="ordering_filter_state">
+                                    <span class="ordering_filter_state_name">승인</span>
+                                    <span class="ordering_filter_state_num"><span>90</span></span>
+                                </span>
+                                <span class="ordering_filter_state">
+                                    <span class="ordering_filter_state_name">반려</span>
+                                    <span class="ordering_filter_state_num"><span>1</span></span>
+                                </span>
+                                <span class="ordering_filter_state">
+                                    <span class="ordering_filter_state_name">취소</span>
+                                    <span class="ordering_filter_state_num"><span>1</span></span>
+                                </span>
+                            </span>
+                        </span>
+                        <span class="ordering_filter_inner">
+                            <span class="ordering_filter_tab_wrap">
+                                <span class="ordering_filter_tab">오늘</span>
+                                <span class="ordering_filter_tab">1개월</span>
+                                <span class="ordering_filter_tab ordering_filter_tab_on">3개월</span>
+                                <span class="ordering_filter_tab">6개월</span>
+                                <span class="ordering_filter_tab ordering_filter_tab_write">직접입력</span>
+                            </span>
+                            <span class="ordering_filter_date_wrap">
+                                <span class="ordering_filter_date_input"><input type="text" id="datepicker1" placeholder="검색 시작일"></span>
+                                <span class="ordering_filter_date_input"><input type="text" id="datepicker2" placeholder="검색 종료일"></span>
+                            </span>
+                        </span>
+                    </span>
+                    <span class="ordering_list_table_pc">
+                        <table cellspacing="0" cellpadding="0">
+                            <colgroup>
+                                <col style="width: 50px;">
+                                <col style="width: 150px;">
+                                <col>
+                                <col style="width: 70px;">
+                                <col style="width: 100px;">
+                                <col style="width: 100px;">
+                                <col style="width: 100px;">
+                                <col style="width: 100px;">
+                                <col style="width: 100px;">
+                                <col style="width: 100px;">
+                                <col style="width: 80px;">
+                                <col style="width: 80px;">
+                                <col style="width: 60px;">
+                            </colgroup>
+                            <thead>
+                                <tr>
+                                    <td>No.</td>
+                                    <td>발주번호</td>
+                                    <td class="td_content">발주정보</td>
+                                    <td>총 수량</td>
+                                    <td>총 금액</td>
+                                    <td>결제방식</td>
+                                    <td>포인트사용</td>
+                                    <td>결제금액</td>
+                                    <td>미수금</td>
+                                    <td>발주일자</td>
+                                    <td>상태</td>
+                                    <td>배송</td>
+                                    <td>보기</td>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>95</td>
+                                    <td>PHRAM-ORD-000095</td>
+                                    <td class="td_content">타이레놀 외 15개</td>
+                                    <td>150</td>
+                                    <td>1,500,000원</td>
+                                    <td>토스페이</td>
+                                    <td>100,000pt</td>
+                                    <td>1,400,000원</td>
+                                    <td class="td_notpay">-</td>
+                                    <td>2025.08.24</td>
+                                    <td><span class="ordering_state ordering_state1">발주신청</span></td>
+                                    <td><span class="delivery_state">-</span></td>
+                                    <td><a href="${pageContext.request.contextPath}/resources/pharmacist/ordering_detail.html" class="ordering_view"><img src="${pageContext.request.contextPath}/resources/pharmacist/img/icon/search.svg" alt="상세보기"></a></td>
+                                </tr>
+                                <tr>
+                                    <td>94</td>
+                                    <td>PHRAM-ORD-000094</td>
+                                    <td class="td_content">타이레놀 외 15개</td>
+                                    <td>150</td>
+                                    <td>1,500,000원</td>
+                                    <td>토스페이</td>
+                                    <td>100,000pt</td>
+                                    <td>1,400,000원</td>
+                                    <td class="td_notpay">-</td>
+                                    <td>2025.08.24</td>
+                                    <td><span class="ordering_state ordering_state2">발주승인</span></td>
+                                    <td><span class="delivery_state delivery_state1">배송준비</span></td>
+                                    <td><span class="ordering_view"><img src="${pageContext.request.contextPath}/resources/pharmacist/img/icon/search.svg" alt="상세보기"></span></td>
+                                </tr>
+                                <tr>
+                                    <td>93</td>
+                                    <td>PHRAM-ORD-000093</td>
+                                    <td class="td_content">타이레놀 외 15개</td>
+                                    <td>150</td>
+                                    <td>1,500,000원</td>
+                                    <td>토스페이</td>
+                                    <td>100,000pt</td>
+                                    <td>1,400,000원</td>
+                                    <td class="td_notpay">-</td>
+                                    <td>2025.08.24</td>
+                                    <td><span class="ordering_state ordering_state3">발주반려</span></td>
+                                    <td><span class="delivery_state">-</span></td>
+                                    <td><span class="ordering_view"><img src="${pageContext.request.contextPath}/resources/pharmacist/img/icon/search.svg" alt="상세보기"></span></td>
+                                </tr>
+                                <tr>
+                                    <td>92</td>
+                                    <td>PHRAM-ORD-000092</td>
+                                    <td class="td_content">타이레놀 외 15개</td>
+                                    <td>150</td>
+                                    <td>1,500,000원</td>
+                                    <td>토스페이</td>
+                                    <td>100,000pt</td>
+                                    <td>1,400,000원</td>
+                                    <td class="td_notpay">-</td>
+                                    <td>2025.08.24</td>
+                                    <td><span class="ordering_state ordering_state4">발주취소</span></td>
+                                    <td><span class="delivery_state">-</span></td>
+                                    <td><span class="ordering_view"><img src="${pageContext.request.contextPath}/resources/pharmacist/img/icon/search.svg" alt="상세보기"></span></td>
+                                </tr>
+                                <tr>
+                                    <td>91</td>
+                                    <td>PHRAM-ORD-000091</td>
+                                    <td class="td_content">타이레놀 외 15개</td>
+                                    <td>150</td>
+                                    <td>1,500,000원</td>
+                                    <td>토스페이</td>
+                                    <td>100,000pt</td>
+                                    <td>1,400,000원</td>
+                                    <td class="td_notpay">-</td>
+                                    <td>2025.08.24</td>
+                                    <td><span class="ordering_state ordering_state2">발주승인</span></td>
+                                    <td><span class="delivery_state delivery_state2">배송중</span></td>
+                                    <td><span class="ordering_view"><img src="${pageContext.request.contextPath}/resources/pharmacist/img/icon/search.svg" alt="상세보기"></span></td>
+                                </tr>
+                                <tr>
+                                    <td>90</td>
+                                    <td>PHRAM-ORD-000090</td>
+                                    <td class="td_content">타이레놀 외 15개</td>
+                                    <td>150</td>
+                                    <td>1,500,000원</td>
+                                    <td>토스페이</td>
+                                    <td>100,000pt</td>
+                                    <td>1,400,000원</td>
+                                    <td class="td_notpay">-</td>
+                                    <td>2025.08.24</td>
+                                    <td><span class="ordering_state ordering_state2">발주승인</span></td>
+                                    <td><span class="delivery_state delivery_state3">배송완료</span></td>
+                                    <td><span class="ordering_view"><img src="${pageContext.request.contextPath}/resources/pharmacist/img/icon/search.svg" alt="상세보기"></span></td>
+                                </tr>
+                                <tr>
+                                    <td>89</td>
+                                    <td>PHRAM-ORD-000089</td>
+                                    <td class="td_content">타이레놀 외 15개</td>
+                                    <td>150</td>
+                                    <td>1,500,000원</td>
+                                    <td>토스페이</td>
+                                    <td>100,000pt</td>
+                                    <td>1,400,000원</td>
+                                    <td class="td_notpay">-</td>
+                                    <td>2025.08.24</td>
+                                    <td><span class="ordering_state ordering_state2">발주승인</span></td>
+                                    <td><span class="delivery_state delivery_state3">배송완료</span></td>
+                                    <td><span class="ordering_view"><img src="${pageContext.request.contextPath}/resources/pharmacist/img/icon/search.svg" alt="상세보기"></span></td>
+                                </tr>
+                                <tr>
+                                    <td>88</td>
+                                    <td>PHRAM-ORD-000088</td>
+                                    <td class="td_content">타이레놀 외 15개</td>
+                                    <td>150</td>
+                                    <td>1,500,000원</td>
+                                    <td>토스페이</td>
+                                    <td>100,000pt</td>
+                                    <td>1,400,000원</td>
+                                    <td class="td_notpay">-</td>
+                                    <td>2025.08.24</td>
+                                    <td><span class="ordering_state ordering_state2">발주승인</span></td>
+                                    <td><span class="delivery_state delivery_state3">배송완료</span></td>
+                                    <td><span class="ordering_view"><img src="${pageContext.request.contextPath}/resources/pharmacist/img/icon/search.svg" alt="상세보기"></span></td>
+                                </tr>
+                                <tr>
+                                    <td>87</td>
+                                    <td>PHRAM-ORD-000087</td>
+                                    <td class="td_content">타이레놀 외 15개</td>
+                                    <td>150</td>
+                                    <td>1,500,000원</td>
+                                    <td>토스페이</td>
+                                    <td>100,000pt</td>
+                                    <td>1,400,000원</td>
+                                    <td class="td_notpay">-</td>
+                                    <td>2025.08.24</td>
+                                    <td><span class="ordering_state ordering_state2">발주승인</span></td>
+                                    <td><span class="delivery_state delivery_state3">배송완료</span></td>
+                                    <td><span class="ordering_view"><img src="${pageContext.request.contextPath}/resources/pharmacist/img/icon/search.svg" alt="상세보기"></span></td>
+                                </tr>
+                                <tr>
+                                    <td>86</td>
+                                    <td>PHRAM-ORD-000086</td>
+                                    <td class="td_content">타이레놀 외 15개</td>
+                                    <td>150</td>
+                                    <td>1,500,000원</td>
+                                    <td>토스페이</td>
+                                    <td>100,000pt</td>
+                                    <td>1,400,000원</td>
+                                    <td class="td_notpay">-</td>
+                                    <td>2025.08.24</td>
+                                    <td><span class="ordering_state ordering_state2">발주승인</span></td>
+                                    <td><span class="delivery_state delivery_state3">배송완료</span></td>
+                                    <td><span class="ordering_view"><img src="${pageContext.request.contextPath}/resources/pharmacist/img/icon/search.svg" alt="상세보기"></span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </span>
+                    <span class="ordering_list_table_mo_wrap">
+                        <span class="ordering_list_table_mo">
+                            <span class="mo_ordering_date">2025.08.24</span>
+                            <span class="mo_ordering_name">타이레놀 외 15개</span>
+                            <span class="mo_ordering_state_wrap">
+                                <span class="mo_ordering_state mo_ordering_state1">발주신청</span>
+                            </span>
+                            <a href="${pageContext.request.contextPath}/resources/pharmacist/ordering_detail.html" class="mo_ordering_btn"><img src="${pageContext.request.contextPath}/resources/pharmacist/img/icon/search.svg" alt="상세보기"></a>
+                        </span>
+                        <span class="ordering_list_table_mo">
+                            <span class="mo_ordering_date">2025.08.24</span>
+                            <span class="mo_ordering_name">타이레놀 외 15개</span>
+                            <span class="mo_ordering_state_wrap">
+                                <span class="mo_ordering_state mo_ordering_state2">발주승인</span>
+                                <span class="mo_ordering_state mo_ordering_state1">배송중</span>
+                                <span class="mo_ordering_state mo_ordering_state3">미수금</span>
+                            </span>
+                            <a href="${pageContext.request.contextPath}/resources/pharmacist/ordering_detail.html" class="mo_ordering_btn"><img src="${pageContext.request.contextPath}/resources/pharmacist/img/icon/search.svg" alt="상세보기"></a>
+                        </span>
+                    </span>                    
+                </span>  
+                <span class="list_paging_wrap">
+                    <span class="list_paging_inner">
+                        <span class="list_paging"><img src="${pageContext.request.contextPath}/resources/pharmacist/img/icon/prev_arrow.svg" alt="이전으로"></span>
+                        <span class="list_paging list_paging_on">1</span>
+                        <span class="list_paging">2</span>
+                        <span class="list_paging">3</span>
+                        <span class="list_paging">4</span>
+                        <span class="list_paging">5</span>
+                        <span class="list_paging"><img src="${pageContext.request.contextPath}/resources/pharmacist/img/icon/next_arrow.svg" alt="다음으로"></span>
+                    </span>
+                </span>              
+            </span>
+        </span>
+    </span>
+
+    
+
+
+</body>
+
+<script src="${pageContext.request.contextPath}/resources/pharmacist/js/index.js"></script>
+<script>
+    $(".ordering_filter_state").click(function(){
+        $(".ordering_filter_state").removeClass("ordering_filter_state_on");
+        $(this).addClass("ordering_filter_state_on");
+    });
+
+    $(".ordering_filter_tab").click(function(){
+        // 모든 탭의 선택 효과 해제
+        $(".ordering_filter_tab").removeClass("ordering_filter_tab_on");
+        // 현재 클릭된 탭만 선택
+        $(this).addClass("ordering_filter_tab_on");
+
+        // 조건 분기
+        if($(this).hasClass("ordering_filter_tab_write")) {
+            $(".ordering_filter_date_wrap").show();   // ✅ 직접입력 클릭 → 보이기
+        } else {
+            $(".ordering_filter_date_wrap").hide();   // ✅ 다른거 클릭 → 숨기기
+        }
+    });
+</script>
+
+<!-- 달력 -->
+<script>
+    $(function () {
+  // 공통 기본 옵션
+  var options = {
+    dateFormat: "yy년 m월 d일",  // 원하는 형식
+    changeMonth: false,
+    changeYear: false
+  };
+
+  // 시작일
+  $("#datepicker1").datepicker($.extend({}, options, {
+    onClose: function (selectedDate) {
+      if (selectedDate) {
+        // 1번 선택 시 → 2번 최소 날짜 제한
+        $("#datepicker2").datepicker("option", "minDate", selectedDate);
+      }
+    }
+  }));
+
+  // 종료일
+  $("#datepicker2").datepicker($.extend({}, options, {
+    onClose: function (selectedDate) {
+      if (selectedDate) {
+        // 2번 선택 시 → 1번 최대 날짜 제한
+        $("#datepicker1").datepicker("option", "maxDate", selectedDate);
+      }
+    }
+  }));
+});
+</script>
+
+
+</html>

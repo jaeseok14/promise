@@ -1,0 +1,39 @@
+package kr.or.ddit.user.userPickup.mapper;
+
+import java.util.List;
+import java.util.Map;
+
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+
+import kr.or.ddit.vo.PickupVO;
+
+@Mapper
+public interface PickupMapper {
+
+    // STEP4
+    List<Map<String,Object>> findPharmaciesHavingAllProducts(
+        @Param("lat") double lat,
+        @Param("lng") double lng,
+        @Param("radiusKm") double radiusKm,
+        @Param("productNos") List<String> productNos
+    );
+
+    // STEP5
+    int insertPickup(PickupVO vo);
+    int insertPickupItems(@Param("items") List<PickupVO.Item> items);
+
+    // LIST
+    List<PickupVO> selectMyPickups(@Param("userNo") Long userNo);
+
+    // CANCEL
+    int updatePickupStatus(@Param("pickupNo") Long pickupNo,
+                           @Param("from") String from,
+                           @Param("to") String to);
+    int insertCancelDetails(@Param("userNo") Long userNo,
+                            @Param("pickupNo") Long pickupNo,
+                            @Param("reason") String reason);
+
+    PickupVO selectPickupById(@Param("pickupNo") Long pickupNo);
+}
+

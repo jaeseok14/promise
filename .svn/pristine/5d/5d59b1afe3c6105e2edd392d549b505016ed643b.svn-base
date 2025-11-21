@@ -1,0 +1,59 @@
+package kr.or.ddit.user.userOrder.service.impl;
+
+import java.security.Principal;
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
+import org.springframework.stereotype.Service;
+
+import kr.or.ddit.user.userOrder.mapper.UserOrderMapper;
+import kr.or.ddit.user.userOrder.service.UserOrderService;
+import kr.or.ddit.user.userOrder.vo.OrderItemVO;
+import kr.or.ddit.user.userOrder.vo.OrderVO;
+import kr.or.ddit.user.userOrder.vo.ReturnRequestVO;
+
+@Service
+public class UserOrderServiceImpl implements UserOrderService {
+
+    @Autowired
+    private UserOrderMapper mapper;
+
+    @Override
+    public Long resolveUserNo(Principal principal) {
+        if (principal instanceof Authentication) {
+            Object p = ((Authentication) principal).getPrincipal();
+            try {
+                java.lang.reflect.Method m = p.getClass().getMethod("getMember");
+                Object member = m.invoke(p);
+                java.lang.reflect.Method m2 = member.getClass().getMethod("getUserNo");
+                Object no = m2.invoke(member);
+                if (no != null) return Long.valueOf(no.toString());
+            } catch (Exception e) { }
+        }
+        throw new RuntimeException("USER_NO 확인 실패");
+    }
+
+    @Override
+    public List<OrderVO> getOrdersWithItems(Long userNo) {
+        List<OrderVO> list = mapper.selectOrders(userNo);
+        if (list != null) {
+            for (OrderVO o : list) {
+                List<OrderItemVO> items = mapper.selectOrderItems(userNo, o.getUserOrderNo());
+                o.setItems(items);
+            }
+        }
+        return list;
+    }
+
+    @Override
+    public List<OrderItemVO> getOrderItems(Long userNo, Long orderNo) {
+        return mapper.selectOrderItems(userNo, orderNo);
+    }
+
+    @Override
+    public void requestReturn(Long userNo, Long orderNo, ReturnRequestVO req) {
+        mapper.insertReturnMaster(orderNo, req.getReason(), req.getReasonDetail());
+        mapper.updateOrderStatusToReturnRequested(userNo, orderNo);
+    }
+}

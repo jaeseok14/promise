@@ -1,0 +1,90 @@
+package kr.or.ddit.user.userPickup.controller;
+
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Map;
+
+import jakarta.servlet.http.HttpServletRequest;
+
+import org.springframework.web.bind.annotation.*;
+
+import kr.or.ddit.user.userPickup.service.PickupService;
+import kr.or.ddit.vo.PickupVO;
+
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.Jwts;
+import lombok.Data;
+import lombok.RequiredArgsConstructor;
+
+@RestController
+@RequestMapping("/api/pickup")
+@RequiredArgsConstructor
+public class PickupController {
+
+    private final PickupService pickupService;
+
+    // ===== STEP4: 주변 약국 검색 (10km 기본, 승인+결제완료, 모든 선택품목 발주 이력) =====
+    @PostMapping("/pharmacies")
+    public List<Map<String,Object>> pharmacies(@RequestBody PharmacySearchReq req) {
+        return pickupService.findPharmacies(req.getLat(), req.getLng(),
+                req.getRadiusKm() != null ? req.getRadiusKm() : 10.0,
+                req.getProductNos());
+    }
+
+    // ===== STEP5: 픽업 신청 =====
+    @PostMapping
+    public Long create(@RequestBody CreatePickupReq req, HttpServletRequest request) {
+        Long userNo = getUserNo(request);
+        return pickupService.createPickup(userNo, req.getBcncNo(), req.getPlanTime(), req.getItems());
+    }
+
+    // ===== 내 픽업 목록 =====
+    @GetMapping("/mine")
+    public List<PickupVO> mine(HttpServletRequest request) {
+        Long userNo = getUserNo(request);
+        return pickupService.myPickups(userNo);
+    }
+
+    // ===== 취소 =====
+    @PostMapping("/{pickupNo}/cancel")
+    public void cancel(@PathVariable Long pickupNo, @RequestBody(required = false) CancelReq body,
+                       HttpServletRequest request) {
+        Long userNo = getUserNo(request);
+        String reason = (body != null && body.getReason() != null && !body.getReason().isBlank())
+                        ? body.getReason() : "사용자 요청";
+        pickupService.cancelPickup(userNo, pickupNo, reason);
+    }
+
+    // --- JWT userNo 추출 (Authorization: "Bearer"+token) ---
+    private Long getUserNo(HttpServletRequest request) {
+        String token = request.getHeader("Authorization");
+        if (token == null || token.length() <= 6) throw new RuntimeException("로그인 필요");
+        token = token.substring(6);
+        Claims claims = Jwts.parser()
+                .setSigningKey("springboot2".getBytes(StandardCharsets.UTF_8))
+                .parseClaimsJws(token)
+                .getBody();
+        Integer userNo = claims.get("userNo", Integer.class);
+        if (userNo == null) throw new RuntimeException("로그인 필요");
+        return userNo.longValue();
+    }
+
+    // ====== 요청 바디 (별도 파일 안 만듦) ======
+    @Data
+    public static class PharmacySearchReq {
+        private Double lat;
+        private Double lng;
+        private Double radiusKm;            // 기본 10
+        private List<String> productNos;    // 제품번호들
+    }
+
+    @Data
+    public static class CreatePickupReq {
+        private Long bcncNo;
+        private String planTime;            // "yyyy-MM-dd HH:mm" 혹은 ISO 문자열
+        private List<PickupVO.Item> items;  // PickupVO 내부 클래스로 받음
+    }
+
+    @Data
+    public static class CancelReq { private String reason; }
+}

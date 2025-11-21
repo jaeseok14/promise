@@ -1,0 +1,308 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.or.ddit.admin.adminDrugManagement.mapper.IAdminDrugManagementMapper">
+	
+	<!-- 의약품 검색 동적 조건 -->
+	<sql id="search">
+		<if test="searchWord != null and searchType == '약품명'">
+			and (pr.PRDUCT_NM like '%'||#{searchWord}||'%')
+		</if>
+		<if test="searchWord != null and searchType == '제조사'">
+			and (pr.PRDUCT_MAKR like '%'||#{searchWord}||'%')
+		</if>
+	</sql>
+	
+	<sql id="clas">
+		<if test="mdcinTy != '전체'">
+			and md.MDCIN_TY = #{mdcinTy}
+		</if>
+	</sql>
+	
+	<sql id="clasNo">
+		<if test="sclasNo != '0' and sclasNo != null and sclasNo != 'undefined'">
+			and sl.SCLAS_NO = #{sclasNo}
+		</if>
+	</sql>
+	
+	<!-- 의약품 검색 조건과 분류에 맞는 갯수 구하는 쿼리 -->	
+	<select id="selectDrugListCount" parameterType="kr.or.ddit.vo.PaginationInfoVO" resultType="int">
+		/*kr.or.ddit.admin.adminDrugManagement.mapper.IAdminDrugManagementMapper.selectDrugListCount*/
+		select count(*)
+  		  from prduct pr 
+  		  INNER JOIN mdcin md on(pr.prduct_no = md.prduct_no) 
+  		  INNER JOIN SCLAS sl on(md.SCLAS_NO = sl.SCLAS_NO)
+  		 where 1=1
+  		 <include refid="clas"></include>
+  		 <include refid="search"></include>
+  		 <include refid="clasNo"></include>
+  		 and pr.PRDUCT_DELETE_YN = 'N'
+	</select>
+	
+	<!-- 의약품 검색 조건에 맞는 갯수 구하는 쿼리 -->	
+	<select id="selectDrugCount">
+		/*kr.or.ddit.admin.adminDrugManagement.mapper.IAdminDrugManagementMapper.selectDrugCount*/
+		select count(*)
+  		  from prduct pr INNER JOIN mdcin md on(pr.prduct_no = md.prduct_no) 
+  		 where 1=1
+  		 <include refid="search"></include>
+  		 and pr.PRDUCT_DELETE_YN = 'N'
+	</select>
+	
+	<!-- 의약품에서 일반의약품 갯수 구하는 쿼리 -->
+	<select id="selectDrugNomalCount" parameterType="kr.or.ddit.vo.PaginationInfoVO" resultType="int">
+		/*kr.or.ddit.admin.adminDrugManagement.mapper.IAdminDrugManagementMapper.selectDrugNomalCount*/
+		select count(*)
+  		  from prduct pr INNER JOIN mdcin md on(pr.prduct_no = md.prduct_no) 
+  		 where 1=1
+  		 <include refid="search"></include>
+  		 and md.MDCIN_TY = '일반의약품'
+  		 and pr.PRDUCT_DELETE_YN = 'N'
+	</select>
+	
+	<!-- 의약품에서 전문의약품 갯수 구하는 쿼리 -->
+	<select id="selectDrugMajorCount" parameterType="kr.or.ddit.vo.PaginationInfoVO" resultType="int">
+		/*kr.or.ddit.admin.adminDrugManagement.mapper.IAdminDrugManagementMapper.selectDrugMajorCount*/
+		select count(*)
+  		  from prduct pr INNER JOIN mdcin md on(pr.prduct_no = md.prduct_no) 
+  		 where 1=1
+  		 <include refid="search"></include>
+  		 and md.MDCIN_TY = '전문의약품'
+  		 and pr.PRDUCT_DELETE_YN = 'N'
+	</select>
+	
+	
+	<!-- 현재 재고가 빠져있는 상황 -->
+	<!-- 의약품 데이터를 검색 조건에 맞게 가져오는 쿼리 -->
+	<select id="selectDrugList" parameterType="kr.or.ddit.vo.PaginationInfoVO" resultType="kr.or.ddit.vo.PrductVO">
+	/*kr.or.ddit.admin.adminDrugManagement.mapper.IAdminDrugManagementMapper.selectDrugList*/
+	select b.*
+	from(
+    	select a.*, row_number() over (order by a.MDCIN_SN asc) rnum
+    	from(
+			select md.MDCIN_SN, pr.PRDUCT_MAKR, md.MDCIN_TY, md.SCLAS_NO, pr.PRDUCT_NM, pr.PRDUCT_SLE_PC, pr.PRDUCT_UNTPC, pr.PRDUCT_STTUS, pr.PRDUCT_REGIST_DT,sl.SCLAS_NM
+  		  	from mdcin md
+  		  	INNER JOIN prduct pr on(pr.prduct_no = md.prduct_no)
+  		  	INNER JOIN SCLAS sl on(md.SCLAS_NO = sl.SCLAS_NO)
+  		 	where 1=1
+  		 	<include refid="clas"></include>
+  		 	<include refid="search"></include>
+  		 	<include refid="clasNo"></include>
+  		 	and pr.PRDUCT_DELETE_YN = 'N'
+  		 	order by MDCIN_SN desc
+         ) a
+    ) b  
+    <![CDATA[
+    where b.rnum >= #{startRow} and b.rnum <= #{endRow}
+    ]]>
+	</select>
+	
+	<!-- 소분류 이름을 중분류에 따라 가져오는 쿼리 -->
+	<select id="selectDrugClasList" parameterType="string" resultType="String">
+		/*kr.or.ddit.admin.adminDrugManagement.mapper.IAdminDrugManagementMapper.selectDrugClasList*/
+		select SCLAS_NM
+ 		  from sclas
+ 		 where MLSFC_NO = #{mlsfcNo}
+ 		 order by TO_NUMBER(SCLAS_NO) ASC 
+	</select>
+	
+	<!-- 소분류 이름을 중분류에 따라 가져오는 쿼리 -->
+	<select id="selectDrugClasNoList" parameterType="string" resultType="String">
+		/*kr.or.ddit.admin.adminDrugManagement.mapper.IAdminDrugManagementMapper.selectDrugClasNoList*/
+		select SCLAS_NO
+ 		  from sclas
+ 		 where MLSFC_NO = #{mlsfcNo}
+ 		 order by TO_NUMBER(SCLAS_NO) ASC 
+	</select>
+	
+	<!-- 새로운 파일그룹번호를 시퀀스로 해서 가져오는 쿼리 -->
+	<select id="selectNewGroupNo" resultType="int">
+		/*kr.or.ddit.admin.adminDrugManagement.mapper.IAdminDrugManagementMapper.selectNewGroupNo*/
+		select seq_file_group_no.nextval
+		  from dual
+	</select>
+	
+	<!-- 가장 나중에 만들어진 그룹번호를 가져오는 쿼리 -->
+	<select id="selectGroupNo" resultType="int">
+		/*kr.or.ddit.admin.adminDrugManagement.mapper.IAdminDrugManagementMapper.selectGroupNo*/
+		select MAX(FILE_GROUP_NO)
+		  from ATTACHFILE  
+	</select>
+	
+	<!-- 새로운 첨부파일을 저장하는 쿼리 -->
+	<insert id="insertDrugFileData" parameterType="kr.or.ddit.vo.ProductFileVO">
+		/*kr.or.ddit.admin.adminDrugManagement.mapper.IAdminDrugManagementMapper.insertDrugFileData*/
+		insert into ATTACHFILE(
+			FILE_GROUP_NO, FILE_NO, FILE_NM, FILE_SIZE, FILE_FANCYSIZE, FILE_MIME, FILE_SAVE_PATH
+		)values(
+			#{groupNo}, SEQ_FILE_NO.nextval, #{fileName}, #{fileSize}, #{fileFancysize}, #{fileMime},
+			#{fileSavepath}
+		)
+	</insert>
+	
+	<!-- 새로운 제품을 등록하는 쿼리 -->
+	<insert id="insertNewDrug" parameterType="kr.or.ddit.vo.PrductVO">
+		/*kr.or.ddit.admin.adminDrugManagement.mapper.IAdminDrugManagementMapper.insertNewDrug*/
+		insert into PRDUCT(
+			PRDUCT_NO, PRDUCT_NM, PRDUCT_STNDRD, PRDUCT_UNIT, PRDUCT_MAKR, PRDUCT_UNTPC, PRDUCT_SLE_PC, PRDUCT_STTUS, TAKNG_MTH, PRDUCT_EFCY_CN, PRDUCT_SDEFCT_ATPN_CN, FILE_GROUP_NO
+		)values(
+			#{prductNo},#{prductNm},#{prductStndrd},#{prductUnit},#{prductMakr},#{prductUntpc},#{prductSlePc},#{prductSttus},#{takngMth},#{prductEfcyCn},#{prductSdefctAtpnCn},#{fileGroupNo}
+		)	
+	</insert>
+	
+	<!-- 제품번호를 시퀀스로 해서 가져오는 쿼리 -->
+	<select id="selectPrductNo" resultType="String">
+		/*kr.or.ddit.admin.adminDrugManagement.mapper.IAdminDrugManagementMapper.selectPrductNo*/
+		select SEQ_PRDUCT.nextval
+		  from dual
+	</select>
+	
+	<!-- 새로운 의약품을 등록하는 쿼리 -->
+	<insert id="insertNewMdcin" parameterType="kr.or.ddit.vo.PrductVO">
+		/*kr.or.ddit.admin.adminDrugManagement.mapper.IAdminDrugManagementMapper.insertNewMdcin*/
+		insert into MDCIN(
+			MDCIN_SN, MDCIN_IRDNT, PRDUCT_NO, SCLAS_NO, MDCIN_TY
+		)values(
+			#{mdcinSn},#{mdcinIrdnt},#{prductNo},#{sclasNo},#{clasNm}
+		)
+	</insert>
+	
+	<!-- 소분류 번호 가져오는 쿼리 -->
+	<select id="selectSclasNo" parameterType="kr.or.ddit.vo.PrductVO" resultType="String">
+		/*kr.or.ddit.admin.adminDrugManagement.mapper.IAdminDrugManagementMapper.selectSclasNo*/
+		select SCLAS_NO
+		  from SCLAS
+		 where SCLAS_NM = #{sclasNm}
+	</select>
+	
+	<!-- 새로운 키워드 저장하는 쿼리 -->
+	<insert id="insertNewKeyword" parameterType="kr.or.ddit.vo.PrductVO">
+		/*kr.or.ddit.admin.adminDrugManagement.mapper.IAdminDrugManagementMapper.insertNewKeyword*/
+		<selectKey keyProperty="kwrdNo" order="BEFORE" resultType="int">
+			select SEQ_PRDLST_KWRD.nextval
+			  from dual
+		</selectKey>
+		insert into PRDLST_KWRD(
+			KWRD_NO, KWRD_CN, PRDUCT_NO
+		)values(
+			#{kwrdNo},#{kwrdCn},#{prductNo}
+		)
+	</insert>
+	
+	<!-- 특정한 품목일련번호를 가진 의약품의 세부 데이터 가져오기 -->
+	<select id="selectDrugDetail" parameterType="String" resultType="kr.or.ddit.vo.PrductVO">
+		/*kr.or.ddit.admin.adminDrugManagement.mapper.IAdminDrugManagementMapper.selectDrugDetail*/
+		select sl.MLSFC_NO, sl.SCLAS_NM, md.MDCIN_SN, pr.PRDUCT_MAKR, pr.PRDUCT_NM, pr.PRDUCT_STNDRD, pr.PRDUCT_UNIT, pr.PRDUCT_UNTPC, pr.PRDUCT_SLE_PC, kw.KWRD_CN, pr.TAKNG_MTH, md.MDCIN_IRDNT
+				, pr.PRDUCT_EFCY_CN, pr.PRDUCT_SDEFCT_ATPN_CN, TO_CHAR(pr.PRDUCT_REGIST_DT, 'YYYY"년"MM"월"DD"일"') AS PRDUCT_REGIST_DT, pr.NEW_STTUS, pr.PRDUCT_STTUS
+ 	      from PRDUCT pr 
+  	     INNER JOIN MDCIN md ON(pr.PRDUCT_NO = md.PRDUCT_NO)
+  		 INNER JOIN SCLAS sl ON(md.SCLAS_NO = sl.SCLAS_NO)
+  		 INNER JOIN PRDLST_KWRD kw ON(pr.PRDUCT_NO = kw.PRDUCT_NO)
+ 		 where md.MDCIN_SN = #{mdcinSn}
+	</select>
+	
+	<!-- 특정한 품목일력번호를 가진 의약품의 이미지 파일명 가져오기 -->
+	<select id="selectDrugFile" parameterType="String" resultType="String">
+		/*kr.or.ddit.admin.adminDrugManagement.mapper.IAdminDrugManagementMapper.selectDrugFile*/
+		select at.FILE_NM
+ 		  from PRDUCT pr 
+ 		 INNER JOIN ATTACHFILE at ON(pr.FILE_GROUP_NO = at.FILE_GROUP_NO)
+ 		 INNER JOIN MDCIN md ON(pr.PRDUCT_NO = md.PRDUCT_NO)
+ 		 where md.MDCIN_SN = #{mdcinSn}
+ 		 order by at.file_no
+	</select>
+	
+	<!-- 특정한 품목일력번호를 가진 의약품의 이미지 파일번호 가져오기 -->
+	<select id="selectDrugFileNo" parameterType="String" resultType="String">
+		/*kr.or.ddit.admin.adminDrugManagement.mapper.IAdminDrugManagementMapper.selectDrugFileNo*/
+		select at.FILE_NO
+ 		  from PRDUCT pr 
+ 		 INNER JOIN ATTACHFILE at ON(pr.FILE_GROUP_NO = at.FILE_GROUP_NO)
+ 		 INNER JOIN MDCIN md ON(pr.PRDUCT_NO = md.PRDUCT_NO)
+ 		 where md.MDCIN_SN = #{mdcinSn}
+ 		 order by at.file_no
+	</select>
+	
+	<!-- 품목일련번호에 해당하는 소분류 이름 가져오기 -->
+	<select id="selectSclasNm" parameterType="String" resultType="String">
+		/*kr.or.ddit.admin.adminDrugManagement.mapper.IAdminDrugManagementMapper.selectSclasNm*/
+		select SCLAS_NM
+		  from MDCIN md 
+		  INNER JOIN SCLAS sl ON(md.SCLAS_NO = sl.SCLAS_NO)
+		 where md.MDCIN_SN = #{mdcinSn}
+	</select>
+	
+	
+	<!-- 의약품 이미지 파일 삭제하기 -->
+	<delete id="deleteDrugImg" parameterType="String">
+		/*kr.or.ddit.admin.adminDrugManagement.mapper.IAdminDrugManagementMapper.deleteDrugImg*/
+		delete ATTACHFILE
+		 where FILE_NO = #{fileNo}
+	</delete>
+	
+	<!-- 해당하는 의약품 파일그룹번호 가져오는 쿼리 -->
+	<select id="selectMdGroupNo" parameterType="String" resultType="int">
+		/*kr.or.ddit.admin.adminDrugManagement.mapper.IAdminDrugManagementMapper.selectMdGroupNo*/
+		select pr.FILE_GROUP_NO
+		  from PRDUCT pr 
+		  INNER JOIN MDCIN md on(pr.PRDUCT_NO = md.PRDUCT_NO)
+		 where md.MDCIN_SN = #{mdcinSn}
+	</select>
+	
+	<!-- 제품 테이블 데이터 수정 쿼리 -->
+	<update id="updateDrugData" parameterType="kr.or.ddit.vo.PrductVO">
+		/*kr.or.ddit.admin.adminDrugManagement.mapper.IAdminDrugManagementMapper.updateDrugData*/
+		update PRDUCT
+		   set PRDUCT_MAKR = #{prductMakr},
+		   	   PRDUCT_NM = #{prductNm},
+		   	   PRDUCT_STNDRD = #{prductStndrd},
+		   	   PRDUCT_UNIT = #{prductUnit},
+		   	   PRDUCT_UNTPC = #{prductUntpc},
+		   	   PRDUCT_SLE_PC = #{prductSlePc},
+		   	   TAKNG_MTH = #{takngMth},
+		   	   PRDUCT_EFCY_CN = #{prductEfcyCn},
+		   	   PRDUCT_SDEFCT_ATPN_CN = #{prductSdefctAtpnCn},
+		   	   PRDUCT_STTUS = #{prductSttus},
+		   	   NEW_STTUS = 'N',
+		   	   PRDUCT_REGIST_DT = SYSDATE  
+		 where PRDUCT_NO = #{prductNo}  	   
+	</update>
+	
+	<!-- 제품 키워드 테이블 데이터 수정 쿼리 -->
+	<update id="updateKwData" parameterType="kr.or.ddit.vo.PrductVO">
+		/*kr.or.ddit.admin.adminDrugManagement.mapper.IAdminDrugManagementMapper.updateKwData*/
+		update PRDLST_KWRD
+		   set KWRD_CN = #{kwrdCn}
+		 where PRDUCT_NO = #{prductNo}  
+	</update>
+	
+	<!-- 의약품 테이블 데이터 수정 쿼리 -->
+	<update id="updateMdcin" parameterType="kr.or.ddit.vo.PrductVO">
+		/*kr.or.ddit.admin.adminDrugManagement.mapper.IAdminDrugManagementMapper.updateMdcin*/
+		update MDCIN
+		   set MDCIN_IRDNT = #{mdcinIrdnt},
+		       SCLAS_NO = (select SCLAS_NO from SCLAS where SCLAS_NM = #{sclasNm})
+		 where MDCIN_SN = #{mdcinSn}  
+	</update>
+	
+	<!-- 해당하는 의약품의 제품번호 가져오는 쿼리 -->
+	<select id="selectMdPrductNo" parameterType="String" resultType="String">
+		/*kr.or.ddit.admin.adminDrugManagement.mapper.IAdminDrugManagementMapper.selectMdPrductNo*/
+		select pr.PRDUCT_NO  
+  		  from PRDUCT pr
+ 		 INNER JOIN MDCIN md on(pr.PRDUCT_NO = md.PRDUCT_NO)
+ 		 where md.MDCIN_SN = #{mdcinSn} 
+	</select>
+	
+	<update id="drugDelete" parameterType="String">
+		/*kr.or.ddit.admin.adminDrugManagement.mapper.IAdminDrugManagementMapper.drugDelete*/
+		update PRDUCT
+		   set PRDUCT_DELETE_YN = 'Y'
+		 where PRDUCT_NO = (
+		 	select pr.PRDUCT_NO
+		 	  from prduct pr
+		 	  INNER JOIN MDCIN md on(pr.PRDUCT_NO = md.PRDUCT_NO)
+		 	  where md.MDCIN_SN = #{mdcinSn}
+		 )   
+	</update>
+	
+</mapper>

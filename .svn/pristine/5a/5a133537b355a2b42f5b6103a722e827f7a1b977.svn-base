@@ -1,0 +1,15 @@
+package kr.or.ddit.pharmacist.pharmHomeChart.service;
+
+import java.util.List;
+
+import kr.or.ddit.vo.PharmOrderChartVO;
+
+public interface IPharmHomeChartService {
+
+	// 사용자 번호를 이용하여 발주에 대한 데이터 가져오기
+	public List<PharmOrderChartVO> selectOrderChart(int userNo);
+
+	// 사용자 번호를 이용하여 결제 상태에 대한 데이터 가져오기
+	public List<PharmOrderChartVO> selectSetleData(int userNo);
+
+}

@@ -1,0 +1,115 @@
+package kr.or.ddit.security.service;
+
+import java.time.Duration;
+import java.util.Iterator;
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import jakarta.annotation.PostConstruct;
+import jakarta.websocket.Session;
+import kr.or.ddit.ServiceResult;
+import kr.or.ddit.security.mapper.JWTMemberMapper;
+import kr.or.ddit.security.util.TokenProvider;
+import kr.or.ddit.security.vo.Member;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+@Service
+public class JWTMemberService{
+
+	
+	@Autowired
+	private JWTMemberMapper mapper;
+	
+	@Autowired
+	private TokenProvider tokenProvider;
+
+	@Autowired
+	private PasswordEncoder pe;
+
+	@PostConstruct
+	public void init() {
+	    log.info("####### : " + pe.encode("1234"));
+	    log.info("####### : " + pe.encode("1234"));
+	    log.info("####### : " + pe.encode("1234"));
+	    log.info("####### : " + pe.encode("1234"));
+	    log.info("####### : " + pe.encode("1234"));
+	}
+	
+	public ServiceResult checkId(String memId) {
+		ServiceResult result=null;
+		
+		int check=mapper.checkId(memId);
+		
+		if(check==0) {
+			result = ServiceResult.OK;
+		}else {
+			result=ServiceResult.FAILED;
+		}
+		
+		return result;
+	}
+		
+	// 일반 사용자
+	@Transactional
+	public ServiceResult signupUser(Member memberVO) {
+		ServiceResult result=null;
+		
+		String encodePw=pe.encode(memberVO.getUserPassword());
+		memberVO.setUserPassword(encodePw);
+		
+		int status = mapper.signupUser(memberVO);
+		status=mapper.addAuthUser(memberVO.getUserNo());
+		
+		if(status > 0) {
+			
+			result = ServiceResult.OK;
+		}else {
+			result=ServiceResult.FAILED;
+		}
+		
+		return result;
+		
+	}
+	
+	// 약사 
+	@Transactional
+	public ServiceResult signupPharm(Member memberVO) {
+	    ServiceResult result;
+
+		String encodePw=pe.encode(memberVO.getUserPassword());
+		memberVO.setUserPassword(encodePw);
+		
+	    // 1) 사용자 생성 (+ 시퀀스: userNo 세팅)
+	    mapper.signupUser(memberVO);
+	    mapper.addAuthPharm(memberVO.getUserNo());
+
+	    // 2) 약국 생성 (+ 시퀀스: bcncNo 세팅)
+	    mapper.signupPharm(memberVO); 
+
+	    // 3) 카테고리 매핑(bcncNo, ctgryNo 둘 다 사용)
+	    for (String nm : memberVO.getCategories()) {
+	        int ctgryNo = mapper.selectCategory(nm);
+	        mapper.insertCategorySetup(memberVO.getBcncNo(), ctgryNo);
+	    }
+	    result = ServiceResult.OK;
+	    return result;
+	}
+
+
+	
+	public String signin(Member memberVO) {
+		String token=null;
+		
+		Member member= mapper.signin(memberVO);
+		if(member!=null && pe.matches(memberVO.getUserPassword(), member.getUserPassword())) {
+			token = tokenProvider.generateToken(member, Duration.ofMinutes(30));
+		}
+		
+		return token;
+	}
+}

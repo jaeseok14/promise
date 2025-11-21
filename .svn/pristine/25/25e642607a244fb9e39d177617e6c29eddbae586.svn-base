@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="CommonMapper">
+	<sql id="pagingHeader">
+		SELECT b.*
+		FROM (SELECT a.*, ROWNUM rnum
+			FROM (
+	</sql>
+	<sql id="pagingFooter">
+		) a ) b
+		WHERE rnum &gt;= #{startRow}
+		AND rnum &lt;= #{endRow}
+	</sql>
+	<sql id="mapPagingFooter">
+		) a ) b
+		WHERE rnum &gt;= #{pagination.startRow}
+		AND rnum &lt;= #{pagination.endRow}
+	</sql>
+</mapper>

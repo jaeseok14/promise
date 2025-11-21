@@ -1,0 +1,432 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
+<!DOCTYPE html>
+<html>
+
+	 <!-- head태그 -->
+	<%@include file="/WEB-INF/views/adminModule/head.jsp" %>
+
+<body>
+
+    <span class="wrap">
+        <!-- menu(header) -->
+        <%@include file="/WEB-INF/views/adminmodule/header.jsp" %>
+
+        <!-- section -->
+        <span class="section_wrap">
+            <span class="section_title_wrap">
+                <span class="section_title">게시판관리</span>
+                <span class="section_btn_wrap">
+                    <button type="button" class="add_btn">작성하기</button>
+                </span>
+            </span>
+
+            <!-- filter -->
+            <span class="section_filter_wrap">
+                <span class="section_filter_top">
+                    <span class="main_tab_wrap">
+                        <span class="main_tab main_tab1_1 main_tab_on">
+                            <span class="tab_name">공지사항(일반)</span>
+                            <span class="tab_num"><span>2</span></span>
+                        </span>
+                        <span class="main_tab main_tab1_2">
+                            <span class="tab_name">공지사항(약사)</span>
+                            <span class="tab_num"><span>2</span></span>
+                        </span>
+                        <span class="main_tab main_tab2">
+                            <span class="tab_name">1:1 문의(일반)</span>
+                            <span class="tab_num"><span>2</span></span>
+                        </span>
+                        <span class="main_tab main_tab3">
+                            <span class="tab_name">1:1 문의(약사)</span>
+                            <span class="tab_num"><span>2</span></span>
+                        </span>
+                    </span>
+                    <span class="section_search_wrap">
+                        <span class="search_select_wrap">
+                            <span class="search_select">전체</span>
+                            <span class="search_option_wrap">
+                                <span class="search_option">전체</span>
+                                <span class="search_option">제목</span>
+                                <span class="search_option">내용</span>
+                                <span class="search_option">작성자</span>
+                            </span>
+                        </span>
+                        <span class="search_input"><input type="text" placeholder="검색어를 입력해주세요"></span>
+                        <button type="button" class="search_btn"><img src="${pageContext.request.contextPath}/resources/admin/img/icon/search.svg" alt="검색"></button>
+                    </span>
+                </span>
+                <span class="section_filter_bottom">
+                    <span class="sub_tab_wrap sub_tab_wrap2">
+                        <span class="sub_tab">전체</span>
+                        <span class="sub_tab">답변대기</span>
+                        <span class="sub_tab">답변완료</span>
+                    </span>
+                    <span class="sub_tab_wrap sub_tab_wrap3">
+                        <span class="sub_tab">전체</span>
+                        <span class="sub_tab">답변대기</span>
+                        <span class="sub_tab">답변완료</span>
+                    </span>
+                </span>
+            </span>
+            <span class="section_table_wrap section_table_wrap1_1 border_table_wrap">
+                <!-- content -->
+                <table class="section_table" cellspacing="0" cellpadding="0">
+                    <thead>
+                        <tr>
+                            <td class="td_check td_check_all"><input type="checkbox"></td>
+                            <td class="td_num">No.</td>
+                            <td class="td_id">게시글번호</td>
+                            <td class="td_name">제목</td>
+                            <td class="td_state">조회수</td>
+                            <td class="td_date">작성일</td>
+                            <td class="td_view">상세보기</td>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="td_check"><input type="checkbox"></td>
+                            <td class="td_num">2</td>
+                            <td class="td_id">000001</td>
+                            <td class="td_name">일반 공지사항2</td>
+                            <td class="td_state">13</td>
+                            <td class="td_date">2025.07.25</td>
+                            <td class="td_view notice"><img src="${pageContext.request.contextPath}/resources/admin/img/icon/search.svg" alt="상세보기"></td>
+                        </tr>
+                        <tr>
+                            <td class="td_check"><input type="checkbox"></td>
+                            <td class="td_num">1</td>
+                            <td class="td_id">000002</td>
+                            <td class="td_name">일반 공지사항1</td>
+                            <td class="td_state">8</td>
+                            <td class="td_date">2025.07.25</td>
+                            <td class="td_view notice"><img src="${pageContext.request.contextPath}/resources/admin/img/icon/search.svg" alt="상세보기"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </span>
+            <span class="section_table_wrap section_table_wrap1_2 border_table_wrap">
+                <!-- content -->
+                <table class="section_table" cellspacing="0" cellpadding="0">
+                    <thead>
+                        <tr>
+                            <td class="td_check td_check_all"><input type="checkbox"></td>
+                            <td class="td_num">No.</td>
+                            <td class="td_id">게시글번호</td>
+                            <td class="td_name">제목</td>
+                            <td class="td_state">조회수</td>
+                            <td class="td_date">작성일</td>
+                            <td class="td_view">상세보기</td>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="td_check"><input type="checkbox"></td>
+                            <td class="td_num">2</td>
+                            <td class="td_id">000001</td>
+                            <td class="td_name">약사 공지사항2</td>
+                            <td class="td_state">13</td>
+                            <td class="td_date">2025.07.25</td>
+                            <td class="td_view notice"><img src="${pageContext.request.contextPath}/resources/admin/img/icon/search.svg" alt="상세보기"></td>
+                        </tr>
+                        <tr>
+                            <td class="td_check"><input type="checkbox"></td>
+                            <td class="td_num">1</td>
+                            <td class="td_id">000002</td>
+                            <td class="td_name">약사 공지사항1</td>
+                            <td class="td_state">8</td>
+                            <td class="td_date">2025.07.25</td>
+                            <td class="td_view notice"><img src="${pageContext.request.contextPath}/resources/admin/img/icon/search.svg" alt="상세보기"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </span>
+            <span class="section_table_wrap section_table_wrap2 border_table_wrap">
+                <table class="section_table" cellspacing="0" cellpadding="0">
+                    <thead>
+                        <tr>
+                            <td class="td_check td_check_all"><input type="checkbox"></td>
+                            <td class="td_num">No.</td>
+                            <td class="td_id">게시글번호</td>
+                            <td class="td_id">작성아이디</td>
+                            <td class="td_orderer">작성자</td>
+                            <td class="td_name">제목</td>
+                            <td class="td_orderer">담당자</td>
+                            <td class="td_state">상태</td>
+                            <td class="td_date">작성일</td>
+                            <td class="td_view">상세보기</td>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="td_check"><input type="checkbox"></td>
+                            <td class="td_num">2</td>
+                            <td class="td_id">000001</td>
+                            <td class="td_id">sgv6519</td>
+                            <td class="td_orderer">홍길동</td>
+                            <td class="td_name">구매한 제품안에 이물질이 있는...</td>
+                            <td class="td_orderer">박영하</td>
+                            <td class="td_state"><span class="order_state2">답변대기</span></td>
+                            <td class="td_date">2025.07.25</td>
+                            <td class="td_view answer_before"><img src="${pageContext.request.contextPath}/resources/admin/img/icon/search.svg" alt="상세보기"></td>
+                        </tr>
+                        <tr>
+                            <td class="td_check"><input type="checkbox"></td>
+                            <td class="td_num">1</td>
+                            <td class="td_id">000002</td>
+                            <td class="td_id">ddit5912</td>
+                            <td class="td_orderer">추승완</td>
+                            <td class="td_name">이 제품은 추추!!</td>
+                            <td class="td_orderer">박영하</td>
+                            <td class="td_state"><span class="order_state4">답변완료</span></td>
+                            <td class="td_date">2025.07.25</td>
+                            <td class="td_view answer_after"><img src="${pageContext.request.contextPath}/resources/admin/img/icon/search.svg" alt="상세보기"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </span>
+
+            <!-- pagingnation -->
+            <span class="section_page_wrap">
+                <span class="section_page_inner">
+                    <span class="section_page page_off page_prev">이전</span>
+                    <span class="section_page page_on">1</span>
+                    <span class="section_page">2</span>
+                    <span class="section_page">3</span>
+                    <span class="section_page">4</span>
+                    <span class="section_page">5</span>
+                    <span class="section_page page_next">다음</span>
+                </span>
+            </span>
+        </span>
+    </span>
+
+    <span class="board_popup board_popup1">
+        <span class="board_popup_title">공지사항<span class="board_popup_del"><img src="${pageContext.request.contextPath}/resources/admin/img/icon/trash.svg" alt="공지사항 삭제"></span></span>
+        <span class="board_popup_container">
+            <span class="board_popup_con">
+                <span class="board_popup_name">제목</span>
+                <span class="board_popup_input"><input type="text" placeholder="제목을 입력해주세요"></span>
+            </span>
+            <span class="board_popup_con">
+                <span class="board_popup_name">내용</span>
+                <span class="board_popup_textarea">
+                    <textarea placeholder="내용을 입력해주세요"></textarea>
+                </span>
+            </span>
+        </span>
+        <span class="board_popup_btn_wrap">
+            <span class="board_popup_btn_inner">
+                <span class="board_popup_btn">닫기</span>
+                <span class="board_popup_btn">저장</span>
+            </span>
+        </span>
+    </span>  
+
+    <span class="board_popup board_popup2">
+        <span class="board_popup_title">1:1 문의<span class="board_state board_state1">답변대기</span><span class="board_popup_date">문의일자 : 2025.07.25</span></span>
+        <span class="board_popup_container">
+            <span class="board_popup_con">
+                <span class="board_popup_con_third input_con_read">
+                    <span class="board_popup_name">아이디</span>
+                    <span class="board_popup_input"><input type="text" value="sgv6519" readonly></span>
+                </span>
+                <span class="board_popup_con_third input_con_read">
+                    <span class="board_popup_name">이름</span>
+                    <span class="board_popup_input"><input type="text" value="홍길동" readonly></span>
+                </span>
+                <span class="board_popup_con_third input_con_read">
+                    <span class="board_popup_name">연락처</span>
+                    <span class="board_popup_input"><input type="text" value="010-5445-4662" readonly></span>
+                </span>
+            </span>
+            <span class="board_popup_con input_con_read">
+                <span class="board_popup_name">제목</span>
+                <span class="board_popup_input"><input type="text" value="구매한 제품안에 이물질이 있어요..." readonly></span>
+            </span>
+            <span class="board_popup_con input_con_read">
+                <span class="board_popup_name">파일첨부</span>
+                <span class="board_popup_input board_popup_input_file"><img src="${pageContext.request.contextPath}/resources/admin/img/img/drug_img1.jpg" alt="파일첨부"></span>
+            </span>
+            <span class="board_popup_con input_con_read">
+                <span class="board_popup_name">내용</span>
+                <span class="board_popup_textarea">
+                    <textarea readonly>이물질이 있는데 환불 가능한가요?</textarea>
+                </span>
+            </span>
+            <span class="board_popup_con">
+                <span class="board_popup_name">답변</span>
+                <span class="board_popup_textarea">
+                    <textarea placeholder="답변할 내용을 입력해주세요." style="border-color: #ccc;"></textarea>
+                </span>
+            </span>
+        </span>
+        <span class="board_popup_btn_wrap">
+            <span class="board_popup_btn_inner">
+                <span class="board_popup_btn">닫기</span>
+                <span class="board_popup_btn">답변</span>
+            </span>
+        </span>
+    </span>
+
+
+    <!-- 이건 위에꺼랑 합쳐서 경우에 따라 다르게 나오게 작업 -->
+    <span class="board_popup board_popup3">
+        <span class="board_popup_title">1:1 문의<span class="board_state board_state2">답변완료</span><span class="board_popup_date">문의일자 : 2025.07.25</span></span>
+        <span class="board_popup_container">
+            <span class="board_popup_con">
+                <span class="board_popup_con_third input_con_read">
+                    <span class="board_popup_name">아이디</span>
+                    <span class="board_popup_input"><input type="text" value="sgv6519" readonly></span>
+                </span>
+                <span class="board_popup_con_third input_con_read">
+                    <span class="board_popup_name">이름</span>
+                    <span class="board_popup_input"><input type="text" value="홍길동" readonly></span>
+                </span>
+                <span class="board_popup_con_third input_con_read">
+                    <span class="board_popup_name">연락처</span>
+                    <span class="board_popup_input"><input type="text" value="010-5445-4662" readonly></span>
+                </span>
+            </span>
+            <span class="board_popup_con input_con_read">
+                <span class="board_popup_name">제목</span>
+                <span class="board_popup_input"><input type="text" value="이 제품은 추추!!" readonly></span>
+            </span>
+            <span class="board_popup_con input_con_read">
+                <span class="board_popup_name">내용</span>
+                <span class="board_popup_textarea">
+                    <textarea readonly>혹시 오메가3 제품은 입고 언제 될까요?</textarea>
+                </span>
+            </span>
+            <span class="board_popup_con input_con_read">
+                <span class="board_popup_name">답변</span>
+                <span class="board_popup_textarea">
+<textarea placeholder="답변할 내용을 입력해주세요." style="border-color: #ccc;">
+안녕하세요.
+담당자 박영하입니다.
+
+고객님께서 문의 주신 오메가3 입고는 아직 미정이라
+정확한 답변을 드릴 수 없습니다.
+최대한 빨리 재입고하도록 하겠습니다.
+
+저희 Promise를 이용해주셔서 감사합니다.</textarea>
+                </span>
+            </span>
+        </span>
+        <span class="board_popup_btn_wrap">
+            <span class="board_popup_btn_inner">
+                <span class="board_popup_btn" style="width: 100%; background-color: #333;">확인</span>
+            </span>
+        </span>
+    </span>
+    
+    <span class="division_popup division_del_popup">
+        <span class="division_popup_text">정말 삭제하시겠습니까?</span>
+        <span class="division_popup_btn_wrap">
+            <span class="division_popup_btn">아니요</span>
+            <span class="division_popup_btn">예</span>
+        </span>
+    </span>
+</body>
+<script>
+    $(".section_table_wrap1_1").show();
+    $(".main_tab1_1").click(function() {
+        $(".sub_tab_wrap").hide();
+        $(".main_tab").removeClass("main_tab_on");
+        $(this).addClass("main_tab_on");
+        $(".section_table_wrap").hide();
+        $(".section_table_wrap1_1").show();
+        $(".board_popup").hide();
+    });
+    $(".main_tab1_2").click(function() {
+        $(".sub_tab_wrap").hide();
+        $(".main_tab").removeClass("main_tab_on");
+        $(this).addClass("main_tab_on");
+        $(".section_table_wrap").hide();
+        $(".section_table_wrap1_2").show();
+        $(".board_popup").hide();
+    });
+    $(".main_tab2").click(function() {
+        $(".sub_tab_wrap").hide();
+        $(".main_tab").removeClass("main_tab_on");
+        $(this).addClass("main_tab_on");
+        $(".sub_tab_wrap2").show();
+        $(".sub_tab").removeClass("sub_tab_on");
+        $(".sub_tab_wrap2").children(".sub_tab").eq(0).addClass("sub_tab_on");
+        $(".section_table_wrap").hide();
+        $(".section_table_wrap2").show();
+        $(".board_popup").hide();
+    });
+    $(".main_tab3").click(function() {
+        $(".sub_tab_wrap").hide();
+        $(".main_tab").removeClass("main_tab_on");
+        $(this).addClass("main_tab_on");
+        $(".sub_tab_wrap3").show();
+        $(".sub_tab").removeClass("sub_tab_on");
+        $(".sub_tab_wrap3").children(".sub_tab").eq(0).addClass("sub_tab_on");
+        $(".section_table_wrap").hide();
+        $(".section_table_wrap2").show();
+        $(".board_popup").hide();
+    });
+
+    $(".sub_tab").click(function() {
+        $(".sub_tab").removeClass("sub_tab_on");
+        $(this).addClass("sub_tab_on");
+    });
+        
+    $(".notice").click(function(){
+        $(".board_popup1").show();
+    });
+    
+    $(".board_popup_btn").click(function(){
+        $(".board_popup").hide();
+    });
+
+    
+    $(".answer_before").click(function(){
+        $(".board_popup2").show();
+    });
+    
+    $(".answer_after").click(function(){
+        $(".board_popup3").show();
+    });
+    
+
+
+    $(".board_popup_del").click(function(){
+        $(".division_del_popup").show();
+    });
+
+    $(".division_popup_btn").click(function(){
+        $(".division_popup").hide();
+        $(".board_popup").hide();
+    });
+
+    // 옵션 목록 열기/닫기
+    $(".search_select").click(function() {
+        $(".search_option_wrap").slideToggle();
+    });
+
+    // 옵션 클릭 시 텍스트 반영 + 목록 닫기
+    $(".search_option").click(function() {
+        var selectedText = $(this).text(); // 클릭한 옵션의 텍스트
+        $(".search_select").text(selectedText); // 선택된 텍스트로 변경
+        $(".search_option_wrap").slideUp(); // 옵션 목록 닫기
+    });
+
+    // 전체 체크박스 클릭 시 하위 체크박스 모두 체크/해제
+    $(document).on("change", ".td_check_all input[type='checkbox']", function() {
+        var isChecked = $(this).is(":checked");
+        $(".td_check input[type='checkbox']").prop("checked", isChecked);
+    });
+
+    // 개별 체크박스 상태 변경 시 전체 체크박스 상태 반영
+    $(document).on("change", ".td_check input[type='checkbox']", function() {
+        var total = $(".td_check input[type='checkbox']").length;
+        var checked = $(".td_check input[type='checkbox']:checked").length;
+        $(".td_check_all input[type='checkbox']").prop("checked", total === checked);
+    });
+
+</script>
+
+</html>

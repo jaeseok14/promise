@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.or.ddit.user.shop.mapper.FileMapper">
+
+  <!-- ATTACHFILE: FILE_GROUP_NO, FILE_NO, FILE_SAVE_PATH, FILE_NM -->
+  <select id="selectFirstFile" resultType="kr.or.ddit.user.shop.vo.FileInfoVO">
+    SELECT
+      a.FILE_GROUP_NO AS fileGroupNo,
+      a.FILE_SAVE_PATH AS filePath,
+      a.FILE_NM AS fileNm,
+      a.FILE_NO AS ord
+    FROM ATTACHFILE a
+    WHERE a.FILE_GROUP_NO = #{fileGroupNo}
+    ORDER BY a.FILE_NO ASC
+    FETCH FIRST 1 ROWS ONLY
+  </select>
+
+  <select id="selectFiles" resultType="kr.or.ddit.user.shop.vo.FileInfoVO">
+    SELECT
+      a.FILE_GROUP_NO AS fileGroupNo,
+      a.FILE_SAVE_PATH AS filePath,
+      a.FILE_NM AS fileNm,
+      a.FILE_NO AS ord
+    FROM ATTACHFILE a
+    WHERE a.FILE_GROUP_NO = #{fileGroupNo}
+    ORDER BY a.FILE_NO ASC
+  </select>
+
+</mapper>

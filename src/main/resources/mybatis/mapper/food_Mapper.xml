@@ -1,0 +1,454 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.or.ddit.admin.adminFoodList.mapper.FoodMapper">
+
+	<resultMap type="kr.or.ddit.vo.FoodDetailVO" id="prductDetailMap">
+		<id property="prductNo" column="prduct_no"/>
+		<result property="prductNo" column="prduct_no"/>
+		<result property="htfsSttemntNo" column="htfs_sttemnt_no"/>
+		<result property="detailImagePath" column="detail_image_path"/>
+		<result property="prductUnit" column="prduct_unit"/>
+		<result property="prductUntpc" column="prduct_untpc"/>
+		<result property="htfsInvntryQy" column="htfs_invntry_qy"/>
+		<result property="prductNm" column="prduct_nm"/>
+		<result property="prductMakr" column="prduct_makr"/>
+		<result property="prductSlePc" column="prduct_sle_pc"/>
+		<result property="prductSttus" column="prduct_sttus"/>
+		<result property="prductRegistDt" column="prduct_regist_dt"/>
+		<result property="fileGroupNo" column="file_group_no"/>
+		
+		<result property="htfsDc" column="htfs_dc"/>
+		<result property="sclasNo" column="sclas_no"/>
+		
+		<collection property="prdlstKwrdList" resultMap="prdlstKwrdMap"/>
+	</resultMap>
+	
+	<resultMap type="kr.or.ddit.vo.PrdlstKwrdVO" id="prdlstKwrdMap">
+		<id property="kwrdNo" column="kwrd_no"/>		
+		<result property="kwrdNo" column="kwrd_no"/>		
+		<result property="kwrdCn" column="kwrd_cn"/>
+		<result property="prductNo" column="prduct_no"/>		
+	</resultMap>
+				
+<sql id="htfsSearch">
+    <if test="searchWord != null and searchWord != ''">
+        <choose>
+            <when test="searchType == 'name'">
+                AND p.PRDUCT_NM LIKE '%' || #{searchWord} || '%'
+            </when>
+            <when test="searchType == 'maker'">
+                AND p.PRDUCT_MAKR LIKE '%' || #{searchWord} || '%'
+            </when>
+            <otherwise>
+                AND (
+                    p.PRDUCT_NM LIKE '%' || #{searchWord} || '%'
+                    OR p.PRDUCT_MAKR LIKE '%' || #{searchWord} || '%'
+                )
+            </otherwise>
+        </choose>
+    </if>
+</sql>
+
+<sql id="htfsCategory">
+	<if test="sclasNo != null and sclasNo != ''">
+		and sclas_no = #{sclasNo}
+	</if>
+</sql>
+
+<!-- 
+			등록이벤트는 여러 프로세스에 의해서 동작합니다.
+			파일을 먼저 쓰고 제품 쓰고 건기식을 씁니다. 아래는 그와같은 순서
+		-->
+		
+		
+		
+		
+		
+		
+		<insert id="insertAttachfile" parameterType="ProductFileVO">
+		    <!-- 파일 그룹 번호 먼저 조회 -->
+<!-- 		    <selectKey keyProperty="fileGroupNo" order="BEFORE" resultType="int"> -->
+<!-- 		        SELECT SEQ_FILE_GROUP_NO.NEXTVAL FROM DUAL -->
+<!-- 		    </selectKey> -->
+		
+		    insert into attachfile (
+		        file_group_no, file_no, file_nm, file_size, file_Fancysize, file_mime, file_save_path
+		    ) values (
+		        #{fileGroupNo}, SEQ_FILE_NO.nextval, #{fileName}, #{fileSize}, 
+		        #{fileFancysize}, #{fileMime}, #{fileSavepath}
+		    )
+		</insert>
+			
+		<!-- 제품 등록 -->	
+		<insert id="insertFood" parameterType="kr.or.ddit.vo.PrductVO">
+	    <selectKey keyProperty="prductNo" resultType="string" order="BEFORE">
+	        SELECT SEQ_PRDUCT.NEXTVAL FROM DUAL
+	    </selectKey>
+	
+	    INSERT INTO PRDUCT (
+	        PRDUCT_NO, PRDUCT_NM, PRDUCT_MAKR, PRDUCT_SLE_PC, FILE_GROUP_NO,
+	        PRDUCT_UNTPC, PRDUCT_UNIT, PRDUCT_STTUS, PRDUCT_REGIST_DT,
+	        DETAIL_IMAGE_PATH
+	    ) VALUES (
+	        #{prductNo}, #{prductNm}, #{prductMakr}, #{prductSlePc}, #{fileGroupNo},
+	        #{prductUntpc}, #{prductUnit}, #{prductSttus}, SYSDATE,
+	        #{detailImagePath}
+	    )
+		</insert>
+	    
+		<!-- 건강기능식품 등록 -->
+		<!-- kr.or.ddit.admin.adminFoodList.mapper.IadminFoodListMapper.insertHtfs -->	
+		<insert id="insertHtfs" parameterType="kr.or.ddit.vo.FoodDetailVO">
+		    INSERT INTO HTFS (
+		        HTFS_STTEMNT_NO, PRDUCT_NO, SCLAS_NO, HTFS_INVNTRY_QY, HTFS_DC
+		    ) VALUES (
+		      	SEQ_HTFS_STTEMNT.nextval, #{prductNo}, #{sclasNo}, #{htfsInvntryQy}, #{htfsDc}
+		    )
+		</insert>
+		
+		<insert id="insertKeyword" parameterType="kr.or.ddit.vo.PrductVO">
+		INSERT INTO PRDLST_KWRD(
+			KWRD_NO, KWRD_CN, PRDUCT_NO
+		) VALUES(
+			SEQ_PRDLST_KWRD.NEXTVAL, #{kwrdCn},#{prductNo}
+		)
+		</insert>
+		
+		
+			
+	
+
+		<!-- kr.or.ddit.admin.adminFoodList.mapper.IadminFoodListMapper.getFoodList -->
+		<select id="getFoodList" resultType="kr.or.ddit.vo.FoodDetailVO">
+		          SELECT
+		    p.PRDUCT_NO,                 -- 제품 번호
+		    p.PRDUCT_NM,                 -- 제품 명
+		    p.PRDUCT_MAKR,               -- 제품 제조사
+		    p.PRDUCT_STTUS,              -- 제품 판매여부
+		    p.PRDUCT_SLE_PC,             -- 제품 판매가
+		    p.PRDUCT_REGIST_DT,          -- 제품 등록일
+		    (
+		        SELECT inv.INVNTRY_QY
+		        FROM INVNTRY inv
+		        WHERE inv.PRDUCT_NO = p.PRDUCT_NO
+		    ) AS CNT,                    -- 재고 수량 (서브쿼리)
+		    h.HTFS_STTEMNT_NO,           -- 건강기능식품 제조신고번호
+		    h.SCLAS_NO,                  -- 소분류코드
+		    h.HTFS_INVNTRY_QY,           -- 건강기능식품 재고수량
+		    h.HTFS_DC                    -- 건강기능식품 설명
+		FROM
+		    PRDUCT p
+		INNER JOIN
+		    HTFS h
+		ON
+		    p.PRDUCT_NO = h.PRDUCT_NO
+		    </select>
+
+      <!-- 상세 보기 (제조신고번호 기준) -->
+    <!-- kr.or.ddit.admin.adminFoodList.mapper.IadminFoodListMapper.getHtfsDetail --> 
+    <select id="getHtfsDetail" parameterType="String" resultType="kr.or.ddit.vo.FoodDetailVO">
+         SELECT 
+            htfs_sttemnt_no,
+            prduct_no,
+            sclas_no,
+            htfs_invntry_qy,
+			htfs_dc  
+        FROM HTFS
+        WHERE htfs_sttemnt_no = #{htfs_sttemnt_no}
+    </select>
+    
+	      <!-- 검색 목록 조회 -->
+	    <!-- kr.or.ddit.admin.adminFoodList.mapper.IadminFoodListMapper.searchHtfsList -->
+	<select id="searchHtfsList" resultType="kr.or.ddit.vo.FoodVO">
+	    SELECT 
+	        PRDUCT_NO     AS prductNo,
+	        PRDUCT_NM     AS prductNm,
+	        PRDUCT_MAKR   AS prductMakr,
+	        PRDUCT_SEL_PC AS prductSelPc,
+	        PRDUCT_STTUS  AS prductSttus,
+	        PRDUCT_REGIST_DT AS prductRegistDt
+	    FROM PRDUCT
+	    ORDER BY TO_DATE(PRDUCT_REGIST_DT, 'YYYY.MM.DD') DESC
+	</select>
+
+
+	<!-- kr.or.ddit.admin.adminFoodList.mapper.IadminFoodListMapper.selectNoticeCount -->
+	<select id="selectNoticeCount" parameterType="kr.or.ddit.vo.PaginationInfoVO" resultType="int">
+		select
+			count(htfs_sttemnt_no)
+		from HTFS
+		where 1=1
+		<include refid="htfsSearch"/>
+	</select>
+	
+	
+	<!-- kr.or.ddit.admin.adminFoodList.mapper.IadminFoodListMapper.selectNoticeList -->
+	<select id="selectNoticeList" parameterType="map" 
+        resultType="kr.or.ddit.vo.FoodDetailVO">
+    SELECT b.*
+    FROM (
+        SELECT a.*, ROW_NUMBER() OVER (ORDER BY a.htfs_sttemnt_no DESC) rnum
+        FROM (
+            SELECT
+                p.prduct_no,
+                htfs_sttemnt_no,
+                sclas_no,
+                htfs_invntry_qy,
+                prduct_nm,
+                prduct_makr,
+                prduct_sle_pc,
+                prduct_sttus,
+                prduct_regist_dt,
+                (SELECT COUNT(*) 
+                 FROM PRDUCT nf 
+                 WHERE nf.prduct_no = p.prduct_no) AS fileCount
+            FROM PRDUCT p
+            INNER JOIN HTFS h ON p.prduct_no = h.prduct_no
+            WHERE 1=1
+            <!-- 카테고리 조건 -->
+            <if test="category != null and category != '' and category != '전체'">
+                AND h.sclas_no = #{category}
+            </if>
+            <!-- 검색 조건 (LIKE 절 수정) -->
+            <if test="searchWord != null and searchWord != ''">
+                <choose>
+                    <when test="searchType == 'name'">
+                        AND p.PRDUCT_NM LIKE '%' || #{searchWord} || '%'
+                    </when>
+                    <when test="searchType == 'maker'">
+                        AND p.PRDUCT_MAKR LIKE '%' || #{searchWord} || '%'
+                    </when>
+                    <otherwise>
+                        AND (
+                            p.PRDUCT_NM LIKE '%' || #{searchWord} || '%'
+                            OR p.PRDUCT_MAKR LIKE '%' || #{searchWord} || '%'
+                        )
+                    </otherwise>
+                </choose>
+            </if>
+            ORDER BY p.prduct_regist_dt DESC
+        ) a
+    ) b
+    <![CDATA[
+    WHERE b.rnum >= #{startRow} AND b.rnum <= #{endRow}
+    ]]>
+</select>
+		
+		
+			
+		<!-- kr.or.ddit.admin.adminFoodList.mapper.IadminFoodListMapper.getCountByCategory -->
+		<select id="getCountByCategory" parameterType="String" resultType="int">
+	    SELECT COUNT(*)
+	    FROM HTFS
+	    WHERE sclas_no = #{category}
+		</select>
+		
+		<!-- kr.or.ddit.admin.adminFoodList.mapper.IadminFoodListMapper.getTotalCount -->
+		<select id="getTotalCount" resultType="int">
+	    SELECT COUNT(*) FROM HTFS
+		</select>
+
+
+		<!-- kr.or.ddit.admin.adminFoodList.mapper.IadminFoodListMapper.selectNoticeCountByCategory -->
+		<select id="selectNoticeCountByCategory" resultType="int">
+		    SELECT COUNT(*)
+		    FROM PRDUCT p
+		    INNER  JOIN HTFS h ON p.PRDUCT_NO = h.PRDUCT_NO
+		    WHERE 1=1
+		    <if test="category != null and category != '' and category != '전체' and category != ''">
+		        AND h.SCLAS_NO = #{category}
+		    </if>
+		    
+		    <include refid="htfsSearch"/>
+		</select>
+		
+		
+		<!-- kr.or.ddit.admin.adminFoodList.mapper.IadminFoodListMapper.getSclasCodesByPrductNo -->
+		<select id="getSclasCodesByPrductNo" resultType="string">
+		    SELECT sclas_no
+		    FROM htfs
+		    WHERE prduct_no = #{prductNo}
+		</select>
+		
+		
+		
+		
+	
+		<!-- kr.or.ddit.admin.adminFoodList.mapper.IadminFoodListMapper.getPrductByNo -->
+		<select id="getPrductByNo" parameterType="String" resultMap="prductDetailMap">
+			 select
+                p.prduct_no,
+                htfs_sttemnt_no,
+                sclas_no,
+                detail_image_path,
+                prduct_unit,
+                prduct_untpc,
+                htfs_invntry_qy,
+                prduct_nm,
+                prduct_makr,
+                prduct_sle_pc,
+                prduct_sttus,
+                prduct_regist_dt,
+                file_group_no,
+                h.htfs_dc,
+                (select sclas_no from sclas s where h.sclas_no = s.sclas_no) as sclas_no,
+				kwrd_cn
+            from PRDUCT P inner join HTFS h on p.prduct_no = h.prduct_no
+            			  left outer join prdlst_kwrd pk on(p.prduct_no = pk.prduct_no)
+      		 WHERE p.prduct_no = #{prductNo}
+		</select>
+		
+		<!-- kr.or.ddit.admin.adminFoodList.mapper.IadminFoodListMapper.getAttachFilesByGroupNo -->
+		<select id="getAttachFilesByGroupNo" parameterType="int" resultType="kr.or.ddit.vo.AttachfileVO">
+		    SELECT 
+		        FILE_GROUP_NO,
+		        FILE_NO,
+		        FILE_NM,
+		        FILE_SIZE,
+		        FILE_FANCYSIZE,
+		        FILE_MIME,
+		        FILE_SAVE_PATH
+		    FROM ATTACHFILE
+		    WHERE FILE_GROUP_NO = #{fileGroupNo}
+		    
+		    ORDER BY FILE_NO
+		</select>
+		
+		<!-- kr.or.ddit.admin.adminFoodList.mapper.IadminFoodListMapper.selectNotice -->
+		
+		<select id="selectNotice" parameterType="int" >
+		select
+				PRDUCT_NO,
+		        FILE_NO,
+		        FILE_NM,
+		        FILE_SIZE,
+		        FILE_FANCYSIZE,
+		        FILE_MIME,
+		        FILE_SAVE_PATH
+		from 
+			where prduct_no= #{prductNo}
+		</select>
+		
+		
+		
+		
+		
+		
+		<!-- kr.or.ddit.admin.adminFoodList.mapper.IadminFoodListMapper.updatePrduct -->
+		<update id="updatePrduct" parameterType="FoodDetailVO">
+		    UPDATE PRDUCT
+		    SET 
+		       
+		       PRDUCT_NM = #{prductNm},
+		        PRDUCT_MAKR = #{prductMakr},
+		        PRDUCT_SLE_PC = #{prductSlePc},
+		        PRDUCT_UNTPC = #{prductUntpc},
+		        PRDUCT_UNIT = #{prductUnit},
+		        FILE_GROUP_NO = #{fileGroupNo},
+		        PRDUCT_STTUS = #{prductSttus},
+		   		TAKNG_MTH = #{takngMth},
+		   		PRDUCT_EFCY_CN = #{prductEfcyCn},
+		        <if test="detailImagePath != null and detailImagePath != ''">
+		            DETAIL_IMAGE_PATH = #{detailImagePath}
+		        </if>
+		    WHERE PRDUCT_NO = #{prductNo}
+		</update>
+		
+		
+		<!-- kr.or.ddit.admin.adminFoodList.mapper.IadminFoodListMapper.updateHtfs -->
+		<update id="updateHtfs" parameterType="FoodDetailVO">
+		   UPDATE HTFS
+		    <set>
+		        <if test="sclasNo != null and sclasNo != ''">
+		            SCLAS_NO = #{sclasNo}
+		        </if>
+		        <if test="htfsInvntryQy != null">
+		            , HTFS_INVNTRY_QY = #{htfsInvntryQy}
+		        </if>
+		        <if test="htfsDc != null and htfsDc != ''">
+		            , HTFS_DC = #{htfsDc}
+		        </if>
+		    </set>
+		    WHERE PRDUCT_NO = #{prductNo}
+		</update>
+
+
+		<delete id="deleteHtfs" parameterType="string">
+    	DELETE FROM HTFS
+    	WHERE PRDUCT_NO = #{prductNo}
+		</delete>		
+				
+				
+				
+				
+		<!-- kr.or.ddit.admin.adminFoodList.mapper.IadminFoodListMapper.deletePrduct -->
+		<delete id="deleteProduct" parameterType="string">
+	    	DELETE FROM PRDUCT
+	    	WHERE PRDUCT_NO = #{prductNo}
+		</delete>
+		
+
+		
+		<!-- kr.or.ddit.admin.adminFoodList.mapper.IadminFoodListMapper.selectFileGroupNo -->
+		<select id="selectFileGroupNo" resultType="int">
+			select SEQ_FILE_GROUP_NO.nextval from dual
+		</select>
+		
+		
+	<select id="noticeDownload" parameterType="int" resultType="kr.or.ddit.vo.FileVO">
+		select
+		file_no, file_name, file_size, file_fancysize, file_mime,file_save_path
+		from ATTACH
+		where file_no = #{fileNo}
+	</select>
+	
+		
+		
+		
+				
+	<select id="selectSclasByThree" resultType="kr.or.ddit.vo.SclasVO">
+		select 
+    		sclas_no, sclas_nm, mlsfc_no, 
+    		(select count(*) from htfs h where s.sclas_no = h.sclas_no) as "htfsCnt"
+			from sclas s
+		where mlsfc_no = 3
+	</select>
+	
+	<select id="selectHtfsCount" parameterType="kr.or.ddit.vo.PaginationInfoVO" resultType="int">
+		select
+			count(htfs_sttemnt_no)
+		from HTFS
+		where 1=1
+		<include refid="htfsCategory"/>
+<!-- 		<include refid="htfsSearch"/> -->
+	</select>
+	
+	<select id="selectHtfsList" parameterType="kr.or.ddit.vo.PaginationInfoVO" resultType="kr.or.ddit.vo.FoodDetailVO">
+		SELECT b.*
+		FROM (
+			SELECT a.*, ROW_NUMBER() OVER (ORDER BY a.prduct_regist_dt DESC) rnum
+			FROM (
+				SELECT
+					p.prduct_no,
+					htfs_sttemnt_no,
+					sclas_no,
+					htfs_invntry_qy,
+					prduct_nm,
+					prduct_makr,
+					prduct_sle_pc,
+					prduct_sttus,
+					prduct_regist_dt
+				FROM PRDUCT p 
+				INNER JOIN HTFS h ON p.prduct_no = h.prduct_no
+				<!--INNER JOIN PRDLST_KWRD k ON p.prduct_no = k.prduct_no-->
+				WHERE 1=1
+				<include refid="htfsSearch"/> 
+				<include refid="htfsCategory"/>
+			) a
+		) b
+	    <![CDATA[
+	    WHERE b.rnum >= #{startRow} AND b.rnum <= #{endRow}
+	    ]]>
+	</select>
+
+</mapper>

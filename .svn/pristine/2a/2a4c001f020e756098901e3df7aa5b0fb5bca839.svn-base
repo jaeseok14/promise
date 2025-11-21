@@ -1,0 +1,193 @@
+package kr.or.ddit.admin.controller;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+@Controller
+@RequestMapping("/admin")
+public class AdminController {
+	
+	@GetMapping("/boardList")
+	public String boardList(Model model) {		
+		model.addAttribute("activeMenu","board");
+		return "admin/board/board_list";
+	}
+	
+	@GetMapping("/chat")
+	public String chat(Model model) {
+		model.addAttribute("activeMenu","chat");
+		return "admin/chat/chat";
+	}
+	
+	@GetMapping("/division")
+	public String division(Model model) {
+		model.addAttribute("activeMenu","division");
+		return "admin/division/division";
+	}
+	
+	@GetMapping("/drugDetail")
+	public String drugDetail(Model model) {
+		model.addAttribute("activeMenu","drug");
+		return "admin/drug/drug_detail";
+	}
+	
+	@GetMapping("/drugList")
+	public String drugList(Model model) {
+		model.addAttribute("activeMenu","drug");
+		return "admin/drug/drug_list";
+	}
+	
+	@GetMapping("/deliveryList")
+	public String deliveryList(Model model) {
+		model.addAttribute("activeMenu","delivery");
+		return "admin/delivery/delivery_list";
+	}
+	
+	@GetMapping("/deliveryDetail")
+	public String deliveryDetail(Model model) {
+		model.addAttribute("activeMenu","delivery");
+		return "admin/delivery/delivery_detail";
+	}
+	
+	@GetMapping("/foodDetail")
+	public String foodDetail(Model model) {
+		model.addAttribute("activeMenu","food");
+		return "admin/food/food_detail";
+	}
+	
+	@GetMapping("/foodList")
+	public String foodList(Model model) {
+		model.addAttribute("activeMenu","food");
+		return "admin/food/food_list";
+	}
+	
+	
+//	@GetMapping("/home")
+//	public String home(Model model) {
+//		model.addAttribute("activeMenu","home");
+//		return "admin/home/home";
+//	}
+	
+	
+	@GetMapping("/map")
+	public String map(Model model) {
+		model.addAttribute("activeMenu","map");
+		return "admin/map/map";
+	}
+	
+	
+	@GetMapping("/memberList")
+	public String memberlist(Model model) {
+		model.addAttribute("activeMenu","member");
+		return "admin/member/member_list";
+	}
+	
+	
+	@GetMapping("/memberDetail1")
+	public String memberDetail1(Model model) {
+		model.addAttribute("activeMenu","member");
+		return "admin/member/member1_detail";
+	}
+	
+	
+	@GetMapping("/memberDetail2")
+	public String memberDetail2(Model model) {
+		model.addAttribute("activeMenu","member");
+		return "admin/member/member2_detail";
+	}
+	
+	
+	@GetMapping("/memberDetail3")
+	public String memberDetail3(Model model) {
+		model.addAttribute("activeMenu","member");
+		return "admin/member/member3_detail";
+	}
+	
+	
+//	@GetMapping("/orderDetail")
+//	public String orderDetail(Model model) {
+//		model.addAttribute("activeMenu","order");
+//		return "admin/order/order_detail";
+//	}
+	
+	
+//	@GetMapping("/orderList")
+//	public String orderList(Model model) {
+//		model.addAttribute("activeMenu","order");
+//		return "admin/order/order_list";
+//	}
+	
+	
+//	@GetMapping("/orderingList")
+//	public String orderingList(Model model) {
+//		model.addAttribute("activeMenu","ordering");
+//		return "admin/ordering/ordering_list";
+//	}
+//	
+//	@GetMapping("/orderingDetail")
+//	public String orderingDetail(Model model) {
+//		model.addAttribute("activeMenu","ordering");
+//		return "admin/ordering/ordering_detail";
+//	}
+	
+	@GetMapping("/payment")
+	public String payment(Model model) {
+		model.addAttribute("activeMenu","payment");
+		return "admin/payment/payment";
+	}
+	
+	@GetMapping("/reviewList")
+	public String review(Model model) {
+		model.addAttribute("activeMenu","review");
+		return "admin/review/review_list";
+	}
+	
+	@GetMapping("/schedule")
+	public String schedule(Model model) {
+		model.addAttribute("activeMenu","schedule");
+		return "admin/schedule/schedule";
+	}
+	
+	@GetMapping("/singoList")
+	public String singo_list(Model model) {
+		model.addAttribute("activeMenu","singo");
+		return "admin/singo/singo_list";
+	}
+	
+	
+	@GetMapping("/saleDayList")
+	public String saleDayList(Model model) {
+		model.addAttribute("activeMenu","sale");
+		return "admin/sale/sale_day_list";
+	}
+	
+	
+	@GetMapping("/saleList")
+	public String saleList(Model model) {
+		model.addAttribute("activeMenu","sale");
+		return "admin/sale/sale_list";
+	}
+	
+	
+	@GetMapping("/setting")
+	public String setting(Model model) {
+		model.addAttribute("activeMenu","setting");
+		return "admin/setting/setting";
+	}
+	
+	
+//	@GetMapping("/storageDetail")
+//	public String storageDetail(Model model) {
+//		model.addAttribute("activeMenu","storage");
+//		return "admin/storage/storage_detail";
+//	}
+//	
+//	
+//	@GetMapping("/storageList")
+//	public String storageList(Model model) {
+//		model.addAttribute("activeMenu","storage");
+//		return "admin/storage/storage_list";
+//	}
+}

@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.or.ddit.user.shop.mapper.CartMapper">
+
+  <!-- 카트번호 -->
+  <select id="selectUserCartNo" resultType="long">
+    SELECT USER_CART_NO
+      FROM USER_CART
+     WHERE USER_NO = #{userNo}
+     FETCH FIRST 1 ROWS ONLY
+  </select>
+
+  <!-- 카트 생성 -->
+  <insert id="insertUserCart">
+    INSERT INTO USER_CART (USER_CART_NO, USER_NO)
+    VALUES (USER_CART_NO_SEQ.NEXTVAL, #{userNo})
+  </insert>
+
+  <!-- 담기(upsert) -->
+  <update id="mergeCartItem">
+    MERGE INTO USER_CART_ITEM t
+    USING (
+      SELECT #{userCartNo} AS USER_CART_NO,
+             #{prductNo,jdbcType=VARCHAR} AS PRDUCT_NO
+      FROM DUAL
+    ) s
+    ON (t.USER_CART_NO = s.USER_CART_NO AND t.PRDUCT_NO = s.PRDUCT_NO)
+    WHEN MATCHED THEN
+      UPDATE SET t.USER_CART_ITEM_QY = NVL(t.USER_CART_ITEM_QY, 0) + #{qty}
+    WHEN NOT MATCHED THEN
+      INSERT (USER_CART_ITEM_NO, USER_CART_NO, PRDUCT_NO, USER_CART_ITEM_QY)
+      VALUES (USER_CART_ITEM_NO_SEQ.NEXTVAL, #{userCartNo}, #{prductNo,jdbcType=VARCHAR}, #{qty})
+  </update>
+
+  <!-- 내 장바구니 목록 -->
+  <select id="selectCartItemsByUser" parameterType="long" resultType="map">
+    SELECT
+      uci.USER_CART_ITEM_NO               AS "userCartItemNo",
+      uc.USER_CART_NO                     AS "userCartNo",
+      p.PRDUCT_NO                         AS "productNo",
+      p.PRDUCT_NM                         AS "productNm",
+      p.PRDUCT_SLE_PC                     AS "productSlePc",
+      p.FILE_GROUP_NO                     AS "fileGroupNo",
+      CASE
+        WHEN p.DETAIL_IMAGE_PATH IS NULL OR p.DETAIL_IMAGE_PATH = '' THEN '/img/img/default_detail.png'
+        WHEN INSTR(p.DETAIL_IMAGE_PATH, '/attachFile/') = 1
+             THEN REPLACE(p.DETAIL_IMAGE_PATH, '/attachFile', '/document/attachfile')
+        ELSE p.DETAIL_IMAGE_PATH
+      END                                  AS "defaultImagePath",
+      NVL(uci.USER_CART_ITEM_QY, 1)        AS "qty",
+      NVL(uci.USER_CART_ITEM_QY, 1)        AS "userCartItemQy"  -- 프론트 호환용(중복 alias)
+    FROM USER_CART uc
+    JOIN USER_CART_ITEM uci ON uci.USER_CART_NO = uc.USER_CART_NO
+    JOIN PRDUCT p           ON p.PRDUCT_NO       = uci.PRDUCT_NO
+    WHERE uc.USER_NO = #{userNo}
+    ORDER BY uci.USER_CART_ITEM_NO DESC
+  </select>
+
+  <!-- 수량 설정(절대값) -->
+  <update id="updateCartItemQty">
+    UPDATE USER_CART_ITEM uci
+       SET uci.USER_CART_ITEM_QY = #{qty}
+     WHERE uci.USER_CART_ITEM_NO = #{userCartItemNo}
+       AND EXISTS (
+         SELECT 1
+           FROM USER_CART uc
+          WHERE uc.USER_CART_NO = uci.USER_CART_NO
+            AND uc.USER_NO = #{userNo}
+       )
+  </update>
+
+  <!-- 단건 삭제 -->
+  <delete id="deleteCartItem">
+    DELETE FROM USER_CART_ITEM uci
+     WHERE uci.USER_CART_ITEM_NO = #{userCartItemNo}
+       AND EXISTS (
+         SELECT 1
+           FROM USER_CART uc
+          WHERE uc.USER_CART_NO = uci.USER_CART_NO
+            AND uc.USER_NO = #{userNo}
+       )
+  </delete>
+
+  <!-- 다건 삭제 -->
+  <delete id="deleteCartItems">
+    DELETE FROM USER_CART_ITEM uci
+     WHERE uci.USER_CART_ITEM_NO IN
+     <foreach collection="ids" item="id" open="(" separator="," close=")">
+       #{id}
+     </foreach>
+       AND EXISTS (
+         SELECT 1
+           FROM USER_CART uc
+          WHERE uc.USER_CART_NO = uci.USER_CART_NO
+            AND uc.USER_NO = #{userNo}
+       )
+  </delete>
+
+  <!-- 최근 주문 상품 (최근 N개월, 배송완료) -->
+  <select id="selectRecentOrderedProducts" resultType="map">
+    SELECT
+      p.PRDUCT_NO                    AS "productNo",
+      p.PRDUCT_NM                    AS "productNm",
+      p.PRDUCT_SLE_PC                AS "productSlePc",
+      p.FILE_GROUP_NO                AS "fileGroupNo",
+      CASE
+        WHEN p.DETAIL_IMAGE_PATH IS NULL OR p.DETAIL_IMAGE_PATH = '' THEN '/img/img/default_detail.png'
+        WHEN INSTR(p.DETAIL_IMAGE_PATH, '/attachFile/') = 1
+             THEN REPLACE(p.DETAIL_IMAGE_PATH, '/attachFile', '/document/attachfile')
+        ELSE p.DETAIL_IMAGE_PATH
+      END                            AS "defaultImagePath",
+      MAX(uo.USER_ORDER_DT)          AS "lastOrderDt"
+    FROM USER_ORDER uo
+    JOIN USER_ORDER_ITEM uoi ON uoi.USER_ORDER_NO = uo.USER_ORDER_NO
+    JOIN PRDUCT p           ON p.PRDUCT_NO       = uoi.PRDUCT_NO
+    WHERE uo.USER_NO = #{userNo}
+      AND uo.USER_ORDER_STTUS = '배송완료'
+      AND uo.USER_ORDER_DT >= ADD_MONTHS(SYSDATE, -#{months})
+    GROUP BY p.PRDUCT_NO, p.PRDUCT_NM, p.PRDUCT_SLE_PC, p.FILE_GROUP_NO, p.DETAIL_IMAGE_PATH
+    ORDER BY "lastOrderDt" DESC
+    FETCH FIRST #{limit} ROWS ONLY
+  </select>
+
+  <!-- 배지용: 장바구니 총 수량 합 -->
+  <select id="selectCartCount" resultType="int">
+    SELECT NVL(SUM(uci.USER_CART_ITEM_QY), 0)
+      FROM USER_CART uc
+      LEFT JOIN USER_CART_ITEM uci ON uci.USER_CART_NO = uc.USER_CART_NO
+     WHERE uc.USER_NO = #{userNo}
+  </select>
+
+</mapper>

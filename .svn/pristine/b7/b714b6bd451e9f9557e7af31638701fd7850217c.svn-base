@@ -1,0 +1,17 @@
+package kr.or.ddit.admin.adminDelivery.service;
+
+import java.util.List;
+import java.util.Map;
+
+import kr.or.ddit.util.ParamMap;
+import kr.or.ddit.vo.DlivyVO;
+
+public interface IAdminDeliveryService {
+
+	public List<DlivyVO> getDlivyList(ParamMap param);
+
+	public Map<String, Object> getDlivyTabCount(Map<String, Object> param);
+
+	public ParamMap getDlivyVO(int dlivyNo);
+
+}

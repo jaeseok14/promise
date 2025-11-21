@@ -1,0 +1,256 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
+<!DOCTYPE html>
+<html>
+
+	 <!-- head태그 -->
+	<%@include file="/WEB-INF/views/adminModule/head.jsp" %>
+
+<body>
+
+    
+
+    <span class="wrap">
+		<!-- menu(header) -->
+        <%@include file="/WEB-INF/views/adminModule/header.jsp" %>
+
+
+        <!-- section -->
+        <span class="section_wrap">
+            <span class="section_title_wrap">
+                <!-- 상태에 따라 약품추가/약품수정 -->
+                <span class="section_title">
+                    <span>건강기능식품 관리</span>
+                    <span class="section_arrow"><img src="${pageContext.request.contextPath}/resources/admin/img/icon/section_arrow.svg" alt="경로"></span>
+                    <span>텐텐맛 멀티비타민 츄정</span>
+                </span> 
+                <span class="section_btn_wrap">
+                    <button type="button" class="del_btn">삭제</button>
+                    <button type="button" class="add_btn">약품 저장</button>
+                </span>
+            </span>
+            
+            <!-- 약품이미지 / 약품번호 / 제조사 / 분류 / 타입 / 약품명 / 판매가 / 도매가:최소주문 / 재고 / 판매여부 / 등록일 -->
+            <span class="section_info_wrap">
+                <span class="drug_info_wrap">
+                    <span class="drug_info_top">
+                        <span class="drug_info_code">제품번호 : 195700020</span>
+                        <span class="section_toggle_wrap">
+                            <span class="section_toggle_name">판매여부</span>
+                            <span class="section_toggle">                        
+                                <span class="toggle_btn toggle_btn_on">
+                                    <span class="toggle_circle"></span>
+                                </span>
+                            </span>
+                        </span>
+                        <!-- 수정이 진행된 약품이라면 '수정일'로 -->
+                        <span class="drug_info_date">등록일 : 2025년 7월 25일 </span>
+                    </span>
+
+                    <span class="info_top_wrap">
+
+                        <span class="info_img_wrap">
+                            <span class="input_con_name">이미지 등록</span>
+                            <span class="durg_info_img_wrap">
+                                <span class="drug_info_img">
+                                    <span class="drug_info_img_default"><img src="${pageContext.request.contextPath}/resources/admin/img/icon/upload.svg" alt="이미지 등록"></span>
+                                    <input type="file" class="img_upload">
+                                    <span class="drug_info_img_del"><img src="${pageContext.request.contextPath}/resources/admin/img/icon/close.svg" alt="닫기"></span>
+                                </span>
+                                <span class="drug_info_img">
+                                    <span class="drug_info_img_default"><img src="${pageContext.request.contextPath}/resources/admin/img/icon/upload.svg" alt="이미지 등록"></span>
+                                    <input type="file" class="img_upload">
+                                    <span class="drug_info_img_del"><img src="${pageContext.request.contextPath}/resources/admin/img/icon/close.svg" alt="닫기"></span>
+                                </span>
+                                <span class="drug_info_img">
+                                    <span class="drug_info_img_default"><img src="${pageContext.request.contextPath}/resources/admin/img/icon/upload.svg" alt="이미지 등록"></span>
+                                    <input type="file" class="img_upload">
+                                    <span class="drug_info_img_del"><img src="${pageContext.request.contextPath}/resources/admin/img/icon/close.svg" alt="닫기"></span>
+                                </span>
+                            </span>
+                        </span>
+                        
+                        <span class="info_tab_wrap">
+                            <span class="info_main_tab_wrap">
+                                <span class="input_con_name">분류</span>
+                                <span class="info_main_tab_inner">
+                                    <span class="info_main_tab info_main_tab_on">건강기능식품</span>
+                                </span>
+                            </span>
+
+                            <span class="info_sub_tab_wrap">
+                                <span class="input_con_name margin_none">타입</span>
+                                <span class="info_sub_tab_container">
+                                    <span class="info_sub_tab_con" style="display: inline-block;">
+                                        <span class="info_sub_tab info_sub_tab_on">면역력 증진</span> <!-- 홍삼, 아연, 프로폴리스 등 -->
+                                        <span class="info_sub_tab">피로 회복</span> <!-- 비타민B군, 마카, 타우린 등 -->
+                                        <span class="info_sub_tab">기억력 개선</span> <!-- 은행잎 추출물, 오메가3 등 -->
+                                        <span class="info_sub_tab">눈 건강</span> <!-- 루테인, 베타카로틴 등 -->
+                                        <span class="info_sub_tab">피부 건강</span> <!-- 콜라겐, 히알루론산, 엘라스틴 등 -->
+                                        <span class="info_sub_tab">장 건강</span> <!-- 유산균, 프리바이오틱스 -->
+                                        <span class="info_sub_tab">혈행 개선</span> <!-- 오메가3, EPA, DHA 등 -->
+                                        <span class="info_sub_tab">뼈·관절 건강</span> <!-- 칼슘, 비타민D, 글루코사민 등 -->
+                                        <span class="info_sub_tab">여성 건강</span> <!-- 석류, 이소플라본, 철분 등 -->
+                                        <span class="info_sub_tab">남성 건강</span> <!-- 쏘팔메토, 아연, 마카 등 -->
+                                        <span class="info_sub_tab">체지방 감소</span> <!-- 가르시니아, 녹차 추출물 등 -->
+                                    </span>
+                                </span>
+                            </span>
+                            <span class="info_tab_notice">&#8251 해당 식품에 해당하는 타입을 정확히 선택해야 제대로 노출됩니다!</span>
+                        </span>
+                    </span>
+
+
+                    <span class="food_container_wrap">
+                        <span class="input_container">
+                            <span class="input_con">
+                                <span class="input_con_name">제조사</span>
+                                <span class="input_con_sub"><input type="text" placeholder="제조사" value="한미사이언스"></span>
+                            </span>
+                            <span class="input_con">
+                                <span class="input_con_name">제품명</span>
+                                <span class="input_con_sub"><input type="text" placeholder="제품명" value="텐텐맛 멀티비타민 츄정"></span>
+                            </span>
+                            <span class="input_con">
+                                <span class="input_con_name">단위</span>
+                                <span class="input_con_sub"><input type="text" placeholder="ex) 개, 알, 박스" value="5개입"></span>
+                            </span>
+                            <span class="input_con">
+                                <span class="input_con_half">
+                                    <span class="input_con_name">판매가</span>
+                                    <span class="input_con_sub"><input type="text" placeholder="금액입력" value="14,000"></span>
+                                </span>
+                                <span class="input_con_half">
+                                    <span class="input_con_name">단가</span>
+                                    <span class="input_con_sub"><input type="text" placeholder="금액입력" value="14,000"></span>
+                                </span>
+                            </span>
+                            <span class="input_con">
+                                <span class="input_con_name">재고</span>
+                                <span class="input_con_sub"><input type="text" placeholder="수량입력" value="999"></span>
+                            </span>
+                            <span class="input_con">
+                                <span class="input_con_name">키워드</span>
+                                <span class="input_con_sub"><input type="text" placeholder="( , )로 구분" value="멀티비타민,성장발달"></span>
+                            </span>
+                        </span>
+                        <span class="input_text_container">
+                            <span class="input_text_con" style="width: 100%; margin-bottom: 0;">
+                                <span class="input_con_name">제품 간편설명(200자 내외)</span>
+                                <span class="input_text_sub">
+                                    <textarea placeholder="내용을 입력해주세요" style="height: 180px;">우리 아이를 위한 좋은 선택! 맛있고 건강한 간식으로 우리 아이의 영양보출을 책임질게요!</textarea>
+                                </span>
+                            </span>
+                        </span>                        
+                    </span>
+                    <span class="food_container_wrap">
+                        <span class="food_img_wrap">
+                            <span class="food_img_upload_wrap">
+                                <span class="food_img_upload_name">상세페이지 이미지 등록</span>
+                                <span class="food_img_upload_box">
+                                    <span class="food_img_upload_input"><input type="text" placeholder="파일명" readonly></span>
+                                    <span class="food_img_upload_btn">파일검색<input type="file"></span>
+                                </span>
+                            </span>
+                            <span class="food_img"><img src="${pageContext.request.contextPath}/resources/admin/img/img/drug_detail_img1.jpg" alt="제품상세페이지 이미지"></span>
+                        </span>
+                    </span>
+                </span>
+            </span>
+        </span>
+        
+
+    </span>
+
+    
+    <span class="zone_popup_del del_popup">
+        <span class="zone_popup_del_text">정말 삭제하시겠습니까?</span>
+        <span class="zone_popup_del_btn_wrap">
+            <span class="zone_popup_del_btn">아니요</span>
+            <span class="zone_popup_del_btn">예</span>
+        </span>
+    </span>
+
+
+</body>
+<script>
+
+    $(".info_sub_tab").click(function(){
+        $(".info_sub_tab").removeClass(".info_sub_tab_on");
+        $(this).addClass("info_sub_tab_on");
+    });
+
+$(".del_btn").click(function(){
+    $(".del_popup").show();
+});
+$(".zone_popup_del_btn").click(function(){
+    $(".del_popup").hide();
+});
+
+$(document).ready(function () {
+  // 이미지 업로드 시 썸네일로 표시
+  $(".img_upload").on("change", function (e) {
+    const input = this;
+    const file = input.files[0];
+
+    if (!file || !file.type.startsWith("image/")) return;
+
+    const reader = new FileReader();
+    reader.onload = function (event) {
+      const $wrap = $(input).closest(".drug_info_img");
+      const $imgTag = $wrap.find(".drug_info_img_default img");
+      const $deleteBtn = $wrap.find(".drug_info_img_del");
+
+      $imgTag.attr("src", event.target.result); // 썸네일 표시
+      $imgTag.css("opacity", 1);
+      $deleteBtn.show(); // 삭제버튼 보이기
+    };
+
+    reader.readAsDataURL(file);
+  });
+
+  // 이미지 삭제 시 기본 이미지로 초기화
+  $(".drug_info_img_del").on("click", function () {
+    const $wrap = $(this).closest(".drug_info_img");
+    const $imgTag = $wrap.find(".drug_info_img_default img");
+    const $input = $wrap.find(".img_upload");
+
+    // 이미지 초기화
+    $imgTag.attr("src", "${pageContext.request.contextPath}/resources/admin/img/icon/upload.svg");
+    $(this).hide(); // 삭제 버튼 숨기기
+
+    // input[type="file"] 초기화 (같은 이미지 다시 올리기 위함)
+    $input.val("");
+  });
+});
+
+$(".info_sub_tab_con1").show();
+$(".info_main_tab1").click(function(){
+    $(".info_main_tab").removeClass("info_main_tab_on");
+    $(this).addClass("info_main_tab_on");   
+    $(".info_sub_tab_con").hide(); 
+    $(".info_sub_tab_con1").show();
+});
+$(".info_main_tab2").click(function(){
+    $(".info_main_tab").removeClass("info_main_tab_on");
+    $(this).addClass("info_main_tab_on");   
+    $(".info_sub_tab_con").hide(); 
+    $(".info_sub_tab_con2").show();
+});
+
+$(".info_sub_tab").click(function(){
+    $(".info_sub_tab").removeClass("info_sub_tab_on");
+    $(this).addClass("info_sub_tab_on");
+});
+
+
+$(document).ready(function() {
+  $(".toggle_btn").on("click", function () {
+    $(this).toggleClass("toggle_btn_on");
+  });
+});
+
+</script>
+
+
+</html>

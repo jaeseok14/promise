@@ -1,0 +1,678 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ taglib prefix="c"  uri="jakarta.tags.core" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
+<!DOCTYPE html>
+<html>
+<%@include file="/WEB-INF/views/pharmModule/head.jsp" %>
+<body>
+
+<%
+  String _mode = (String)request.getAttribute("mode");
+  if(_mode == null) _mode = request.getParameter("mode") == null ? "NEW" : request.getParameter("mode");
+  String _from = (String)request.getAttribute("from");
+  String _to   = (String)request.getAttribute("to");
+
+  java.time.LocalDate today = java.time.LocalDate.now();
+  String activeRange = "";
+  if ("FINISH".equalsIgnoreCase(_mode)) {
+    if (_from == null || _to == null || _from.isBlank() || _to.isBlank()) {
+      activeRange = "today";
+    } else {
+      java.time.LocalDate f = java.time.LocalDate.parse(_from);
+      java.time.LocalDate t = java.time.LocalDate.parse(_to);
+      if (f.equals(today) && t.equals(today)) activeRange="today";
+      else if (f.equals(today.minusMonths(1)) && t.equals(today)) activeRange="1m";
+      else if (f.equals(today.minusMonths(3)) && t.equals(today)) activeRange="3m";
+      else if (f.equals(today.minusMonths(6)) && t.equals(today)) activeRange="6m";
+      else activeRange="direct";
+    }
+  }
+  request.setAttribute("activeRange", activeRange);
+%>
+
+<span class="wrap">
+  <%@include file="/WEB-INF/views/pharmModule/header.jsp" %>
+
+  <span class="bottom_wrap">
+    <span class="pickup_wrap">
+
+      <c:set var="curMode" value="${mode == null ? 'NEW' : mode}"/>
+      <c:set var="curFrom" value="${from}"/>
+      <c:set var="curTo"   value="${to}"/>
+      <c:set var="curPage" value="${page == null ? '1' : page}"/>
+
+      <span class="pickup_top_wrap">
+        <span class="pickup_title">오늘픽업</span>
+
+        <span class="ordering_filter_wrap pickup_filter_wrap">
+          <span class="ordering_filter_state_wrap">
+            <span class="ordering_filter_state ordering_filter_state_new ${curMode eq 'NEW' ? 'ordering_filter_state_on' : ''}">
+              <span class="ordering_filter_state_name">신규/처리중</span>
+              <span class="ordering_filter_state_num"><span>${badgeNew == null ? 0 : badgeNew}</span></span>
+            </span>
+            <span class="ordering_filter_state ordering_filter_state_finish ${curMode eq 'FINISH' ? 'ordering_filter_state_on' : ''}">
+              <span class="ordering_filter_state_name">완료</span>
+              <span class="ordering_filter_state_num"><span>${badgeFinish == null ? 0 : badgeFinish}</span></span>
+            </span>
+          </span>
+
+          <span class="ordering_filter_tab_wrap" style="${curMode eq 'FINISH' ? 'display:block' : 'display:none'}">
+            <span class="ordering_filter_tab ${activeRange eq 'today' ? 'ordering_filter_tab_on' : ''}" data-range="today">오늘</span>
+            <span class="ordering_filter_tab ${activeRange eq '1m'    ? 'ordering_filter_tab_on' : ''}" data-range="1m">1개월</span>
+            <span class="ordering_filter_tab ${activeRange eq '3m'    ? 'ordering_filter_tab_on' : ''}" data-range="3m">3개월</span>
+            <span class="ordering_filter_tab ${activeRange eq '6m'    ? 'ordering_filter_tab_on' : ''}" data-range="6m">6개월</span>
+            <span class="ordering_filter_tab ordering_filter_tab_write ${activeRange eq 'direct' ? 'ordering_filter_tab_on' : ''}" data-range="direct">직접입력</span>
+          </span>
+
+          <span class="ordering_filter_date_wrap" id="directDateWrap" style="${activeRange eq 'direct' ? 'display:inline-block' : 'none'}">
+            <span class="ordering_filter_date_input"><input type="text" id="datepicker1" autocomplete="off" placeholder="검색 시작일" value=""/></span>
+            <span class="ordering_filter_date_input"><input type="text" id="datepicker2" autocomplete="off" placeholder="검색 종료일" value=""/></span>
+            <span id="btnDateSearch" class="ordering_filter_tab ordering_filter_tab_on" style="display:inline-block;">조회</span>
+          </span>
+        </span>
+      </span>
+    </span>
+
+    <span class="pickup_list_wrap">
+      <span class="pickup_left">
+        <span class="pickup_list_container">
+          <c:forEach var="p" items="${pickupList}" varStatus="st">
+            <c:set var="ptStr"    value="${fn:replace(p.pickupTime, 'T', ' ')}"/>
+            <c:set var="ptTimeHM" value="${fn:substring(ptStr,11,16)}"/>
+            <c:set var="displaySt" value="${p.pickupSttus eq '준비완료' ? '준비' : p.pickupSttus}"/>
+
+            <c:set var="liCls" value="pickup_list_con_ing"/>
+            <c:if test="${displaySt eq '완료'}"><c:set var="liCls" value="pickup_list_con_end"/></c:if>
+            <c:if test="${displaySt eq '취소'}"><c:set var="liCls" value="pickup_list_con_cancle"/></c:if>
+
+            <span class="pickup_list_con ${liCls} ${st.first ? 'pickup_list_con_on' : ''}"
+                  data-pickup-no="${p.pickupNo}"
+                  data-status="${displaySt}">
+              <span class="pickup_list_left">
+                <span class="pickup_list_date"><c:out value="${p.pickupReqstDt}"/></span>
+
+                <span class="pickup_list_title">
+                  <c:choose>
+                    <c:when test="${p.itemCount > 0}">
+                      <c:out value="${p.firstItemName}"/>
+                      <c:if test="${p.itemCount > 1}"> 외 <c:out value="${p.itemCount - 1}"/>건</c:if>
+                    </c:when>
+                    <c:otherwise>상품없음</c:otherwise>
+                  </c:choose>
+                </span>
+
+                <span class="pickup_list_info">
+                  <span class="pickup_list_name"><c:out value="${p.userNm}"/></span>
+                  <span class="pickup_list_time"><c:out value="${p.pickupTime}"/> 픽업</span>
+                </span>
+              </span>
+
+              <span class="pickup_list_right">
+                <span class="pickup_list_state"><c:out value="${displaySt}"/></span>
+              </span>
+
+              <!-- 상세 템플릿(복제 렌더) -->
+              <div class="detail-template" style="display:none;">
+                <span class="pickup_list_sub" data-pickup-no="${p.pickupNo}">
+                  <span class="pickup_mo_btn"><span></span></span>
+                  <a class="pickup_list_sub_tel" href="tel:${p.userMbtlnum}">
+                    <img src="${pageContext.request.contextPath}/resources/pharmacist/img/icon/call_w.svg" alt="전화걸기">
+                  </a>
+                  <span class="pickup_list_sub_code">PICK-<c:out value="${p.pickupNo}"/></span>
+
+                  <!-- 접수일자 오른쪽에 취소자/사유 표시 -->
+                  <span class="pickup_list_sub_date">
+                    접수일자 <c:out value="${p.pickupReqstDt}"/>
+                    <span class="pickup_cancel_meta"></span>
+                  </span>
+
+                  <span class="pickup_list_sub_bottom">
+                    <span class="pickup_list_sub_info_wrap">
+                      <span class="pickup_list_sub_info_title">신청자정보</span>
+                      <span class="pickup_list_sub_info_container">
+                        <span class="pickup_list_sub_info_con"><span class="pickup_list_sub_info_name">이름</span><span class="pickup_list_sub_info_content"><c:out value="${p.userNm}"/></span></span>
+                        <span class="pickup_list_sub_info_con"><span class="pickup_list_sub_info_name">핸드폰번호</span><span class="pickup_list_sub_info_content"><c:out value="${p.userMbtlnum}"/></span></span>
+                        <span class="pickup_list_sub_info_con"><span class="pickup_list_sub_info_name">픽업시간</span><span class="pickup_list_sub_info_content"><c:out value="${p.pickupTime}"/></span></span>
+                      </span>
+                    </span>
+
+                    <span class="pickup_list_sub_item_wrap">
+                      <span class="pickup_list_sub_item_title">픽업 리스트</span>
+                      <span class="pickup_list_sub_item_container"><!-- AJAX --></span>
+
+                      <!-- 버튼 컨테이너(위치/클래스 원형 유지) -->
+                      <span class="pickup_btn_wrap">
+                        <span class="pickup_btn_inner">
+                          <c:set var="showCancle"
+                                 value="${curMode eq 'FINISH' ? (displaySt eq '취소')
+                                         : (displaySt eq '신청' or displaySt eq '접수' or displaySt eq '준비' or displaySt eq '취소')}" />
+                          <c:set var="showReady"
+                                 value="${curMode ne 'FINISH' and (displaySt eq '신청' or displaySt eq '접수' or displaySt eq '준비')}" />
+                          <c:set var="showFinish"
+                                 value="${(curMode eq 'FINISH' and displaySt eq '완료') or (curMode ne 'FINISH' and displaySt eq '준비')}" />
+
+                          <c:if test="${showCancle}">
+                            <span class="pickup_btn pickup_btn_cancle" data-pickup-no="${p.pickupNo}">픽업취소</span>
+                          </c:if>
+                          <c:if test="${showReady}">
+                            <span class="pickup_btn pickup_btn_ready"  data-pickup-no="${p.pickupNo}">픽업준비완료</span>
+                          </c:if>
+                          <c:if test="${showFinish}">
+                            <span class="pickup_btn pickup_btn_finish" data-pickup-no="${p.pickupNo}">픽업완료</span>
+                          </c:if>
+                        </span>
+                      </span>
+                      <!-- /버튼 -->
+
+                    </span>
+                  </span>
+                </span>
+              </div>
+            </span>
+          </c:forEach>
+
+          <c:if test="${empty pickupList}">
+            <span class="pickup_list_con"><span class="pickup_list_left"><span class="pickup_list_title">표시할 내역이 없습니다.</span></span></span>
+          </c:if>
+        </span>
+
+        <span class="sub_pagination_wrap" id="pager">
+          <span class="sub_pagination_inner">
+            <c:if test="${paging.startPage > 1}">
+              <span class="sub_page_prev" data-page="${paging.startPage - paging.blockSize}">
+                <img src="${pageContext.request.contextPath}/resources/pharmacist/img/icon/prev.svg" alt="이전">
+              </span>
+            </c:if>
+
+            <c:forEach var="i" begin="${paging.startPage}" end="${paging.endPage < paging.totalPage ? paging.endPage : paging.totalPage}">
+              <span class="sub_page ${i == paging.currentPage ? 'sub_page_on' : ''}" data-page="${i}">${i}</span>
+            </c:forEach>
+
+            <c:if test="${paging.endPage < paging.totalPage}">
+              <span class="sub_page_next" data-page="${paging.endPage + 1}">
+                <img src="${pageContext.request.contextPath}/resources/pharmacist/img/icon/next.svg" alt="다음">
+              </span>
+            </c:if>
+          </span>
+        </span>
+
+      </span>
+
+      <span class="pickup_right">
+        <div id="pickup_detail_area" class="pickup_list_sub">
+          <div class="pickup_list_sub_bottom">
+            <div class="pickup_list_sub_item_wrap"><div class="pickup_list_sub_item_title">선택된 픽업이 없습니다.</div></div>
+          </div>
+        </div>
+      </span>
+    </span>
+  </span>
+</span>
+
+<style>
+/* 버튼 레이아웃/위치 유지 */
+.pickup_btn_wrap{margin-top:14px;}
+.pickup_btn_inner{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap;}
+#pickup_detail_area{contain:content;}
+
+/* 클릭만 막는 잠금(색 유지) */
+.pickup_btn[data-locked="true"],
+.pickup_list_sub_item_btn[data-locked="true"]{pointer-events:none;cursor:default;opacity:.85;}
+
+/* 모달(기존 디자인 해치지 않음) */
+.modal_mask{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:8888;display:none;}
+.popup_wrap{z-index:8890;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);display:none;}
+body.modal-open{overflow:hidden;}
+</style>
+
+<!-- ===== 모달들 ===== -->
+<span class="modal_mask" id="modalMask" aria-hidden="true"></span>
+
+<span class="popup_wrap pickup_ready_popup">
+  <span class="popup_text_wrap">픽업준비를 완료로 하시겠습니까?</span>
+  <span class="popup_btn_wrap"><span class="popup_btn no_btn">아니오</span><span class="popup_btn ok_btn">예</span></span>
+</span>
+
+<span class="popup_wrap pickup_finish_popup">
+  <span class="popup_text_wrap">픽업이 완료되어 해당건을 종료하시겠습니까?</span>
+  <span class="popup_btn_wrap"><span class="popup_btn no_btn">아니오</span><span class="popup_btn ok_btn">예</span></span>
+</span>
+
+<span class="popup_wrap pickup_cancle_popup">
+  <span class="popup_text_wrap">해당 픽업을 취소하시겠습니까?
+    <span class="popup_text_notice">고객과 원활한 소통없이 취소가 누적되면 제재될 수 있습니다.</span>
+  </span>
+  <span class="popup_btn_wrap"><span class="popup_btn no_btn">아니오</span><span class="popup_btn ok_btn">예</span></span>
+</span>
+
+<span class="popup_wrap pickup_needallready_popup">
+  <span class="popup_text_wrap">모든 품목이 ‘준비완료’여야 픽업준비완료가 가능합니다.</span>
+  <span class="popup_btn_wrap"><span class="popup_btn ok_btn single_ok_btn">확인</span></span>
+</span>
+
+</body>
+
+<script>
+  const CSRF_HEADER = '${_csrf.headerName}';
+  const CSRF_TOKEN  = '${_csrf.token}';
+
+  // 세션 사용자 번호(숫자 비교용)
+  const SESSION_USER_NO = (function(v){ try{ return parseInt(v,10); }catch(e){ return NaN; } })('${sessionScope.member.userNo}');
+
+  var gMode = '${curMode}';
+  var gFrom = '${curFrom}';
+  var gTo   = '${curTo}';
+
+  /* ===== 유틸 ===== */
+  function fmtISO(d){ var y=d.getFullYear(), m=('0'+(d.getMonth()+1)).slice(-2), dd=('0'+d.getDate()).slice(-2); return y+'-'+m+'-'+dd; }
+  function toISOFromKorean(s){
+    if(!s) return '';
+    var m=s.match(/(\d{4})\D+(\d{2})\D+(\d{2})/);
+    if(!m) return '';
+    return m[1]+'-'+m[2]+'-'+m[3];
+  }
+  function goWithParams(params){ const qs = new URLSearchParams(params); location.href = '/pharmacist/pickup?' + qs.toString(); }
+  function lock(el, on){ if(!el) return; if(on) el.setAttribute('data-locked','true'); else el.removeAttribute('data-locked'); }
+
+  /* ===== 모달 유틸 ===== */
+  const modalMask = document.getElementById('modalMask');
+  let pendingAction = null; // {status, row, btnEl}
+
+  function openPopup(selector){
+    const p = document.querySelector(selector);
+    if(!p) return;
+    p.style.display='block';
+    modalMask.style.display='block';
+    document.body.classList.add('modal-open');
+  }
+  function closeAllPopups(){
+    document.querySelectorAll('.popup_wrap').forEach(p=>p.style.display='none');
+    modalMask.style.display='none';
+    document.body.classList.remove('modal-open');
+  }
+  modalMask?.addEventListener('click', closeAllPopups);
+
+  document.addEventListener('click', function(e){
+    if(e.target.classList.contains('no_btn')){ pendingAction=null; closeAllPopups(); }
+    if(e.target.classList.contains('single_ok_btn')){ closeAllPopups(); }
+  });
+
+  /* ===== 배지 업데이트 & 카드 이동 ===== */
+  function updateBadges(deltaNew, deltaFinish){
+    const nEl = document.querySelector('.ordering_filter_state_new .ordering_filter_state_num span > span, .ordering_filter_state_new .ordering_filter_state_num > span');
+    const fEl = document.querySelector('.ordering_filter_state_finish .ordering_filter_state_num span > span, .ordering_filter_state_finish .ordering_filter_state_num > span');
+    const getNum = el => Math.max(0, parseInt((el?.textContent||'0').replace(/\D/g,''),10) || 0);
+    if(nEl && typeof deltaNew==='number'){ nEl.textContent = String(Math.max(0, getNum(nEl)+deltaNew)); }
+    if(fEl && typeof deltaFinish==='number'){ fEl.textContent = String(Math.max(0, getNum(fEl)+deltaFinish)); }
+  }
+  function removeRowAndSelectNext(rowRemoved){
+    rowRemoved?.remove();
+    const next = document.querySelector('.pickup_list_con[data-status]');
+    if(next){
+      document.querySelectorAll('.pickup_list_con').forEach(el=>el.classList.remove('pickup_list_con_on'));
+      next.classList.add('pickup_list_con_on');
+      renderDetailFromRow(next);
+    }else{
+      const holder = document.getElementById('pickup_detail_area');
+      holder.innerHTML = '<div class="pickup_list_sub_bottom"><div class="pickup_list_sub_item_wrap"><div class="pickup_list_sub_item_title">선택된 픽업이 없습니다.</div></div></div>';
+    }
+  }
+
+  /* ===== 품목 AJAX (Promise 반환) ===== */
+  function renderItems(items){
+    const box = document.querySelector('#pickup_detail_area .pickup_list_sub_item_container');
+    if(!box) return;
+    if(!items || items.length===0){
+      box.innerHTML = '<span class="pickup_list_sub_item_con"><span class="pickup_list_sub_item_name">상품 없음</span></span>';
+      return;
+    }
+    const lockedAttr = (gMode === 'FINISH') ? ' data-locked="true"' : '';
+    box.innerHTML = items.map(function(i){
+      const done = (i.pickupItemSttus === '준비완료') ? 'pickup_done' : '';
+      return '' +
+        '<span class="pickup_list_sub_item_con" data-item-no="' + i.pickupItemNo + '">' +
+          '<span class="pickup_list_sub_item_name">[' + i.prductNo + '] ' + i.prductNm + '</span>' +
+          '<span class="pickup_list_sub_item_num">' + i.pickupQy + '개</span>' +
+          '<span class="pickup_list_sub_item_btn ' + done + '" ' +
+                'data-sttus="' + i.pickupItemSttus + '"' + lockedAttr + '>' + i.pickupItemSttus + '</span>' +
+        '</span>';
+    }).join('');
+  }
+
+  // 취소 메타 표시
+  function updateCancelMetaIfNeeded(row, items){
+    if(!row) return;
+    const status = row.getAttribute('data-status');
+    if(status !== '취소') return;                // 취소건만 표시
+    if(!items || items.length === 0) return;
+
+    // 모든 아이템에 동일한 취소정보가 온다고 가정 → 첫 행만 사용
+    const first = items[0];
+
+    // 오토 카멜 케이스: USER_NO -> userNo, PICKUP_CANCL_RESN -> pickupCanclResn
+    const cancelUserNo = parseInt(first.userNo, 10);
+    const reason = (first.pickupCanclResn || '').trim();
+
+    const metaEl = document.querySelector('#pickup_detail_area .pickup_cancel_meta');
+    if(!metaEl) return;
+
+    if(!Number.isFinite(cancelUserNo) && !reason){
+      metaEl.textContent = '';
+      return;
+    }
+
+    const who = (Number.isFinite(cancelUserNo) && cancelUserNo === SESSION_USER_NO) ? '나' : '상대';
+    const parts = [];
+    if(Number.isFinite(cancelUserNo)) parts.push('취소자: ' + who);
+    if(reason) parts.push('사유: ' + reason);
+    metaEl.textContent = ' | ' + parts.join(' | ');
+  }
+
+  function loadItemsFor(pickupNo){
+    // ★ JSP EL 충돌 방지: 백틱/템플릿 문자열 금지, 문자열 더하기로 URL 구성
+    return fetch('/pharmacist/pickup/' + pickupNo + '/items', {
+      headers: { [CSRF_HEADER]: CSRF_TOKEN }
+    })
+      .then(function(r){ return r.json(); })
+      .then(function(items){ renderItems(items); return items; })
+      .catch(function(){ renderItems([]); return []; });
+  }
+
+  /* ===== 상세/버튼 상태 ===== */
+  function ensureActionButtonsExist(){
+    const root = document.querySelector('#pickup_detail_area .pickup_list_sub'); if(!root) return;
+    const pickupNo = root.getAttribute('data-pickup-no');
+    const wrap = root.querySelector('.pickup_btn_inner'); if(!wrap) return;
+    [
+      { sel: '.pickup_btn_cancle', cls: 'pickup_btn pickup_btn_cancle', text: '픽업취소' },
+      { sel: '.pickup_btn_ready',  cls: 'pickup_btn pickup_btn_ready',  text: '픽업준비완료' },
+      { sel: '.pickup_btn_finish', cls: 'pickup_btn pickup_btn_finish', text: '픽업완료' },
+    ].forEach(function(n){
+      if(!wrap.querySelector(n.sel)){
+        const btn=document.createElement('span');
+        btn.className=n.cls; btn.dataset.pickupNo=pickupNo||''; btn.textContent=n.text; btn.style.display='none';
+        wrap.appendChild(btn);
+      }
+    });
+  }
+  function setButtonsByStatus(status){
+    const root = document.querySelector('#pickup_detail_area .pickup_list_sub'); if(!root) return;
+    const btnReady  = root.querySelector('.pickup_btn_ready');
+    const btnCancle = root.querySelector('.pickup_btn_cancle');
+    const btnFinish = root.querySelector('.pickup_btn_finish');
+    [btnReady, btnCancle, btnFinish].forEach(function(b){ if(b) b.style.display='none'; });
+
+    if (gMode === 'FINISH') {
+      if (status === '완료')   btnFinish && (btnFinish.style.display='inline-block');
+      else if (status === '취소') btnCancle && (btnCancle.style.display='inline-block');
+      return;
+    }
+    if (status === '신청' || status === '접수') {
+      btnCancle && (btnCancle.style.display='inline-block');
+      btnReady  && (btnReady.style.display='inline-block');
+    } else if (status === '준비') {
+      btnCancle && (btnCancle.style.display='inline-block');
+      btnReady  && (btnReady.style.display='inline-block');
+      btnFinish && (btnFinish.style.display='inline-block');
+    } else if (status === '완료') {
+      btnFinish && (btnFinish.style.display='inline-block');
+    } else if (status === '취소') {
+      btnCancle && (btnCancle.style.display='inline-block');
+    }
+  }
+  function applyDetailLocksByStatus(status){
+    const root = document.querySelector('#pickup_detail_area .pickup_list_sub'); if(!root) return;
+    const btnReady  = root.querySelector('.pickup_btn_ready');
+    const btnCancle = root.querySelector('.pickup_btn_cancle');
+    const btnFinish = root.querySelector('.pickup_btn_finish');
+    const itemBtns  = root.querySelectorAll('.pickup_list_sub_item_btn');
+
+    [btnReady, btnCancle, btnFinish].forEach(function(b){ lock(b, false); });
+    itemBtns.forEach(function(b){ lock(b, false); });
+
+    if(gMode === 'FINISH'){ itemBtns.forEach(function(b){ lock(b, true); }); return; }
+    if(status === '준비'){ lock(btnReady, true); itemBtns.forEach(function(b){ lock(b, true); }); }
+    else if(status === '완료' || status === '취소'){ [btnReady, btnCancle, btnFinish].forEach(function(b){ lock(b, true); }); itemBtns.forEach(function(b){ lock(b, true); }); }
+  }
+  function restoreActionButtonLights(){
+    const detailRoot = document.querySelector('#pickup_detail_area .pickup_list_sub'); if(!detailRoot) return;
+    const pickupNo = detailRoot.getAttribute('data-pickup-no');
+    const row = pickupNo && document.querySelector('.pickup_list_con[data-pickup-no="'+pickupNo+'"]'); if(!row) return;
+    const st = row.getAttribute('data-status');
+    const wrap = detailRoot.querySelector('.pickup_btn_inner');
+    if(wrap){
+      wrap.querySelectorAll('.pickup_btn').forEach(function(b){ b.classList.remove('pickup_btn_on'); });
+      if(st==='준비')      { var b=wrap.querySelector('.pickup_btn_ready');  if(b) b.classList.add('pickup_btn_on'); }
+      else if(st==='완료'){ var b2=wrap.querySelector('.pickup_btn_finish'); if(b2) b2.classList.add('pickup_btn_on'); }
+      else if(st==='취소'){ var b3=wrap.querySelector('.pickup_btn_cancle'); if(b3) b3.classList.add('pickup_btn_on'); }
+    }
+    setButtonsByStatus(st);
+    applyDetailLocksByStatus(st);
+  }
+
+  // 상세 렌더: 품목 먼저 → 버튼 보이기 (깜빡임 제거) + 취소 메타 갱신
+  function renderDetailFromRow(row){
+    const tplWrap = row.querySelector(".detail-template"); if(!tplWrap) return;
+    const origin  = tplWrap.querySelector(".pickup_list_sub"); if(!origin) return;
+
+    const clone = origin.cloneNode(true);
+    const holder = document.getElementById("pickup_detail_area");
+    holder.replaceChildren(clone);
+
+    const pickupNo = row.getAttribute('data-pickup-no');
+
+    // 버튼 컨테이너는 위치 그대로, 표시만 잠깐 숨김
+    const btnWrap = holder.querySelector('.pickup_btn_wrap');
+    if(btnWrap) btnWrap.style.visibility = 'hidden';
+
+    (pickupNo ? loadItemsFor(pickupNo) : Promise.resolve([])).then(function(items){
+      // 취소 메타 (나/상대 + 사유) 출력
+      updateCancelMetaIfNeeded(row, items);
+      ensureActionButtonsExist();
+      restoreActionButtonLights();
+      if(btnWrap) btnWrap.style.visibility = 'visible';
+    });
+  }
+
+  /* ===== 상단 탭/기간 ===== */
+  document.addEventListener("click", function(e){
+    if(e.target.closest(".ordering_filter_state_new"))  goWithParams({ mode:'NEW', page:'1' });
+    if(e.target.closest(".ordering_filter_state_finish")){
+      const t = fmtISO(new Date()); goWithParams({ mode:'FINISH', from:t, to:t, page:'1' });
+    }
+  });
+  document.addEventListener("click", function(e){
+    const tab = e.target.closest(".ordering_filter_tab");
+    if(!tab || tab.id === 'btnDateSearch') return;
+    const range = tab.getAttribute('data-range');
+    if(!range) return;
+
+    document.querySelectorAll(".ordering_filter_tab_wrap .ordering_filter_tab").forEach(function(el){ el.classList.remove("ordering_filter_tab_on"); });
+    tab.classList.add("ordering_filter_tab_on");
+
+    if(range === 'direct'){ document.getElementById('directDateWrap').style.display='inline-block'; return; }
+    document.getElementById('directDateWrap').style.display='none';
+
+    const now = new Date(), to = fmtISO(now);
+    let from = to;
+    if(range==='1m'){ const d=new Date(now); d.setMonth(d.getMonth()-1); from=fmtISO(d); }
+    else if(range==='3m'){ const d2=new Date(now); d2.setMonth(d2.getMonth()-3); from=fmtISO(d2); }
+    else if(range==='6m'){ const d3=new Date(now); d3.setMonth(d3.getMonth()-6); from=fmtISO(d3); }
+    goWithParams({ mode:'FINISH', from:from, to:to, page:'1' });
+  });
+  document.addEventListener("click", function(e){
+    if(!e.target.closest("#btnDateSearch")) return;
+    var f = toISOFromKorean(document.getElementById("datepicker1").value);
+    var t = toISOFromKorean(document.getElementById("datepicker2").value);
+    if(!f || !t){ alert('기간을 선택하세요.'); return; }
+    goWithParams({ mode:'FINISH', from:f, to:t, page:'1' });
+  });
+
+  /* ===== 초기/카드 클릭 ===== */
+  document.addEventListener("DOMContentLoaded", function(){
+    const first = document.querySelector(".pickup_list_con.pickup_list_con_on[data-status]") ||
+                  document.querySelector(".pickup_list_con[data-status]");
+    if(first){
+      document.querySelectorAll(".pickup_list_con").forEach(function(el){ el.classList.remove("pickup_list_con_on"); });
+      first.classList.add("pickup_list_con_on");
+      renderDetailFromRow(first);
+    }
+  });
+  document.addEventListener("click", function(e){
+    const row = e.target.closest(".pickup_list_con[data-status]");
+    if(!row) return;
+    document.querySelectorAll(".pickup_list_con").forEach(function(el){ el.classList.remove("pickup_list_con_on"); });
+    row.classList.add("pickup_list_con_on");
+    renderDetailFromRow(row);
+  });
+
+  /* ===== 품목 버튼 토글 (NEW 전용) ===== */
+  function setItemBtnState(btn,st){
+    btn.dataset.sttus = st; btn.textContent = st;
+    if(st==='준비완료') btn.classList.add('pickup_done'); else btn.classList.remove('pickup_done');
+  }
+  document.addEventListener('click',function(e){
+    const btn=e.target.closest('.pickup_list_sub_item_btn'); if(!btn) return;
+    if(btn.hasAttribute('data-locked')) return;
+    const detailRoot=document.querySelector('#pickup_detail_area .pickup_list_sub'); if(!detailRoot) return;
+    const row=document.querySelector('.pickup_list_con.pickup_list_con_on[data-status]'); if(!row) return;
+    const curStatus=row.getAttribute('data-status');
+    if(gMode==='FINISH'||curStatus==='준비'||curStatus==='완료'||curStatus==='취소') return;
+
+    const con=btn.closest('.pickup_list_sub_item_con'); const itemNo=con && con.getAttribute('data-item-no'); if(!itemNo) return;
+    const cur=btn.dataset.sttus||btn.textContent.trim();
+    const next=(cur==='준비완료')?'준비중':'준비완료';
+    const prev=cur;
+
+    setItemBtnState(btn,next);
+
+    const params=new URLSearchParams();
+    params.append('pickupItemNo',itemNo);
+    params.append('pickupItemSttus',next);
+
+    fetch('/pharmacist/updatePickupItemSttus',{
+      method:'POST',
+      headers:{'Content-Type':'application/x-www-form-urlencoded; charset=UTF-8',[CSRF_HEADER]:CSRF_TOKEN},
+      body:params.toString()
+    }).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); })
+      .catch(function(err){
+        setItemBtnState(btn,prev);
+        alert('상태 저장 실패: '+err.message);
+      });
+  });
+
+  /* ===== 상태 액션 (모달 확인식) ===== */
+  function setRowClassByStatus(row, st){
+    row.classList.remove('pickup_list_con_ing','pickup_list_con_end','pickup_list_con_cancle');
+    if(st==='완료') row.classList.add('pickup_list_con_end');
+    else if(st==='취소') row.classList.add('pickup_list_con_cancle');
+    else row.classList.add('pickup_list_con_ing');
+  }
+  function isAllItemsReady(scope){
+    const buttons=scope.querySelectorAll('.pickup_list_sub_item_btn');
+    if(buttons.length===0) return false;
+    return Array.prototype.every.call(buttons, function(b){ return ((b.dataset.sttus||b.textContent).trim()==='준비완료'); });
+  }
+  function postUpdateStatus(pickupNo, serverStatus){
+    const params=new URLSearchParams();
+    params.append('pickupNo',pickupNo);
+    params.append('pickupSttus',serverStatus);
+    return fetch('/pharmacist/updatePickupSttus',{
+      method:'POST',
+      headers:{'Content-Type':'application/x-www-form-urlencoded; charset=UTF-8',[CSRF_HEADER]:CSRF_TOKEN},
+      body:params.toString()
+    }).then(function(res){ if(!res.ok) throw new Error('HTTP '+res.status); return res.json(); });
+  }
+
+  // 버튼 클릭 → 모달 오픈
+  document.addEventListener('click',function(e){
+    const target=e.target.closest('.pickup_btn_ready, .pickup_btn_cancle, .pickup_btn_finish');
+    if(!target) return;
+    if(target.dataset.busy==='1') return;
+    target.dataset.busy='1';
+
+    if(target.hasAttribute('data-locked') || gMode==='FINISH'){ target.dataset.busy=''; return; }
+
+    const detailRoot=document.querySelector('#pickup_detail_area .pickup_list_sub'); if(!detailRoot){ target.dataset.busy=''; return; }
+    const pickupNo=detailRoot.getAttribute('data-pickup-no'); if(!pickupNo){ target.dataset.busy=''; return; }
+    const row=document.querySelector('.pickup_list_con[data-pickup-no="'+pickupNo+'"]'); if(!row){ target.dataset.busy=''; return; }
+
+    const prevDisplay=row.getAttribute('data-status');
+
+    if(target.classList.contains('pickup_btn_ready')){
+      if(!isAllItemsReady(detailRoot)){
+        openPopup('.pickup_needallready_popup'); target.dataset.busy=''; return;
+      }
+      pendingAction = { status:'픽업준비완료', row:row, btnEl:target };
+      openPopup('.pickup_ready_popup'); target.dataset.busy=''; return;
+    }
+    if(target.classList.contains('pickup_btn_cancle')){
+      pendingAction = { status:'픽업취소', row:row, btnEl:target };
+      openPopup('.pickup_cancle_popup'); target.dataset.busy=''; return;
+    }
+    if(target.classList.contains('pickup_btn_finish')){
+      if(prevDisplay!=='준비'){ target.dataset.busy=''; return; }
+      pendingAction = { status:'픽업완료', row:row, btnEl:target };
+      openPopup('.pickup_finish_popup'); target.dataset.busy=''; return;
+    }
+  });
+
+  // 모달 OK → 실제 업데이트
+  document.addEventListener('click', function(e){
+    const ok = e.target.closest('.pickup_ready_popup .ok_btn') ||
+               e.target.closest('.pickup_finish_popup .ok_btn') ||
+               e.target.closest('.pickup_cancle_popup .ok_btn');
+    if(!ok || !pendingAction) return;
+
+    const nextServer = pendingAction.status;
+    const row = pendingAction.row;
+    const stateLabel=row.querySelector('.pickup_list_state');
+    const prevDisplay=row.getAttribute('data-status');
+    const pickupNo=row.getAttribute('data-pickup-no');
+
+    const displayMap = { '픽업준비완료':'준비', '픽업완료':'완료', '픽업취소':'취소' };
+    const nextDisplay = displayMap[nextServer] || prevDisplay;
+
+    closeAllPopups();
+
+    // 낙관적 반영
+    row.setAttribute('data-status', nextDisplay);
+    if(stateLabel) stateLabel.textContent = nextDisplay;
+    setRowClassByStatus(row, nextDisplay);
+
+    postUpdateStatus(pickupNo, nextServer).then(function(){
+      ensureActionButtonsExist();
+      restoreActionButtonLights();
+      if (gMode==='NEW' && (nextDisplay==='완료' || nextDisplay==='취소')) {
+        updateBadges(-1, +1);
+        removeRowAndSelectNext(row);
+      }
+    }).catch(function(err){
+      // 롤백
+      row.setAttribute('data-status', prevDisplay);
+      if(stateLabel) stateLabel.textContent = prevDisplay;
+      setRowClassByStatus(row, prevDisplay);
+      restoreActionButtonLights();
+      alert('상태 변경 실패: '+err.message);
+    }).finally(function(){ pendingAction=null; });
+  });
+</script>
+
+<!-- jQuery UI Datepicker -->
+<script>
+  $(function () {
+    var options = { dateFormat: "yy년 mm월 dd일", changeMonth: false, changeYear: false };
+    var curFrom = '${curFrom}', curTo = '${curTo}';
+    function isoToKo(iso){ if(!iso) return ""; var m = iso.match(/(\d{4})-(\d{2})-(\d{2})/); if(!m) return ""; return m[1]+"년 "+m[2]+"월 "+m[3]+"일"; }
+    if(curFrom){ $('#datepicker1').val(isoToKo(curFrom)); }
+    if(curTo){   $('#datepicker2').val(isoToKo(curTo)); }
+    $("#datepicker1").datepicker($.extend({}, options, {
+      onClose: function (selected) { if (selected) { $("#datepicker2").datepicker("option", "minDate", selected); } }
+    }));
+    $("#datepicker2").datepicker($.extend({}, options, {
+      onClose: function (selected) { if (selected) { $("#datepicker1").datepicker("option", "maxDate", selected); } }
+    }));
+  });
+</script>
+
+</html>

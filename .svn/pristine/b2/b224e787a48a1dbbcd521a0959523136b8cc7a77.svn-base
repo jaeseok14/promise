@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.or.ddit.admin.adminOrderManagement.mapper.IAdminOrderManagementMapper">
+	
+	<!-- 의약품 검색 동적 조건 -->
+	<sql id="search">
+		<if test="searchType == '회원번호' and searchWord != null and searchWord != ''">
+   			and uo.USER_NO = TO_NUMBER(#{searchWord})
+  		</if>
+		<if test="searchWord != null and searchType == '주문번호'">
+			and (uo.USER_ORDER_NO like '%'||#{searchWord}||'%')
+		</if>
+		<if test="searchWord != null and searchType == '주문자명'">
+			and (mb.USER_NM like '%'||#{searchWord}||'%')
+		</if>
+	</sql>
+	
+	<sql id="userOrderSttus">
+		<if test="userOrderSttus == '주문'">
+			and uo.USER_ORDER_STTUS = '주문완료'
+		</if>
+		<if test="userOrderSttus == '취소'">
+			and uo.USER_ORDER_STTUS = '주문취소'
+		</if>
+		<if test="userOrderSttus == '환불'">
+			and uo.USER_ORDER_STTUS = '환불'
+		</if>
+		<if test="userOrderSttus == '배송중'">
+			and uo.USER_ORDER_STTUS = '배송중'
+		</if>
+		<if test="userOrderSttus == '배송완료'">
+			and uo.USER_ORDER_STTUS = '배송완료'
+		</if>
+	</sql>
+	
+	<select id="selectTotalCount" parameterType="kr.or.ddit.vo.PaginationInfoVO" resultType="int">
+	/*kr.or.ddit.admin.adminOrderManagement.mapper.IAdminOrderManagementMapper.selectTotalCount*/
+		SELECT count(uo.USER_ORDER_NO)
+ 	      FROM USER_ORDER uo
+         INNER JOIN MBER mb on(uo.USER_NO = mb.USER_NO)
+         WHERE 1=1
+         <include refid="search"></include>
+	</select>
+	
+	<select id="selectOrderCheck" parameterType="kr.or.ddit.vo.PaginationInfoVO" resultType="int">
+	/*kr.or.ddit.admin.adminOrderManagement.mapper.IAdminOrderManagementMapper.selectOrderCheck*/
+		SELECT count(uo.USER_ORDER_NO)
+ 	      FROM USER_ORDER uo
+         INNER JOIN MBER mb on(uo.USER_NO = mb.USER_NO)
+         WHERE 1=1
+         <include refid="search"></include>
+         and uo.USER_ORDER_STTUS = '주문완료'
+	</select>
+	
+	<select id="selectOrderCancle" parameterType="kr.or.ddit.vo.PaginationInfoVO" resultType="int">
+	/*kr.or.ddit.admin.adminOrderManagement.mapper.IAdminOrderManagementMapper.selectOrderCancle*/
+		SELECT count(uo.USER_ORDER_NO)
+ 	      FROM USER_ORDER uo
+         INNER JOIN MBER mb on(uo.USER_NO = mb.USER_NO)
+         WHERE 1=1
+         <include refid="search"></include>
+         and uo.USER_ORDER_STTUS = '주문취소'
+	</select>
+	
+	<select id="selectOrderBack" parameterType="kr.or.ddit.vo.PaginationInfoVO" resultType="int">
+	/*kr.or.ddit.admin.adminOrderManagement.mapper.IAdminOrderManagementMapper.selectOrderBack*/
+		SELECT count(uo.USER_ORDER_NO)
+ 	      FROM USER_ORDER uo
+         INNER JOIN MBER mb on(uo.USER_NO = mb.USER_NO)
+         WHERE 1=1
+         <include refid="search"></include>
+         and uo.USER_ORDER_STTUS = '환불'
+	</select>
+	
+	<select id="selectOrderGoing" parameterType="kr.or.ddit.vo.PaginationInfoVO" resultType="int">
+	/*kr.or.ddit.admin.adminOrderManagement.mapper.IAdminOrderManagementMapper.selectOrderGoing*/
+		SELECT count(uo.USER_ORDER_NO)
+ 	      FROM USER_ORDER uo
+         INNER JOIN MBER mb on(uo.USER_NO = mb.USER_NO)
+         WHERE 1=1
+         <include refid="search"></include>
+         and uo.USER_ORDER_STTUS = '배송중'
+	</select>
+	
+	<select id="selectOrderComplete" parameterType="kr.or.ddit.vo.PaginationInfoVO" resultType="int">
+	/*kr.or.ddit.admin.adminOrderManagement.mapper.IAdminOrderManagementMapper.selectOrderComplete*/
+		SELECT count(uo.USER_ORDER_NO)
+ 	      FROM USER_ORDER uo
+         INNER JOIN MBER mb on(uo.USER_NO = mb.USER_NO)
+         WHERE 1=1
+         <include refid="search"></include>
+         and uo.USER_ORDER_STTUS = '배송완료'
+	</select>
+	
+	<select id="selectOrderList" parameterType="kr.or.ddit.vo.PaginationInfoVO" resultType="kr.or.ddit.vo.AdminOrderVO">
+	/*kr.or.ddit.admin.adminOrderManagement.mapper.IAdminOrderManagementMapper.selectOrderList*/
+	SELECT uo.USER_ORDER_NO
+       	   ,mb.USER_NM
+       	   ,MAX(pr.PRDUCT_NM) KEEP (DENSE_RANK FIRST ORDER BY uoi.USER_ORDER_ITEM_NO) 
+         	|| CASE 
+          		   WHEN COUNT(DISTINCT uoi.PRDUCT_NO) > 1 
+               THEN ' 외 ' || (COUNT(DISTINCT uoi.PRDUCT_NO) - 1) || '건'
+           	   ELSE ''
+        	    END AS PRDUCT_NM
+      	   ,SUM(uoi.USER_ORDER_QY) AS USER_ORDER_QY
+       	   ,us.USER_SETLE_MTHD
+      	   ,SUM(uoi.PRDLST_SLE_PC * uoi.USER_ORDER_QY) AS ORDER_AMOUNT
+      	   ,(SUM(uoi.PRDLST_SLE_PC * uoi.USER_ORDER_QY) - SUM(uoi.PRDLST_UNTPC * uoi.USER_ORDER_QY)) AS PROFIT
+       	   ,uo.USER_ORDER_DT
+       	   ,uo.USER_ORDER_STTUS 
+ 	  FROM USER_ORDER uo
+     INNER JOIN MBER mb on(uo.USER_NO = mb.USER_NO)
+     INNER JOIN USER_ORDER_ITEM uoi on(uo.USER_ORDER_NO = uoi.USER_ORDER_NO)
+     INNER JOIN PRDUCT pr on(uoi.PRDUCT_NO = pr.PRDUCT_NO)
+     INNER JOIN USER_SETLE us on(uo.USER_ORDER_NO = us.USER_ORDER_NO) 
+     WHERE 1=1
+     <include refid="search"></include>
+     <include refid="userOrderSttus"></include>
+     GROUP BY uo.USER_ORDER_NO, mb.USER_NM,us.USER_SETLE_MTHD, uo.USER_ORDER_DT, uo.USER_ORDER_STTUS
+	</select>
+	
+	
+	
+</mapper>

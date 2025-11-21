@@ -1,0 +1,466 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
+<!DOCTYPE html>
+<html>
+
+	 <!-- head태그 -->
+	<%@include file="/WEB-INF/views/adminModule/head.jsp" %>
+
+<body>
+
+    <style>
+        .ui-widget.ui-widget-content{margin-top: -36px!important;}
+    </style>
+
+    <span class="wrap">
+       		<!-- menu(header) -->
+        <%@include file="/WEB-INF/views/adminModule/header.jsp" %>
+
+
+
+
+        <!-- section -->
+        <span class="section_wrap">
+            <span class="section_title_wrap">
+                <span class="section_title">약사회원 관리</span> 
+                <span class="section_btn_wrap">
+                    <button type="button" class="del_btn">삭제</button>
+                    <button type="button" class="add_btn">저장</button>
+                </span>
+            </span>
+            
+            <span class="section_info_wrap">
+                <span class="drug_info_wrap">
+                    <span class="drug_info_top">
+                        <span class="drug_info_code">거래처코드 : 12321231</span>
+                    </span>
+                    <span class="input_container_wrap storage_info_wrap">
+                        <span class="input_title">회원 정보<span class="storage_date">가입일 : 2025년 7월 15일</span></span>
+                        <span class="input_container">                        
+                            <span class="input_con input_con_full">
+                                <span class="input_con_name">상태</span>
+                                <span class="input_con_sub">
+                                    <span class="input_con_select_wrap input_con_select_wrap1">
+                                        <span class="input_con_select">사용 <img src="${pageContext.request.contextPath}/resources/admin/img/icon/toggle_arrow.svg" alt="선택하기"></span>
+                                        <span class="input_con_option_wrap">
+                                            <span class="input_con_option">사용</span>
+                                            <span class="input_con_option">중지</span>
+                                            <span class="input_con_option">탈퇴</span>
+                                        </span>
+                                    </span>
+                                </span>
+                            </span>        
+                            <span class="input_con input_con_full">
+                                <span class="input_con_name">아이디</span>
+                                <span class="input_con_sub"><input type="text" placeholder="아이디" value="e05pyh"></span>
+                            </span>
+                            <span class="input_con input_con_full">
+                                <span class="input_con_name">이름</span>
+                                <span class="input_con_sub"><input type="text" placeholder="이름" value="박영희"></span>
+                            </span>
+                            <span class="input_con input_con_full">
+                                <span class="input_con_name">연락처</span>
+                                <span class="input_con_sub"><input type="text" placeholder="연락처" value="010-1454-5645"></span>
+                            </span>
+                            <span class="input_con input_con_full">
+                                <span class="input_con_name">이메일</span>
+                                <span class="input_con_sub"><input type="text" placeholder="이메일" value="e05pyh@naver.com"></span>
+                            </span>
+                            <span class="input_con input_con_full">
+                                <span class="input_con_name">주소</span>
+                                <span class="input_con_sub"><input type="text" placeholder="주소" value="대전 대덕구 106-123"></span>
+                            </span>                      
+                            <span class="input_con input_con_full">
+                                <span class="input_con_name">SMS 사용여부</span>
+                                <span class="input_con_sub">
+                                    <span class="input_con_select_wrap input_con_select_wrap_sms">
+                                        <span class="input_con_select">사용 <img src="${pageContext.request.contextPath}/resources/admin/img/icon/toggle_arrow.svg" alt="선택하기"></span>
+                                        <span class="input_con_option_wrap">
+                                            <span class="input_con_option">사용</span>
+                                            <span class="input_con_option">중지</span>
+                                        </span>
+                                    </span>
+                                </span>
+                            </span> 
+
+                            <span class="input_con input_con_full">
+                                <span class="input_con_name">카테고리<span>최대 5개까지 선택가능합니다</span></span>
+                                <span class="input_con_sub">
+                                    <span class="category_tab_wrap">
+                                        <span class="category_tab category_tab_on">감기·해열·진통</span>
+                                        <span class="category_tab">소화기계</span>
+                                        <span class="category_tab">피부질환</span>
+                                        <span class="category_tab">알레르기</span>
+                                        <span class="category_tab">상처·외상</span>
+                                        <span class="category_tab category_tab_on">눈·귀</span>
+                                        <span class="category_tab">영양제</span>
+                                        <span class="category_tab">근육·관절 통증 완화</span>
+                                        <span class="category_tab category_tab_on">구강·치아</span>
+                                        <span class="category_tab category_tab_on">여성용 의약품</span>
+                                        <span class="category_tab">심혈관계 질환</span>
+                                        <span class="category_tab category_tab_on">당뇨병 치료제</span>
+                                        <span class="category_tab">정신·신경계 치료제</span>
+                                        <span class="category_tab">호흡기계 질환</span>
+                                        <span class="category_tab">소화기계 질환</span>
+                                        <span class="category_tab">감염증 치료제</span>
+                                        <span class="category_tab">호르몬제</span>
+                                        <span class="category_tab">항암제</span>
+                                        <span class="category_tab">비뇨기계 질환 치료제</span>
+                                        <span class="category_tab">면역억제제</span>
+                                        <span class="category_tab">마약성 진통제</span>
+                                    </span>
+                                </span>
+                            </span>          
+                        </span>    
+                    </span>
+                    <span class="input_container_wrap storage_info_wrap" style="margin-left: 30px;"> 
+                        <span class="input_title">거래처 정보</span>
+                        <span class="input_container">                        
+                            <span class="input_con input_con_full">
+                                <span class="input_con_name">처리상태</span>
+                                <span class="input_con_sub">
+                                    <span class="input_con_select_wrap input_con_select_wrap2">
+                                        <span class="input_con_select">전환대기 <img src="${pageContext.request.contextPath}/resources/admin/img/icon/toggle_arrow.svg" alt="선택하기"></span>
+                                        <span class="input_con_option_wrap">
+                                            <!-- <span class="input_con_option">대기</span> -->
+                                            <span class="input_con_option">전환대기</span>
+                                            <span class="input_con_option">승인</span>
+                                            <span class="input_con_option">거절</span>
+                                        </span>
+                                    </span>
+                                </span>
+                            </span>                    
+                            <span class="input_con input_con_full">
+                                <span class="input_con_name">운영여부</span>
+                                <span class="input_con_sub">
+                                    <span class="input_con_select_wrap input_con_select_wrap3">
+                                        <span class="input_con_select">운영중 <img src="${pageContext.request.contextPath}/resources/admin/img/icon/toggle_arrow.svg" alt="선택하기"></span>
+                                        <span class="input_con_option_wrap">
+                                            <span class="input_con_option">운영중</span>
+                                            <span class="input_con_option">운영중지</span>
+                                        </span>
+                                    </span>
+                                </span>
+                            </span>
+                            <span class="input_con input_con_full">
+                                <span class="input_con_name">거래처명</span>
+                                <span class="input_con_sub"><input type="text" placeholder="창고명" value="박영하약국"></span>
+                            </span>
+                            <span class="input_con input_con_full">
+                                <span class="input_con_name">거래처 연락처</span>
+                                <span class="input_con_sub"><input type="text" placeholder="연락처(약국)" value="042-528-5541"></span>
+                            </span>
+                            <span class="input_con input_con_full">
+                                <span class="input_con_name">사업자등록번호</span>
+                                <span class="input_con_sub"><input type="text" placeholder="사업자등록번호" value="12-44564561"></span>
+                            </span>
+                            <span class="input_con input_con_full">
+                                <span class="input_con_name">면허번호</span>
+                                <span class="input_con_sub"><input type="text" placeholder="면허번호" value="564512"></span>
+                            </span>
+                            <span class="input_con input_con_full">
+                                <span class="input_con_name">거래처 주소</span>
+                                <span class="input_con_sub"><input type="text" placeholder="거래처 주소" value="대전광역시 중구 계룡로 846, 3-4층"></span>
+                            </span>
+                            <span class="input_con input_con_full">
+                                <span class="input_con_name">거래처 지도</span>
+                                <span class="input_con_sub">                                    
+                                    <span class="storage_map">
+                                        <!-- * 카카오맵 - 지도퍼가기 -->
+                                        <!-- 1. 지도 노드 -->
+                                        <div id="daumRoughmapContainer1754809605138" class="root_daum_roughmap root_daum_roughmap_landing" style="width: 100%!important;"></div>
+
+                                        <!--
+                                            2. 설치 스크립트
+                                            * 지도 퍼가기 서비스를 2개 이상 넣을 경우, 설치 스크립트는 하나만 삽입합니다.
+                                        -->
+                                        <script charset="UTF-8" class="daum_roughmap_loader_script" src="https://ssl.daumcdn.net/dmaps/map_js_init/roughmapLoader.js"></script>
+
+                                        <!-- 3. 실행 스크립트 -->
+                                        <script charset="UTF-8">
+                                            new daum.roughmap.Lander({
+                                                "timestamp" : "1754809605138",
+                                                "key" : "75icacdfbdq",
+                                                // "mapWidth" : "640",
+                                                "mapHeight" : "170"
+                                            }).render();
+                                        </script>                            
+                                    </span>
+                                </span>
+                            </span>
+                            <span class="input_con input_con_full">
+                                <span class="input_con_name">개설일</span>
+                                <span class="input_con_sub"><input type="text" placeholder="개설일" id="datepicker1"></span>
+                            </span>
+                            <span class="input_con input_con_full" style="margin-bottom: 0;">
+                                <span class="input_con_name">영업시간 <span class="input_time_holiday"><input type="checkbox" id="holiday_check"><label for="holiday_check">공휴일 휴무</label></span></span>
+                                <span class="input_con_sub">
+                                    <span class="input_time_container">
+                                        <span class="input_time_con">
+                                            <span class="input_time_check"><input type="checkbox"></span>
+                                            <span class="input_time_day">월요일</span>
+                                            <span class="input_time_input"><input type="text" placeholder="영업시간 입력"></span>
+                                        </span>
+                                        <span class="input_time_con">
+                                            <span class="input_time_check"><input type="checkbox"></span>
+                                            <span class="input_time_day">화요일</span>
+                                            <span class="input_time_input"><input type="text" placeholder="영업시간 입력"></span>
+                                        </span>
+                                        <span class="input_time_con">
+                                            <span class="input_time_check"><input type="checkbox"></span>
+                                            <span class="input_time_day">수요일</span>
+                                            <span class="input_time_input"><input type="text" placeholder="영업시간 입력"></span>
+                                        </span>
+                                        <span class="input_time_con">
+                                            <span class="input_time_check"><input type="checkbox"></span>
+                                            <span class="input_time_day">목요일</span>
+                                            <span class="input_time_input"><input type="text" placeholder="영업시간 입력"></span>
+                                        </span>
+                                        <span class="input_time_con">
+                                            <span class="input_time_check"><input type="checkbox"></span>
+                                            <span class="input_time_day">금요일</span>
+                                            <span class="input_time_input"><input type="text" placeholder="영업시간 입력"></span>
+                                        </span>
+                                        <span class="input_time_con">
+                                            <span class="input_time_check"><input type="checkbox"></span>
+                                            <span class="input_time_day">토요일</span>
+                                            <span class="input_time_input"><input type="text" placeholder="영업시간 입력"></span>
+                                        </span>
+                                        <span class="input_time_con">
+                                            <span class="input_time_check"><input type="checkbox"></span>
+                                            <span class="input_time_day">일요일</span>
+                                            <span class="input_time_input"><input type="text" placeholder="영업시간 입력"></span>
+                                        </span>
+                                    </span>
+                                </span>
+                            </span>
+                        </span>    
+                    </span>
+
+                    <span class="storage_item_wrap storage_item_wrap1">
+                        <span class="storage_item_inner">
+                            <span class="input_title">포인트 정보</span> 
+                            <span class="input_con_name">포인트 현황</span>
+                            <span class="point_container">
+                                <span class="potin_con">
+                                    <span class="potin_con_inner">
+                                        <span class="potin_con_name">포인트</span>
+                                        <span class="potin_con_sub">0</span>
+                                    </span>
+                                </span>
+                                <span class="potin_con">
+                                    <span class="potin_con_inner">
+                                        <span class="potin_con_name">미수금</span>
+                                        <span class="potin_con_sub potin_con_sub_minus">-5,000,000</span>
+                                    </span>
+                                </span>
+                                <span class="potin_con">
+                                    <span class="potin_con_inner">
+                                        <span class="potin_con_name">총 거래금액</span>
+                                        <span class="potin_con_sub">51,000,000</span>
+                                    </span>
+                                </span>
+                            </span>
+                            <span class="point_list_wrap">
+                                <span class="input_con_name">포인트 내역</span>
+                                <span class="section_table_wrap member_table member_table1">
+                                    <!-- content -->
+                                    <table class="section_table" cellspacing="0" cellpadding="0">
+                                        <thead>
+                                            <tr>
+                                                <td class="td_num">No.</td>
+                                                <td class="td_id">포인트ID</td> 
+                                                <td class="td_name">포인트</td>   
+                                                <td class="td_date">변경일자</td>    
+                                                <td class="td_state">구분</td>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td class="td_num">5</td>
+                                                <td class="td_id">3466233</td> 
+                                                <td class="td_name td_notpay">- 100,000</td>  
+                                                <td class="td_date">2025.07.25</td>    
+                                                <td class="td_state"><span class="order_state2">환불</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="td_num">4</td>
+                                                <td class="td_id">3466233</td> 
+                                                <td class="td_name td_notpay">- 100,000</td>  
+                                                <td class="td_date">2025.07.25</td>    
+                                                <td class="td_state"><span class="order_state2">환불</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="td_num">3</td>
+                                                <td class="td_id">3466233</td> 
+                                                <td class="td_name td_notpay">- 100,000</td>  
+                                                <td class="td_date">2025.07.25</td>    
+                                                <td class="td_state"><span class="order_state2">환불</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="td_num">2</td>
+                                                <td class="td_id">4567865</td> 
+                                                <td class="td_name td_notpay">- 1000,000</td>  
+                                                <td class="td_date">2025.07.25</td>    
+                                                <td class="td_state"><span class="order_state3">사용</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="td_num">1</td>
+                                                <td class="td_id">4566641</td> 
+                                                <td class="td_name td_pay">+ 1,000,000</td>  
+                                                <td class="td_date">2025.07.25</td>    
+                                                <td class="td_state"><span class="order_state4">충전</span></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </span>
+                                
+                                <!-- pagingnation -->
+                                <span class="section_page_wrap">
+                                    <span class="section_page_inner">
+                                        <span class="section_page page_off page_prev">이전</span>
+                                        <span class="section_page page_on">1</span>
+                                        <span class="section_page">2</span>
+                                        <span class="section_page">3</span>
+                                        <span class="section_page">4</span>
+                                        <span class="section_page">5</span>
+                                        <span class="section_page page_next">다음</span>
+                                    </span>
+                                </span>
+                            </span>                            
+                        </span>
+                        <span class="storage_item_inner">
+                            <span class="input_title">발주내역 <span class="ord_num">(5)</span></span> 
+                            <span class="point_list_wrap">
+                                <span class="section_table_wrap member_table member_table1">
+                                    <!-- content -->
+                                    <table class="section_table" cellspacing="0" cellpadding="0">
+                                        <thead>
+                                            <tr>
+                                                <td class="td_num">No.</td>
+                                                <td class="td_id">포인트ID</td> 
+                                                <td class="td_name">포인트</td>   
+                                                <td class="td_date">변경일자</td>    
+                                                <td class="td_state">구분</td>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td class="td_num">5</td>
+                                                <td class="td_id">3466233</td> 
+                                                <td class="td_name td_notpay">- 100,000</td>  
+                                                <td class="td_date">2025.07.25</td>    
+                                                <td class="td_state"><span class="order_state2">환불</span></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </span>
+                                
+                                <!-- pagingnation -->
+                                <span class="section_page_wrap">
+                                    <span class="section_page_inner">
+                                        <span class="section_page page_off page_prev">이전</span>
+                                        <span class="section_page page_on">1</span>
+                                        <span class="section_page">2</span>
+                                        <span class="section_page">3</span>
+                                        <span class="section_page">4</span>
+                                        <span class="section_page">5</span>
+                                        <span class="section_page page_next">다음</span>
+                                    </span>
+                                </span>
+                            </span>                            
+                        </span>
+                    </span>
+                </span>
+            </span>
+        </span>
+    </span>
+
+    <style>
+        .storage_item_inner{width: 100%; display: inline-block; float: left; padding-bottom: 25px; margin-bottom: 25px; border-bottom: 5px solid #f5f6f7;}
+        .storage_item_inner:last-child{margin-bottom: 0; padding-bottom: 0; border-bottom: 0;}
+
+
+        .point_list_wrap{width: 100%; display: inline-block; float: left; margin-top: 4px;}
+        .point_list_wrap .section_table_wrap{margin-top: 0;}
+
+        .user_toggle{float: unset;}
+        .user_toggle::before{display: none;}
+        .point_container{width: 100%; display: inline-block; float: left; height: 35px; border: 1px solid #ddd; border-radius: 7px; margin-bottom: 15px;}
+        .potin_con{width: 33.333%; display: flex; justify-content: center; float: left; border-right: 1px solid #ddd; height: 100%; line-height: 33px; font-size: 12px;}
+        .potin_con:last-child{border-right: 0;}
+        .potin_con_inner{display: inline-block; float: left; height: 100%;}
+        .potin_con_name{display: inline-block; float: left; margin-right: 8px; font-weight: 600; color: #666;}
+        .potin_con_sub{display: inline-block; float: left; font-weight: 800;}
+        .potin_con_sub_minus{color: #e2424a;}
+    </style>
+
+</body>
+
+
+  <script>
+  $( function() {
+    $( "#datepicker1" ).datepicker({dateFormat:'yy년 m월 dd일'});
+  } );
+  </script>
+<script>
+    
+    $(document).ready(function() {
+    $(".toggle_btn").on("click", function () {
+        $(this).toggleClass("toggle_btn_on");
+    });
+    });
+    
+    // 옵션 목록 열기/닫기
+    $(".input_con_select_wrap1 .input_con_select").click(function() {
+        $(this).siblings(".input_con_option_wrap").slideToggle();
+    });
+
+    // 옵션 클릭 시 텍스트 반영 + 목록 닫기
+    $(".input_con_select_wrap1 .input_con_option").click(function() {
+        var selectedText = $(this).text(); // 클릭한 옵션의 텍스트
+        $(".input_con_select_wrap1 .input_con_select").text(selectedText); // 선택된 텍스트로 변경
+        $(".input_con_select_wrap1 .input_con_option_wrap").slideUp(); // 옵션 목록 닫기
+    });
+
+    // 옵션 목록 열기/닫기
+    $(".input_con_select_wrap2 .input_con_select").click(function() {
+        $(this).siblings(".input_con_option_wrap").slideToggle();
+    });
+
+    // 옵션 클릭 시 텍스트 반영 + 목록 닫기
+    $(".input_con_select_wrap2 .input_con_option").click(function() {
+        var selectedText = $(this).text(); // 클릭한 옵션의 텍스트
+        $(".input_con_select_wrap2 .input_con_select").text(selectedText); // 선택된 텍스트로 변경
+        $(".input_con_select_wrap2 .input_con_option_wrap").slideUp(); // 옵션 목록 닫기
+    });
+
+    
+    // 옵션 목록 열기/닫기
+    $(".input_con_select_wrap3 .input_con_select").click(function() {
+        $(this).siblings(".input_con_option_wrap").slideToggle();
+    });
+
+    // 옵션 클릭 시 텍스트 반영 + 목록 닫기
+    $(".input_con_select_wrap3 .input_con_option").click(function() {
+        var selectedText = $(this).text(); // 클릭한 옵션의 텍스트
+        $(".input_con_select_wrap3 .input_con_select").text(selectedText); // 선택된 텍스트로 변경
+        $(".input_con_select_wrap3 .input_con_option_wrap").slideUp(); // 옵션 목록 닫기
+    });
+    
+    
+    // 옵션 목록 열기/닫기
+    $(".input_con_select_wrap_sms .input_con_select").click(function() {
+        $(this).siblings(".input_con_option_wrap").slideToggle();
+    });
+    // 옵션 클릭 시 텍스트 반영 + 목록 닫기
+    $(".input_con_select_wrap_sms .input_con_option").click(function() {
+        var selectedText = $(this).text(); // 클릭한 옵션의 텍스트
+        $(".input_con_select_wrap_sms .input_con_select").text(selectedText); // 선택된 텍스트로 변경
+        $(".input_con_select_wrap_sms .input_con_option_wrap").slideUp(); // 옵션 목록 닫기
+    });
+
+</script>
+
+
+</html>

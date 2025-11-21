@@ -1,0 +1,76 @@
+package kr.or.ddit.vo;
+
+import java.util.Date;
+import java.util.List;
+import java.util.Set;
+
+import kr.or.ddit.vo.AttachfileVO;
+import lombok.Data;
+
+@Data
+public class FoodDetailVO {
+	//제품
+	private int prductNo; 
+    private String prductNm;
+    private String prductStndrd;
+    private String prductUnit;
+    private String prductMakr;
+    
+    
+    private Integer prductSlePc;
+    private String prductSttus;
+    private Date prductRegistDt;
+    private String prductUntpc;
+    private String detailImagePath;
+    private String takngMth;
+    private String prductEfcyCn;
+    private String prductSdfctAtpnCn;
+    private Integer fileGroupNo;
+    private String newSttus;
+    
+    
+
+    //건강기능식품
+    private String htfsSttemntNo;
+    private String sclasNo;
+    private List<String> sclasCodes;
+    private int htfsInvntryQy;
+    private String htfsDc;
+    private Integer cnt; 
+    private Set<String> sclasCodesSet;
+	private List<AttachfileVO> attachFiles;
+	
+	//첨부파일
+	private String fileSavePath;
+	
+	// 키워드 컬럼
+	private int kwrdNo;
+	private String kwrdCn;
+
+    public Set<String> getSclasCodesSet() {
+        return sclasCodesSet;
+    }
+
+    public void setSclasCodesSet(Set<String> sclasCodesSet) {
+        this.sclasCodesSet = sclasCodesSet;
+    }
+    
+    public List<AttachfileVO> getAttachFiles() {
+        return attachFiles;
+    }
+
+	public void setAttachFiles(List<AttachfileVO> attachFiles) {
+		this.attachFiles = attachFiles;
+		
+		
+		
+	}
+	public Integer getFileGroupNo() {
+	    return fileGroupNo;
+	}
+	
+	  
+
+
+
+}

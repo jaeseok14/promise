@@ -1,0 +1,33 @@
+package kr.or.ddit.pharmacist;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+@Controller
+@RequestMapping("/pharmacist")
+public class PharmViewController {
+
+	
+	@GetMapping("/store")
+	public String pharmMystore(Model model) {
+		model.addAttribute("activeMenu","store");
+		return "pharmacist/myStore/my_store";
+	}
+	@GetMapping("/pickup")
+	public String pharmPicup(Model model) {
+		model.addAttribute("activeMenu","pickup");
+		return "pharmacist/myStore/my_store";
+	}
+	@GetMapping("/chart")
+	public String pharmChart(Model model) {
+		model.addAttribute("activeMenu","chart");
+		return "pharmacist/chart/chart";
+	}
+	@GetMapping("/notice")
+	public String pharmNotice(Model model) {
+		model.addAttribute("activeMenu","notice");
+		return "pharmacist/notice/notice";
+	}
+}

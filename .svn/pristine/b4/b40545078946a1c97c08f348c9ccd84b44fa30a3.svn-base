@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.or.ddit.security.mapper.JWTMemberMapper">
+
+	<resultMap type="kr.or.ddit.security.vo.Member" id="memberMap">
+	<id property="userNo" column="user_no"/>
+	    <result property="userNm" column="user_nm"/>
+	    <result property="userTelno" column="user_telno"/>
+	    <result property="userMbtlnum" column="user_mbtlnum"/>
+	    <result property="userBrthdy" column="user_brthdy"/>
+	    <result property="userLoginId" column="user_login_id"/>
+	    <result property="userPassword" column="user_password"/>
+	    <result property="userEmail" column="user_email"/>
+	    <result property="userSbscrbDe" column="user_sbscrb_de"/>
+	    <result property="userTy" column="user_ty"/>
+	    <result property="userSttus" column="user_sttus"/>
+	    <collection property="authList" resultMap="authMap"/>
+	</resultMap>
+
+	<resultMap type="kr.or.ddit.security.vo.MemberAuth" id="authMap">
+		<result property="userNo" column="user_no"/>
+		<result property="author" column="author"/>
+	</resultMap>
+	
+	<select id="readByUserInfo" parameterType="string" resultMap="memberMap">
+		select
+		    m.user_no,author,user_password,user_nm,user_telno,user_mbtlnum,user_brthdy,user_login_id,user_password,user_email,user_sbscrb_de,user_ty,user_sttus
+		from MBER m left outer join AUTHOR ma on (m.user_no = ma.user_no)
+		where m.user_login_id=#{username}		
+	</select>
+	
+	<select id="checkId" parameterType="string" resultType="int">
+		select count(*)
+		from MBER
+		where user_login_id=#{userLoginId}
+	</select>
+
+	<!-- 일반 유저 회원가입 시작 -->		
+	<insert id="signupUser" parameterType="kr.or.ddit.security.vo.Member" useGeneratedKeys="true">
+		  <selectKey keyProperty="userNo" resultType="int" order="BEFORE">
+		    select seq_mber.nextval from dual
+		  </selectKey>
+		  insert into MBER(
+		      user_no
+		     ,user_nm
+		     ,user_mbtlnum
+		     ,user_login_id
+		     ,user_password
+		     ,user_email
+		     ,user_sbscrb_de
+		     ,user_bass_adres
+		     ,user_detail_adres
+		     ,user_zip_no
+		     ,user_ty
+		     ,term_agre1_yn
+		     ,term_agre2_yn
+		     ,term_agre3_yn
+		     ,sns_sbscrb_yn
+		  ) values (
+		    #{userNo}
+		    ,#{userNm}
+		    ,#{userMbtlnum}
+		    ,#{userLoginId}
+		    ,#{userPassword}
+		    ,#{userEmail}
+		    ,sysdate
+		    ,#{userBassAdres}
+		    ,#{userDetailAdres}
+		    ,#{userZipNo}
+		    ,#{userTy}
+		    ,#{termAgre1Yn}
+		    ,#{termAgre2Yn}
+		    ,#{termAgre3Yn}
+		    ,#{snsSbscrbYn}
+		  )
+	</insert>
+	
+	<!-- 권한 부여 (user) -->
+	<insert id="addAuthUser" parameterType="int">
+	  insert into AUTHOR (user_no, author)
+	  values (#{userNo}, 'ROLE_USER')
+	</insert>
+	<!-- 일반 유저 회원가입 끝  -->
+	
+	
+	<!-- 약사 회원가입 시작 -->	
+	<insert id="signupPharm" parameterType="kr.or.ddit.security.vo.Member">
+		  <selectKey keyProperty="bcncNo" resultType="int" order="BEFORE">
+		    select seq_bcnc.nextval from dual
+		  </selectKey>
+		insert into BCNC(
+	      bcnc_no
+		 ,bcnc_bizrno_no
+		 ,bcnc_nm
+	     ,bcnc_telno	
+	     ,bcnc_adres     
+	     ,bcnc_zip_no
+	     ,bcnc_lcns_no	
+  	     ,bcnc_la
+	     ,bcnc_lo	
+	     ,user_no
+	     ,bcnc_detail_adres
+		) values (
+		  #{bcncNo}
+		 ,#{bcncBizrnoNo}
+		 ,#{bcncNm}
+	     ,#{bcncTelno}
+	     ,#{bcncAdres}   
+	     ,#{bcncZipNo}
+	     ,#{bcncLcnsNo}
+  	     ,#{bcncLa}
+	     ,#{bcncLo}
+	     ,#{userNo}
+	     ,#{bcncDetailAdres}
+		)
+	</insert>
+	
+	<!-- 권한 부여 (pharm) -->
+	<insert id="addAuthPharm" parameterType="int">
+	  insert into AUTHOR (user_no, author)
+	  values (#{userNo}, 'ROLE_PHARM')
+	</insert>
+	
+	<!-- 카테고리 번호 조회 -->
+	<select id="selectCategory" parameterType="string" resultType="int">
+	  select ctgry_no from CTGRY where ctgry_nm = #{ctgryNm}
+	</select>
+	
+	<!-- CTGRY_SETUP 매핑 -->
+	<insert id="insertCategorySetup">
+	  insert into CTGRY_SETUP (BCNC_NO, CTGRY_NO)
+	  values (#{bcncNo}, #{ctgryNo})
+	</insert>
+
+	<!-- 약사 회원가입 끝-->	
+	
+	
+	<select id="signin" 
+	        parameterType="string" 
+	        resultMap="memberMap">
+	  select
+	    m.user_no, user_login_id, user_password, user_nm,author,user_ty
+	  from MBER m
+	  left outer join AUTHOR ma on (m.user_no = ma.user_no)
+	  where user_login_id = #{userLoginId}
+	  and m.user_ty='user'
+	</select>
+	
+	<select id="findid" parameterType="kr.or.ddit.security.vo.Member" resultType="string">
+		select user_login_id
+		from MBER
+		where USER_NM = #{userNm}
+		and USER_MBTLNUM = #{userMbtlnum} 
+	</select>
+	
+	<!--비밀번호 찾기 시작 -->
+	<select id="findPassword" parameterType="kr.or.ddit.security.vo.Member" resultType="string">
+		select user_password
+		from MBER
+		where user_nm = #{userNm}
+		and user_login_id= #{userLoginId}
+		and user_mbtlnum = #{userMbtlnum} 
+	</select>
+	
+	<update id="updatePassword" parameterType="kr.or.ddit.security.vo.Member">
+	  UPDATE MBER
+	     SET user_password = #{userPassword}
+	   WHERE user_login_id = #{userLoginId}
+	</update>
+	<!-- 비밀번호 찾기 끝  -->
+</mapper>

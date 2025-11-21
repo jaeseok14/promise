@@ -1,0 +1,32 @@
+package kr.or.ddit.vo;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+import lombok.Data;
+
+@Data
+public class PickupVO {
+    private Long pickupNo;
+    private Long userNo;
+    private Long bcncNo;
+    private String pickupSttus;     // REQUESTED / READY / DONE / CANCELED
+    private LocalDateTime pickupTime;
+
+    // JOIN for list
+    private String bcncNm;
+    private String bcncAdres;
+    private String bcncTelno;
+
+    // items (별도 파일 없이 내부 클래스로)
+    private List<Item> items;
+
+    @Data
+    public static class Item {
+        private Long pickupItemNo;
+        private String prductNo;
+        private Long pickupNo;
+        private Integer qty;   // PICKUP_QY
+    }
+}
+

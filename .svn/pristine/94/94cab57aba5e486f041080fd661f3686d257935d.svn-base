@@ -1,0 +1,43 @@
+function getBcncOrderList({ tabName = '전체', stype = '발주번호', sword = '', page = 1 }) {
+    const jsonData = {
+        tabName,
+        stype,
+        sword,
+        page
+    }
+    const csrfToken = "서버에서받은토큰값";  // 실제 토큰 값으로 대체
+    const csrfHeaderName = "X-CSRF-TOKEN";  // 서버에서 요구하는 헤더명
+
+    async function safeFetch(url, options = {}) {
+        try {
+            const response = await fetch(url, {
+                ...options,
+                headers: {
+                    ...options.headers,
+                    [csrfHeaderName]: csrfToken,
+                    "Content-Type": options.contentType || "application/json",
+                },
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP 오류! 상태: ${response.status}`);
+            }
+            return await response.json();  // 필요 시 다른 타입으로 변경 가능
+        } catch (error) {
+            console.error("Fetch 요청 실패:", error);
+            throw error;
+        }
+    }
+
+    // 사용 예시
+    safeFetch("/api/data", {
+        method: "POST",
+        body: JSON.stringify({ key: "value" }),
+    })
+        .then(data => {
+            console.log("서버 응답:", data);
+        })
+        .catch(error => {
+            // 에러 처리
+        });
+}

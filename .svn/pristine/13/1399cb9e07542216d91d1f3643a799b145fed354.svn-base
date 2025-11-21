@@ -1,0 +1,23 @@
+package kr.or.ddit.admin.adminDelivery.controller;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+@Controller
+@RequestMapping("/admin/delivery")
+public class adminDeliveryViewController {
+
+	@GetMapping("/deliveryList")
+	public String deliveryList(Model model) {
+		model.addAttribute("activeMenu","delivery");
+		return "admin/delivery/delivery_list";
+	}
+	
+	@GetMapping("/deliveryDetail")
+	public String deliveryDetail(Model model) {
+		model.addAttribute("activeMenu","delivery");
+		return "admin/delivery/delivery_detail";
+	}
+}

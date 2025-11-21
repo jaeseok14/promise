@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.or.ddit.user.userPayment.mapper.PaymentMapper">
+
+    <!-- ===================== 주문 생성/변경 ===================== -->
+
+    <!-- 주문 생성: 처음부터 '주문완료' -->
+    <insert id="insertUserOrder">
+        INSERT INTO USER_ORDER (USER_ORDER_NO, USER_ORDER_STTUS, USER_ORDER_DT, USER_NO)
+        VALUES (SEQ_USER_ORDER.NEXTVAL, '주문완료', SYSDATE, #{userNo})
+    </insert>
+
+    <!-- 주문 아이템 -->
+    <insert id="insertUserOrderItem">
+        INSERT INTO USER_ORDER_ITEM
+          (USER_ORDER_ITEM_NO, PRDLST_UNTPC, PRDLST_SLE_PC, USER_ORDER_QY,
+           REVIEW_YN, PRDUCT_NO, USER_ORDER_NO)
+        VALUES (SEQ_USER_ORDER_ITEM.NEXTVAL,
+                #{item.unitPrice}, #{item.unitPrice}, #{item.qty},
+                0, #{item.productNo},
+                (SELECT MAX(UO.USER_ORDER_NO) FROM USER_ORDER UO WHERE UO.USER_NO = #{userNo}))
+    </insert>
+
+    <!-- 배송 정보 -->
+    <insert id="insertUserDlvyInfo">
+        INSERT INTO USER_DLVY_INFO
+          (USER_DLVY_NO, DLVY_REQUST_MATTER, USER_ADRES_NO, USER_ORDER_NO)
+        VALUES (SEQ_DLIVY.NEXTVAL, #{dlvyRequestMatter}, #{userAdresNo},
+                (SELECT MAX(USER_ORDER_NO) FROM USER_ORDER WHERE USER_NO = #{userNo}))
+    </insert>
+
+    <!-- 결제 정보 -->
+    <insert id="insertUserSetle">
+        INSERT INTO USER_SETLE
+          (USER_SETLE_NO, USER_NO, USER_ORDER_NO, USER_SETLE_MTHD,
+           USER_SETLE_TOTAMT, USER_SETLE_DT, USER_SETLE_STTUS)
+        VALUES (SEQ_USER_SETLE.NEXTVAL,
+                #{userNo},
+                (SELECT MAX(UO.USER_ORDER_NO) FROM USER_ORDER UO WHERE UO.USER_NO = #{userNo}),
+                #{method}, #{amount}, SYSDATE, #{status})
+    </insert>
+
+    <!-- 최신 주문 상태 갱신 -->
+    <update id="updateLatestUserOrderStatus">
+        UPDATE USER_ORDER
+           SET USER_ORDER_STTUS = #{status}
+         WHERE USER_ORDER_NO = (SELECT MAX(UO.USER_ORDER_NO) FROM USER_ORDER UO WHERE UO.USER_NO = #{userNo})
+    </update>
+
+    <!-- 주문 상세(단건) -->
+    <select id="selectOrderDetail" resultType="kr.or.ddit.user.userPayment.vo.PaymentVO">
+        SELECT *
+          FROM USER_ORDER
+         WHERE USER_ORDER_NO = #{orderNo}
+    </select>
+
+    <!-- 최신 주문 상세(사용자 기준) -->
+    <select id="selectLatestOrderDetail" resultType="kr.or.ddit.user.userPayment.vo.PaymentVO">
+        SELECT *
+          FROM USER_ORDER
+         WHERE USER_ORDER_NO = (SELECT MAX(UO.USER_ORDER_NO) FROM USER_ORDER UO WHERE UO.USER_NO = #{userNo})
+    </select>
+
+    <!-- 주문 취소 기록 -->
+    <insert id="insertUserOrderCancel">
+        INSERT INTO USER_ORDER_CANCL_DTLS
+          (USER_NO, USER_ORDER_NO, USER_CANCL_RESN)
+        VALUES (#{userNo}, #{orderNo}, #{reason})
+    </insert>
+
+    <!-- 특정 주문 상태 갱신 -->
+    <update id="updateUserOrderStatusByNo">
+        UPDATE USER_ORDER
+           SET USER_ORDER_STTUS = #{status}
+         WHERE USER_ORDER_NO = #{orderNo}
+    </update>
+
+    <!-- ===================== 결제 시 주소 보장용 ===================== -->
+
+    <!-- 주소 PK의 소유자 검증 -->
+    <select id="selectAddressOwnerUserNo" resultType="long">
+        SELECT UA.USER_NO
+          FROM USER_ADRES UA
+         WHERE UA.USER_ADRES_NO = #{userAdresNo}
+    </select>
+
+    <!-- 선택된 주소(Y) -->
+    <select id="selectSelectedUserAdresNo" resultType="long">
+        SELECT * FROM (
+            SELECT UA.USER_ADRES_NO
+              FROM USER_ADRES UA
+             WHERE UA.USER_NO = #{userNo}
+               AND UA.USER_ADRES_STTUS = 'Y'
+             ORDER BY UA.USER_ADRES_NO DESC
+        )
+        WHERE ROWNUM = 1
+    </select>
+
+    <!-- 최근 1건(any) -->
+    <select id="selectAnyUserAdresNo" resultType="long">
+        SELECT * FROM (
+            SELECT UA.USER_ADRES_NO
+              FROM USER_ADRES UA
+             WHERE UA.USER_NO = #{userNo}
+             ORDER BY UA.USER_ADRES_NO DESC
+        )
+        WHERE ROWNUM = 1
+    </select>
+
+    <!-- MBER 기본 정보 (fallback 원본) -->
+    <select id="selectMemberBaseInfo" resultType="kr.or.ddit.user.userInfo.vo.UserAdresVO">
+        SELECT
+            M.USER_BASS_ADRES   AS bassAdres,
+            M.USER_DETAIL_ADRES AS detailAdres,
+            M.USER_ZIP_NO       AS zipNo,
+            M.USER_NM           AS recptrNm,
+            M.USER_MBTLNUM      AS recptrMbtlnum
+        FROM MBER M
+        WHERE M.USER_NO = #{userNo}
+    </select>
+
+    <!-- 기존 선택(Y) 초기화 -->
+    <update id="updateClearSelectedAddresses">
+        UPDATE USER_ADRES
+           SET USER_ADRES_STTUS = 'N'
+         WHERE USER_NO = #{userNo}
+           AND USER_ADRES_STTUS = 'Y'
+    </update>
+
+    <!-- 특정 주소를 선택(Y)로 설정 -->
+    <update id="updateSetSelectedAddress">
+        UPDATE USER_ADRES
+           SET USER_ADRES_STTUS = 'Y'
+         WHERE USER_NO = #{userNo}
+           AND USER_ADRES_NO = #{userAdresNo}
+    </update>
+
+    <!-- MBER 기반으로 USER_ADRES 자동 생성 (기본배송지, Y) -->
+    <insert id="insertUserAdresFromMember" parameterType="kr.or.ddit.user.userInfo.vo.UserAdresVO">
+        <selectKey keyProperty="userAdresNo" resultType="long" order="BEFORE">
+            SELECT SEQ_USER_ADRES.NEXTVAL FROM DUAL
+        </selectKey>
+        INSERT INTO USER_ADRES
+          (USER_ADRES_NO, USER_NO, USER_ADRES_NM,
+           USER_BASS_ADRES, USER_DETAIL_ADRES, USER_ZIP_NO,
+           RECPTR_NM, RECPTR_MBTLNUM, USER_ADRES_STTUS, COMMON_ENTRAN_PASSWORD)
+        VALUES
+          (#{userAdresNo}, #{userNo}, #{userAdresNm},
+           #{bassAdres}, #{detailAdres}, #{zipNo},
+           #{recptrNm}, #{recptrMbtlnum}, 'Y', #{commonEntrnPassword})
+    </insert>
+
+    <!-- ===================== 장바구니 정리 ===================== -->
+    <!-- productNo 기준 수량 차감 -->
+    <update id="decreaseCartQtyByProduct">
+        UPDATE USER_CART_ITEM
+           SET USER_CART_ITEM_QY = NVL(USER_CART_ITEM_QY, 0) - #{qty}
+         WHERE USER_CART_NO IN (
+               SELECT UC.USER_CART_NO
+                 FROM USER_CART UC
+                WHERE UC.USER_NO = #{userNo}
+         )
+           AND PRDUCT_NO = #{productNo}
+    </update>
+
+    <!-- 0 이하가 된 아이템 삭제 -->
+    <delete id="deleteZeroQtyCartItemByProduct">
+        DELETE FROM USER_CART_ITEM
+         WHERE USER_CART_NO IN (
+               SELECT UC.USER_CART_NO
+                 FROM USER_CART UC
+                WHERE UC.USER_NO = #{userNo}
+         )
+           AND PRDUCT_NO = #{productNo}
+           AND (USER_CART_ITEM_QY IS NULL OR USER_CART_ITEM_QY <![CDATA[ <= ]]> 0)
+    </delete>
+
+</mapper>

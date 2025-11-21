@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.or.ddit.user.drugcheck.mapper.IDrugCheckMapper">
+	
+	<!-- 약품 상호작용 의약품 검색 리스트 가져오기 -->
+	<select id="selectDrugList" parameterType="String" resultType="kr.or.ddit.vo.PrductVO">
+		SELECT /*kr.or.ddit.user.drugcheck.mapper.IDrugCheckMapper.selectDrugList*/
+			   pr.PRDUCT_NO, pr.PRDUCT_NM
+		  FROM PRDUCT pr
+		 INNER JOIN MDCIN md ON(pr.PRDUCT_NO = md.PRDUCT_NO)
+		 WHERE pr.PRDUCT_NM like '%'||#{searchWord}||'%'
+	</select>
+	
+	<!-- 병용금기 사항이 있는지 검사 -->
+	<select id="selectUsjntTaboo" parameterType="map" resultType="kr.or.ddit.vo.UsjntTabooVO">
+		SELECT /*kr.or.ddit.user.drugcheck.mapper.IDrugCheckMapper.selectUsjntTaboo*/
+			   ut.USJNT_TABOO_TY_NM
+      		  ,pr.PRDUCT_NM
+      		  ,ut.MIXTR_PRDLST_NM
+  		  FROM PRDUCT pr
+ 		 INNER JOIN MDCIN md ON(pr.PRDUCT_NO = md.PRDUCT_NO)
+ 		 INNER JOIN USJNT_TABOO ut ON(md.MDCIN_SN = ut.TRGET_PRDLST_SN)
+ 		 WHERE pr.PRDUCT_NO = #{drugCheck1}
+   		   AND ut.MIXTR_PRDLST_SN = (SELECT md.MDCIN_SN
+                               		   FROM PRDUCT pr 
+                              		  INNER JOIN MDCIN md ON(pr.PRDUCT_NO = md.PRDUCT_NO)
+                              		  WHERE pr.PRDUCT_NO = #{drugCheck2})
+	</select>
+	
+	<!-- 의약품 각각의 금기주의사항이 있는지 검사 -->
+	<select id="selectAtpn" parameterType="map" resultType="kr.or.ddit.vo.AtpnVO">
+		SELECT /*kr.or.ddit.user.drugcheck.mapper.IDrugCheckMapper.selectAtpn*/
+			   pr.PRDUCT_NM
+      		  ,at.TRGET_PRDLST_SN
+      		  ,at.ATPN_TY_NM
+  		  FROM PRDUCT pr
+ 		 INNER JOIN MDCIN md ON(pr.PRDUCT_NO = md.PRDUCT_NO)
+ 		 INNER JOIN ATPN at ON(md.MDCIN_SN = at.TRGET_PRDLST_SN)
+ 		 WHERE pr.PRDUCT_NO = #{drugCheck1}
+ 		    OR pr.PRDUCT_NO = #{drugCheck2}
+ 		 ORDER BY at.TRGET_PRDLST_SN   
+	</select>
+	
+	<!-- 회원일 경우에 상호작용 검색 이력 저장 -->
+	<insert id="insertDrugCheckHist" parameterType="map">
+		insert into /*kr.or.ddit.user.drugcheck.mapper.IDrugCheckMapper.insertDrugCheckHist*/
+		USER_INTRC_SEARCH_HIST(
+			USER_INTRC_SEARCH_HIST_NO, USER_NO, SEARCH_HIST_FIRST, SEARCH_HIST_SECOND, SEARCH_HIST_DE
+		)values(
+			SEQ_USER_INTRC_SEARCH_HIST.nextval, #{userNo},#{drugCheck1},#{drugCheck2},#{nowDate}
+		)
+	</insert>
+	
+	<!-- 사용자의 상호작용 검색 이력 가져오기 -->
+	<select id="selectDrugCheckHistList" parameterType="int" resultType="kr.or.ddit.vo.UserIntrcSearchHistVO">
+		
+		SELECT /*kr.or.ddit.user.drugcheck.mapper.IDrugCheckMapper.selectDrugCheckHistList*/
+			   USER_INTRC_SEARCH_HIST_NO,
+			   SEARCH_HIST_FIRST
+      		  ,SEARCH_HIST_SECOND
+      		  ,TO_CHAR(TO_DATE(SEARCH_HIST_DE, 'YYYYMMDD'), 'YYYY"년 "MM"월 "DD"일"') AS SEARCH_HIST_DE
+  		  FROM USER_INTRC_SEARCH_HIST uish
+ 		 WHERE USER_NO = #{userNo}
+	</select>
+	
+	<!-- 상호작용 검색 이력에 해당하는 의약품 이름 가져오기 -->
+	<select id="selectDrugName" parameterType="map" resultType="map">
+		SELECT /*kr.or.ddit.user.drugcheck.mapper.IDrugCheckMapper.selectDrugName*/
+      		  (SELECT PRDUCT_NM FROM PRDUCT WHERE PRDUCT_NO = #{prductNo1}) AS prductNm1,
+      		  (SELECT PRDUCT_NM FROM PRDUCT WHERE PRDUCT_NO = #{prductNo2}) AS prductNm2
+  		  FROM DUAL
+	</select>
+	
+	<select id="selectDrugCheckData" parameterType="int" resultType="kr.or.ddit.vo.UserIntrcSearchHistVO">
+		SELECT /*kr.or.ddit.user.drugcheck.mapper.IDrugCheckMapper.selectDrugCheckData*/
+			   SEARCH_HIST_FIRST
+      		  ,SEARCH_HIST_SECOND
+  		  FROM USER_INTRC_SEARCH_HIST
+ 		 WHERE USER_INTRC_SEARCH_HIST_NO = #{userIntrcSearchHistNo} 
+	</select>
+	
+</mapper>

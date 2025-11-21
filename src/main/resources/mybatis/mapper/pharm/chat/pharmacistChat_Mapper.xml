@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="kr.or.ddit.pharmacist.pharmChat.mapper.PharmacistChatMapper">
+
+  <!-- 로그인아이디 -> USER_NO -->
+  <select id="selectUserNoByLoginId"
+          parameterType="kr.or.ddit.pharmacist.pharmChat.vo.LoginIdVO"
+          resultType="long">
+    SELECT u.USER_NO
+      FROM MBER u
+     WHERE u.USER_LOGIN_ID = #{loginId}
+  </select>
+
+  <!-- 진행중(Y) 방 중 최신 1건 -->
+  <select id="selectActiveRoomNoByUserNo"
+          parameterType="kr.or.ddit.pharmacist.pharmChat.vo.UserNoVO"
+          resultType="long">
+    SELECT ROOM_NO FROM (
+      SELECT r.CHTT_ROOM_NO AS ROOM_NO
+        FROM CHAT_ROOM_USER ru
+        JOIN CHTT_ROOM r
+          ON r.CHTT_ROOM_NO = ru.CHTT_ROOM_NO
+       WHERE ru.USER_NO = #{userNo}
+         AND r.CHTT_ROOM_YN = 'Y'
+       ORDER BY r.CHTT_ROOM_NO DESC
+    ) WHERE ROWNUM = 1
+  </select>
+
+  <!-- 방 번호 시퀀스 -->
+  <select id="nextRoomSeq" resultType="long">
+    SELECT SEQ_CHTT_ROOM_NO.NEXTVAL FROM DUAL
+  </select>
+
+  <!-- 방 생성 -->
+  <insert id="insertRoom"
+          parameterType="kr.or.ddit.pharmacist.pharmChat.vo.RoomInsertVO">
+    INSERT INTO CHTT_ROOM (
+      CHTT_ROOM_NO,
+      CHTT_ROOM_NM,
+      CHTT_ROOM_CREAT_DE,
+      CHTT_MSSAGE_CN_LAST,
+      CHTT_ROOM_YN
+    ) VALUES (
+      #{roomNo},
+      #{roomTitle},
+      TO_CHAR(SYSDATE,'YYYYMMDD'),
+      NULL,
+      'Y'
+    )
+  </insert>
+
+  <!-- 방-사용자 링크 -->
+  <insert id="insertRoomUser"
+          parameterType="kr.or.ddit.pharmacist.pharmChat.vo.RoomUserLinkVO">
+    INSERT INTO CHAT_ROOM_USER (
+      USER_NO, CHTT_ROOM_NO, LAST_CHTT_NO
+    ) VALUES (
+      #{userNo}, #{roomNo}, NULL
+    )
+  </insert>
+
+  <!-- 링크 존재 여부 -->
+  <select id="existsRoomUser"
+          parameterType="kr.or.ddit.pharmacist.pharmChat.vo.ExistsLinkVO"
+          resultType="int">
+    SELECT COUNT(1)
+      FROM CHAT_ROOM_USER
+     WHERE USER_NO = #{userNo}
+       AND CHTT_ROOM_NO = #{roomNo}
+  </select>
+
+  <!-- 메시지 번호 시퀀스 -->
+  <select id="nextMessageSeq" resultType="long">
+    SELECT SEQ_CHTT_MSSAGE_NO.NEXTVAL FROM DUAL
+  </select>
+
+  <!-- 메시지 저장 -->
+  <insert id="insertMessage"
+          parameterType="kr.or.ddit.pharmacist.pharmChat.vo.MessageInsertVO">
+    INSERT INTO CHTT_MSSAGE (
+      CHTT_MSSAGE_NO, USER_NO, CHTT_ROOM_NO, CHTT_MSSAGE_CN, CHTT_MSSAGE_DT
+    ) VALUES (
+      #{messageNo}, #{senderUserNo}, #{roomNo}, #{content}, SYSDATE
+    )
+  </insert>
+
+  <!-- 방 최근 메시지 갱신 -->
+  <update id="updateRoomLastMessage"
+          parameterType="kr.or.ddit.pharmacist.pharmChat.vo.UpdateRoomLastMessageVO">
+    UPDATE CHTT_ROOM
+       SET CHTT_MSSAGE_CN_LAST = #{lastContent}
+     WHERE CHTT_ROOM_NO = #{roomNo}
+  </update>
+
+  <!-- 링크 최근 메시지 포인터 갱신 -->
+  <update id="updateRoomUserLastNo"
+          parameterType="kr.or.ddit.pharmacist.pharmChat.vo.UpdateRoomUserLastNoVO">
+    UPDATE CHAT_ROOM_USER
+       SET LAST_CHTT_NO = #{lastNo}
+     WHERE USER_NO = #{userNo}
+       AND CHTT_ROOM_NO = #{roomNo}
+  </update>
+
+  <!-- ★ 약사 측: 진행중 방 종료 -->
+  <update id="updateRoomEnd" parameterType="long">
+    UPDATE CHTT_ROOM
+       SET CHTT_ROOM_YN = 'N'
+     WHERE CHTT_ROOM_NO = #{roomNo}
+  </update>
+
+  <!-- ★ 약사 측: 메시지 페이징 (히스토리 로딩용) -->
+  <select id="countMessages" parameterType="long" resultType="long">
+    SELECT COUNT(1)
+      FROM CHTT_MSSAGE
+     WHERE CHTT_ROOM_NO = #{roomNo}
+  </select>
+
+  <select id="selectMessagesPage" parameterType="map"
+          resultType="kr.or.ddit.pharmacist.pharmChat.vo.MessageListItemVO">
+    SELECT * FROM (
+      SELECT
+        ROW_NUMBER() OVER (ORDER BY m.CHTT_MSSAGE_NO DESC) AS RN,
+        m.CHTT_MSSAGE_NO AS messageNo,
+        m.CHTT_ROOM_NO   AS roomNo,
+        NVL(NULLIF(u.USER_NM,''), u.USER_LOGIN_ID) AS senderName,
+        m.CHTT_MSSAGE_CN AS content,
+        m.CHTT_MSSAGE_DT AS sentAt,
+        TO_CHAR(m.CHTT_MSSAGE_DT,'YYYY-MM-DD HH24:MI') AS ymd
+      FROM CHTT_MSSAGE m
+      JOIN MBER u ON u.USER_NO = m.USER_NO
+     WHERE m.CHTT_ROOM_NO = #{roomNo}
+    )
+   WHERE RN BETWEEN #{startRow} AND #{endRow}
+   ORDER BY RN
+  </select>
+
+</mapper>

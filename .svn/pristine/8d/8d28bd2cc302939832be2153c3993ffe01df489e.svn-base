@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="kr.or.ddit.user.userDrugSearch.mapper.IUserDrugSearchMapper">
+
+<!-- IUserDrugSearchMapper.xml -->
+<select id="searchMdcinProducts" parameterType="map" resultType="kr.or.ddit.vo.PrductVO">
+  SELECT
+    p.PRDUCT_NO              AS prductNo,
+    p.PRDUCT_NM              AS prductNm,
+    p.PRDUCT_MAKR            AS prductMakr,
+    p.PRDUCT_EFCY_CN         AS prductEfcyCn,
+    p.PRDUCT_SDEFCT_ATPN_CN  AS prductSdefctAtpnCn,
+    p.TAKNG_MTH              AS takngMth,
+    CASE
+      WHEN #{userNo, jdbcType=NUMERIC} IS NOT NULL AND EXISTS (
+        SELECT 1
+          FROM USER_SEARCH_HIST h
+         WHERE h.USER_NO   = #{userNo}
+           AND TRIM(h.PRDUCT_NO) = TRIM(p.PRDUCT_NO)
+      ) THEN 1
+      ELSE 0
+    END AS bookmarked
+  FROM PRDUCT p
+  WHERE EXISTS (
+    SELECT 1
+      FROM MDCIN m
+      LEFT JOIN PRDLST_KWRD pk ON pk.PRDUCT_NO = p.PRDUCT_NO
+     WHERE m.PRDUCT_NO = p.PRDUCT_NO
+     <if test="terms != null and terms.size() > 0">
+       <choose>
+         <when test="mode == 'name'">
+           AND (
+             <foreach collection="terms" item="t" separator=" OR ">
+               UPPER(p.PRDUCT_NM) LIKE '%' || UPPER(#{t}) || '%'
+             </foreach>
+           )
+         </when>
+         <when test="mode == 'efcy'">
+           AND (
+             <foreach collection="terms" item="t" separator=" OR ">
+               DBMS_LOB.INSTR(p.PRDUCT_EFCY_CN, #{t}) &gt; 0
+             </foreach>
+           )
+         </when>
+         <when test="mode == 'kwrd'">
+           AND (
+             <foreach collection="terms" item="t" separator=" OR ">
+               DBMS_LOB.INSTR(pk.KWRD_CN, #{t}) &gt; 0
+             </foreach>
+           )
+         </when>
+         <otherwise>
+           AND (
+             <foreach collection="terms" item="t" separator=" OR ">
+               (
+                 UPPER(p.PRDUCT_NM) LIKE '%' || UPPER(#{t}) || '%'
+                 OR DBMS_LOB.INSTR(p.PRDUCT_EFCY_CN, #{t}) &gt; 0
+                 OR DBMS_LOB.INSTR(pk.KWRD_CN, #{t}) &gt; 0
+               )
+             </foreach>
+           )
+         </otherwise>
+       </choose>
+     </if>
+  )
+  ORDER BY p.PRDUCT_NM
+</select>
+
+<insert id="insertUserSearchHist" parameterType="map">
+  INSERT INTO USER_SEARCH_HIST (USER_SEARCH_HIST_NO, USER_NO, PRDUCT_NO)
+  VALUES (USER_SEARCH_HIST_NO_SEQ.NEXTVAL, #{userNo}, #{prductNo})
+</insert>
+
+<delete id="deleteUserSearchHist" parameterType="map">
+  DELETE FROM USER_SEARCH_HIST
+   WHERE USER_NO   = #{userNo}
+     AND PRDUCT_NO = #{prductNo}
+</delete>
+
+
+
+</mapper>

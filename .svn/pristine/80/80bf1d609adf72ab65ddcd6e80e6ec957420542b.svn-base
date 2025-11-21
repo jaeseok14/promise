@@ -1,0 +1,12 @@
+package kr.or.ddit.user.shop.vo;
+
+import lombok.Data;
+
+@Data
+public class ReviewBriefVO {
+    private Long reviewNo;
+    private String reviewDt;     // YYYY-MM-DD 문자열
+    private Integer reviewScore; // 1~5
+    private String reviewCn;     // 내용
+    private String maskedWriter; // 마스킹된 작성자 이름
+}
